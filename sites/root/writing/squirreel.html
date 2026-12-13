@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Squirreel: 1,500 Apple TV purchases, stashed on a NAS — Athreyas</title>
-<meta name="description" content="How a Python script that listed my Apple TV purchases became Squirreel, a Rust app that downloaded 1,500 of them onto a NAS through Apple's own TV app in two days: the plan, what the TV app could and could not do, what broke, and how to run it yourself.">
+<meta name="description" content="Squirreel downloads every Apple TV purchase onto your own NAS or disk through Apple's TV app. What it does, how it works, the two-day run that downloaded 1,500 titles, and prompts to set it all up with an AI agent.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
@@ -40,277 +40,208 @@
   </div>
 
   <p>
-    Over the years I bought a lot of movies and TV shows on Apple TV: 138
-    movies, 1,245 episodes across 10 shows, and 137 extras. All of it lives in
-    Apple's cloud. It plays fine, as long as the internet is up, the
-    title is still licensed, and Apple keeps it in the store. I wanted a copy
-    on my own storage too, on the NAS that already holds everything else.
+    I own about 1,500 movies and TV episodes on Apple TV. They live in
+    Apple's cloud. I wanted a copy on my own NAS as well, so they do not
+    depend on the internet or on a title staying in the store.
   </p>
   <p>
-    Apple lets you download purchases in its TV app, one title at a time, by
-    clicking. This post is about doing that 1,520 times without clicking:
-    how it started as a script that only listed what I owned, how it became a
-    small Rust app with a dashboard, what the TV app turned out to allow, what
-    broke, and how you can run the result,
-    <a href="https://github.com/Athreyas/Squirreel">Squirreel</a>, yourself.
+    Apple's TV app can download purchases, but only one click at a time.
+    <a href="https://github.com/Athreyas/Squirreel">Squirreel</a> does the
+    clicking for you. It took my whole library, 2.1 TB, in under two days.
   </p>
+  <pre class="cs__code">cargo install squirreel</pre>
 
   <figure class="cs__photo">
     <img src="/writing/img/squirreel-overview.jpg" width="1600" height="1000" alt="Squirreel's Overview page in light mode: a large 99% with 1,506 of 1,520 titles stashed, a progress bar, today's usage and free space on the right, a card saying 14 tough nuts to crack, and statistics cards for the run: 2.05 TB stashed, 19 MB/s average, 31 MB/s peak, 18 hours longest run, above a download speed chart.">
-    <figcaption>The Overview at the end of the run. Squirreel is the name it got on the last day.</figcaption>
+    <figcaption>The Overview page at the end of the run.</figcaption>
   </figure>
 
-  <h2 class="doc__h" id="rule" data-toc>ONE RULE FIRST</h2>
+  <h2 class="doc__h" id="what" data-toc>WHAT IT DOES</h2>
+  <ul>
+    <li>Reads your purchases from the TV app on a Mac.</li>
+    <li>Asks the TV app to download them, newest movies first, then shows, then extras.</li>
+    <li>Checks each file lands on your storage at its full size, and retries the ones that fail.</li>
+    <li>Skips movies you already have in another folder.</li>
+    <li>Shows everything on one web page: progress, speed charts, the queue, and every setting. Start, Pause and Stop work from there.</li>
+    <li>Sends phone alerts through <a href="https://ntfy.sh">ntfy</a>, if you want them.</li>
+  </ul>
   <p>
-    Purchased videos come with Apple's copy protection (FairPlay). Tools
-    exist that strip it. This project never touches it, and that was the
-    first decision, not an afterthought. The files land exactly as the TV app
-    saves them and play only in the TV app, on a Mac signed in to the same
-    Apple ID. That is enough for what I want: a local copy that does not
-    depend on the internet or on a title staying in the store. It also
-    settles the design. If the TV app is the only thing allowed to download,
-    the job is to drive the TV app.
+    <b>One rule:</b> it never touches Apple's copy protection. Files are
+    saved exactly as the TV app saves them and play only in the TV app. That
+    is why it drives the TV app instead of downloading anything itself.
   </p>
 
-  <h2 class="doc__h" id="inception" data-toc>IT STARTED AS A LIST</h2>
+  <h2 class="doc__h" id="how" data-toc>HOW IT WORKS</h2>
   <p>
-    On 1 November I only wanted to know what I owned. macOS apps can be
-    scripted through JavaScript for Automation (JXA), and the TV app exposes
-    its library that way. A short Python script read every purchase and
-    wrote a catalog:
+    macOS apps can be scripted. The TV app lets a script read the library
+    and ask for a download by title ID. Squirreel is a small Rust program
+    that runs in the background and repeats four steps every few seconds:
   </p>
-  <p class="cs__cap">READ THE WHOLE LIBRARY IN ONE CALL PER FIELD</p>
-  <pre class="cs__code">osascript -l JavaScript -e '
-  const t = Application("TV").libraryPlaylists[0].tracks;
-  JSON.stringify({ name: t.name(), kind: t.mediaKind(), size: t.size(), id: t.persistentID() })'</pre>
+  <ol>
+    <li><b>Check</b> what is downloading. The TV app writes its progress to a file next to the download.</li>
+    <li><b>Mark done</b> any title whose file on your storage is exactly the expected size.</li>
+    <li><b>Catch problems.</b> A title that never starts, or stops growing, is marked failed and retried later.</li>
+    <li><b>Start the next title</b> if the queue is running and today's limit allows it.</li>
+  </ol>
   <p>
-    Asking for one field of all tracks at once returns an array in a second.
-    Asking each track for its fields one by one took minutes for 1,500
-    tracks, a lesson that came back later. TV shows needed some untangling:
-    "Complete Series" bundles report season 0 for every episode, so the real
-    season and episode numbers come from names like
-    <code>Season 3, Episode 4: …</code>.
+    After a restart or a power cut it looks at what is already on disk,
+    so nothing downloads twice.
   </p>
-  <div class="cs__table">
-    <table>
-      <thead><tr><th>KIND</th><th>TITLES</th><th>SIZE</th></tr></thead>
-      <tbody>
-        <tr><td>movies</td><td>138</td><td>774 GB</td></tr>
-        <tr><td>TV episodes (10 shows)</td><td>1,245</td><td>1.42 TB</td></tr>
-        <tr><td>extras and bonus features</td><td>137</td><td>55 GB</td></tr>
-        <tr class="is-pick"><td>total</td><td>1,520</td><td>about 2.25 TB</td></tr>
-      </tbody>
-    </table>
-  </div>
 
   <h2 class="doc__h" id="plan" data-toc>THE PLAN</h2>
   <p>
-    2.25 TB is a lot for a home connection with a provider that frowns at
-    more than about 1 TB a month. The first plan, written on the MacBook Air,
-    was careful:
+    Before writing the downloader I settled a few decisions. Most held; two
+    changed once the real numbers came in.
   </p>
   <div class="cs__table">
     <table>
-      <thead><tr><th>QUESTION</th><th>FIRST PLAN</th><th>WHAT IT BECAME</th></tr></thead>
+      <thead><tr><th>DECISION</th><th>FIRST PLAN</th><th>IN THE END</th></tr></thead>
       <tbody>
-        <tr><td>machine</td><td>the MacBook Air</td><td>the always-on Mac mini</td></tr>
-        <tr><td>data budget</td><td>600 GB a month, about 20 GB a day</td><td>40, then 100 GB a day, then a switch to ignore it</td></tr>
-        <tr><td>order</td><td colspan="2">newest movies first, then shows (newest show first, episodes in order), then all extras</td></tr>
-        <tr><td>quality</td><td colspan="2">HD: Apple allows only HD downloads; 4K is streaming only</td></tr>
-        <tr><td>where</td><td colspan="2">a folder on the NAS next to my own movies, which it must never touch</td></tr>
-        <tr class="is-pick"><td>done when</td><td colspan="2">the file on the NAS is exactly the size the library reports</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p>
-    The machine changed first. The downloader has to stay awake for days, so
-    it moved to the Mac mini that is on all the time. Then the data limit
-    changed: the provider moved me to an unlimited plan, so the monthly cap
-    went away and a daily one stayed as a safety net. The rest held.
-  </p>
-
-  <h2 class="doc__h" id="tvapp" data-toc>WHAT THE TV APP WILL DO</h2>
-  <p>
-    The TV app's scripting dictionary has a <code>download</code> command,
-    documented in one line. Everything else came from test downloads, one
-    title at a time, watching the NAS folder:
-  </p>
-  <ul>
-    <li><b><code>download</code> returns at once.</b> The app downloads in the background. There is no event when it finishes.</li>
-    <li><b>There is no cancel.</b> Nothing in the dictionary stops a download. So Stop can only mean "finish what is running and start nothing new".</li>
-    <li><b>It downloads one title at a time</b>, in practice. Asking for two puts the second in the app's own queue.</li>
-    <li><b>Progress is on disk.</b> While a title downloads, the media folder holds <code>Downloads-TV/&lt;name&gt;.tmp/Info.plist</code> with <code>size</code> and <code>bytes-read</code>.</li>
-    <li><b>Finished means exact size.</b> The final file appears under <code>Movies/</code> or <code>TV Shows/</code>, and its size matches the library's <code>size</code> to the byte.</li>
-    <li><b>The Mac must be authorized.</b> The first test failed with error 3048 until the Mac was authorized for the Apple ID in the TV app's Account menu.</li>
-  </ul>
-  <p class="cs__cap">ASK FOR ONE TITLE BY ITS ID</p>
-  <pre class="cs__code">osascript -l JavaScript -e '
-  const app = Application("TV");
-  app.download(app.libraryPlaylists[0].tracks.whose({ persistentID: "EFD2152D7A5066EA" })[0])'</pre>
-
-  <h2 class="doc__h" id="build" data-toc>BUILDING IT</h2>
-  <p>
-    The downloader is one Rust binary. The language choice does not make
-    anything faster here; Apple and the line set the speed. It does make one
-    small, dependable program that runs for days, serves its own web page,
-    and needs nothing installed next to it. It does four things in a loop
-    every five seconds:
-  </p>
-  <ol>
-    <li><b>Look at what is downloading.</b> Read the progress files, ask the TV app where each title's file is, and mark a title done when a file of the exact size exists.</li>
-    <li><b>Catch trouble.</b> A title the app never started within three minutes, or one whose file has not grown for fifteen, counts as failed. Failed titles retry later, up to three times.</li>
-    <li><b>Start the next title</b>, in order, if the queue is running, the NAS is mounted, and today's limit allows it.</li>
-    <li><b>Tell someone.</b> Every start, finish and failure goes to an event log, to the web page over server-sent events, and to my phone through <a href="https://ntfy.sh">ntfy</a>.</li>
-  </ol>
-  <p>
-    On start-up it reconciles: any file already on the NAS whose size matches
-    a purchase is marked done, and a download already in flight is adopted.
-    A restart, a crash or a reboot never downloads anything twice.
-  </p>
-
-  <h2 class="doc__h" id="broke" data-toc>WHAT BROKE</h2>
-  <div class="cs__table">
-    <table>
-      <thead><tr><th>SYMPTOM</th><th>CAUSE</th><th>FIX</th></tr></thead>
-      <tbody>
-        <tr><td>the background service hung the moment it opened the NAS</td><td>macOS privacy rules: a background process needs Full Disk Access for network volumes, and the grant is tied to the code signature, which changed on every build</td><td>sign each build with one self-made certificate, so one grant lasts</td></tr>
-        <tr><td>listing which titles were downloaded timed out</td><td>asking 1,500 tracks one at a time through JXA</td><td>read the file sizes on the NAS instead, and ask the TV app only about the few titles in flight</td></tr>
-        <tr><td>one movie "downloading" since morning</td><td>the TV app believed it had the file but had none, and the stall timer reset on every restart</td><td>detect that state and say how to clear it; measure stalls from the file's own write time</td></tr>
-        <tr><td>a Rocky folder that could not be opened</td><td>stale entries and Unicode quirks in SMB directory listings</td><td>never trust one listing; trust exact file sizes</td></tr>
-        <tr><td>some phone alerts never arrived</td><td>ntfy.sh rate-limits a busy topic</td><td>the event log keeps everything; alerts are a convenience</td></tr>
+        <tr><td>which Mac</td><td>my MacBook Air</td><td>the Mac mini, because it is always on</td></tr>
+        <tr><td>data limit</td><td>600 GB a month</td><td>100 GB a day, with a switch to lift it (my plan became unlimited)</td></tr>
+        <tr><td>order</td><td colspan="2">newest movies first, then shows, then extras</td></tr>
+        <tr><td>quality</td><td colspan="2">HD, the best Apple allows for downloads (4K is streaming only)</td></tr>
+        <tr class="is-pick"><td>"done" means</td><td colspan="2">the file on the NAS is exactly the size the TV app reports</td></tr>
       </tbody>
     </table>
   </div>
 
   <h2 class="doc__h" id="run" data-toc>THE RUN</h2>
-  <p>
-    The loop started on the night of 10 December, at 40 GB a day. The first
-    night showed the line could do far more, so the limit went to 100 GB, and
-    then the page got a switch to ignore the limit altogether. It ran
-    through the night and the next day, with one stop when a work laptop
-    misbehaved and I wanted the line quiet. It turned out to be a stuck update
-    on the laptop, and the queue resumed. It finished on the evening of
-    12 December.
-  </p>
   <div class="cs__table">
     <table>
       <thead><tr><th>MEASURED</th><th>VALUE</th></tr></thead>
       <tbody>
         <tr class="is-pick"><td>titles downloaded</td><td>1,500 of 1,520 (6 were already on the NAS)</td></tr>
         <tr><td>data</td><td>about 2.1 TB</td></tr>
-        <tr><td>average speed while downloading</td><td>19 MB/s, about 150 Mbps</td></tr>
-        <tr><td>fastest 15 minutes</td><td>31 MB/s</td></tr>
+        <tr><td>time</td><td>under two days</td></tr>
+        <tr><td>average speed</td><td>19 MB/s (about 150 Mbps)</td></tr>
         <tr><td>best day</td><td>1.27 TB</td></tr>
-        <tr><td>longest stretch without a 20-minute gap</td><td>18 hours</td></tr>
-        <tr><td>on the clock, first download to last</td><td>under two days</td></tr>
       </tbody>
     </table>
   </div>
   <p>
-    Fourteen titles never downloaded. All are collection bundles bought in
-    other countries' stores; the TV app lists them under Portuguese, Polish
-    and Spanish collection names. The app refuses them under my current
-    store, and retrying does not help. Switching the Apple ID's country to
-    the store they came from probably would. For now they are flagged,
-    which is what the Skip and Retry buttons are for.
+    Fourteen titles would not download. All are bundles bought in another
+    country's Apple store, and the TV app refuses them under my current
+    one. They wait in the queue with Retry and Skip buttons.
   </p>
   <figure class="cs__photo">
-    <img src="/writing/img/squirreel-queue.jpg" width="1600" height="1000" loading="lazy" alt="The Queue page in dark mode filtered to failed titles: a note explaining that the TV app could not download them, Retry all and Skip all buttons, and rows such as Spider-Man: Far From Home and Mission: Impossible - Fallout, each with the reason, Retry and Skip buttons, and a red Failed badge.">
-    <figcaption>The Queue, filtered to the fourteen that would not download. Skipping only takes a title out of the queue; no file is ever deleted.</figcaption>
+    <img src="/writing/img/squirreel-queue.jpg" width="1600" height="1000" loading="lazy" alt="The Queue page in dark mode filtered to failed titles, each with the reason, Retry and Skip buttons, and a red Failed badge.">
+    <figcaption>The Queue, showing the fourteen that would not download. Skip never deletes a file.</figcaption>
   </figure>
 
-  <h2 class="doc__h" id="progress" data-toc>FROM A SCRIPT TO AN APP</h2>
-  <p>
-    The project changed shape more than once in those two days. Each step
-    came from using the previous one:
-  </p>
+  <h2 class="doc__h" id="learned" data-toc>WHAT I LEARNED</h2>
+  <ul>
+    <li><b>The TV app downloads one title at a time</b>, however many you ask for, and has no cancel. So Stop means "finish the current one".</li>
+    <li><b>The Mac must be authorized</b> for your Apple ID, or every download fails with error 3048.</li>
+    <li><b>Exact file size is the only reliable "done" signal.</b> Folder listings over SMB can be stale.</li>
+    <li><b>macOS privacy rules bite background apps.</b> Reading a network share needs Full Disk Access, and the grant breaks every time the program is rebuilt unless it is signed the same way.</li>
+    <li><b>Keep a log of everything.</b> The charts on the page are drawn from the same event log I used for debugging.</li>
+  </ul>
+  <p>And the problems that came up along the way:</p>
   <div class="cs__table">
     <table>
-      <thead><tr><th>WHEN</th><th>VERSION</th><th>WHY IT CHANGED</th></tr></thead>
+      <thead><tr><th>PROBLEM</th><th>FIX</th></tr></thead>
       <tbody>
-        <tr><td>1 Nov</td><td>Python script that writes a catalog</td><td>I wanted to know what I owned</td></tr>
-        <tr><td>10 Dec</td><td>Rust catalog, NAS check and a live status page</td><td>see the queue before downloading anything</td></tr>
-        <tr><td>10 Dec</td><td>the download loop, retries, phone alerts</td><td>the test downloads settled how the TV app behaves</td></tr>
-        <tr><td>11 Dec</td><td>event log, Retry buttons, a switch for the daily limit</td><td>debugging a stuck title by reading guesses was slow</td></tr>
-        <tr><td>12 Dec</td><td>a stats page with charts, drawn from the event log</td><td>the line was fast and I wanted to see it</td></tr>
-        <tr class="is-pick"><td>12 Dec</td><td>one app: Overview, Queue, Settings; setup checks; <code>cargo install</code></td><td>so that someone else could use it without a terminal session with me</td></tr>
+        <tr><td>The background service froze when it opened the NAS.</td><td>Give it Full Disk Access, and sign every build with the same certificate so the grant lasts.</td></tr>
+        <tr><td>Asking the TV app about 1,500 titles one by one took minutes.</td><td>Read file sizes from the NAS instead; ask the app only about titles in progress.</td></tr>
+        <tr><td>One movie looked "downloading" all morning.</td><td>The app thought it had the file but did not. Squirreel now spots this and says how to clear it.</td></tr>
+        <tr><td>Some phone alerts never arrived.</td><td>ntfy.sh limits busy topics. The event log keeps everything anyway.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="doc__h" id="grew" data-toc>HOW IT GREW</h2>
+  <div class="cs__table">
+    <table>
+      <thead><tr><th>WHEN</th><th>STEP</th></tr></thead>
+      <tbody>
+        <tr><td>1 Nov</td><td>A Python script that lists what I own: 138 movies, 1,245 episodes, 137 extras.</td></tr>
+        <tr><td>10 Dec</td><td>Test downloads to learn what the TV app allows, then a Rust download loop and a status page.</td></tr>
+        <tr><td>11 Dec</td><td>Retries, phone alerts, an event log, and a switch to lift the daily limit.</td></tr>
+        <tr><td>12 Dec</td><td>Speed charts, then one app with Overview, Queue and Settings.</td></tr>
+        <tr class="is-pick"><td>12 Dec</td><td>Setup checks, a public repo, <code>cargo install squirreel</code>, and a name.</td></tr>
       </tbody>
     </table>
   </div>
   <p>
-    The last step mattered most for anyone else. Every setting that once
-    lived in an environment variable or a command I typed is now on the
-    Settings page: where files go, the folder of movies you already have, the
-    daily limit, retries and timeouts, notifications with a test button,
-    re-reading the purchase list, and the web address. A Setup checks panel
-    tells you what is missing: the TV app, permission to control it, the
-    download folder, free space, whether the Mac will sleep or stay off after
-    a power cut.
+    Every setting I once changed in a terminal is now on the Settings page,
+    so anyone can run it. The name came last: a squirrel stashes things for
+    winter, and Squir<b>reel</b> stashes reels. It was built with an AI agent
+    in the loop (<a href="/writing/with-claude">how that works</a>).
   </p>
   <figure class="cs__photo">
-    <img src="/writing/img/squirreel-settings.jpg" width="1600" height="1000" loading="lazy" alt="The Settings page in dark mode with a sidebar of sections and the Downloads section open: daily limit 100 GB, a switch to ignore the limit, downloads at once 2, attempts per title 3, wait before retrying 30 minutes, start timeout 180 seconds, stall timeout 15 minutes, keep the Mac awake, and a button to reset today's counter.">
-    <figcaption>Settings. Everything I used to change from a terminal.</figcaption>
+    <img src="/writing/img/squirreel-settings.jpg" width="1600" height="1000" loading="lazy" alt="The Settings page in dark mode with the Downloads section open: daily limit, a switch to ignore it, downloads at once, attempts, retry wait, timeouts and keep the Mac awake.">
+    <figcaption>Settings: everything that used to need a terminal.</figcaption>
   </figure>
-  <p>
-    It also got a name on the last day. "apple-tv-downloader" described it
-    and borrowed someone else's brand. Reel Squirrel was closer: something
-    that stashes things away for winter. Squirreel is the same word with the
-    reels in it.
-  </p>
-  <p>
-    Like the rest of the lab, it was built with an AI agent in the loop
-    (<a href="/writing/with-claude">how that works</a>). I set the rules and
-    approved each step; the agent wrote most of the code, ran the tests and
-    watched the downloads when I asked.
-  </p>
 
   <h2 class="doc__h" id="use" data-toc>RUN IT YOURSELF</h2>
+  <p><b>You need:</b></p>
+  <ul>
+    <li><b>A Mac that stays on</b>, awake and logged in. A Mac mini is ideal. The TV app only runs on macOS, and only with a user logged in.</li>
+    <li><b>The TV app</b> signed in to your Apple ID, with the Mac authorized (Account &gt; Authorizations).</li>
+    <li><b>Storage</b>: a NAS share, an external drive or the Mac's own disk. Allow about 1 GB per hour of HD video.</li>
+    <li><a href="https://rustup.rs">Rust</a>, to install it.</li>
+  </ul>
+  <p class="cs__cap">THREE STEPS</p>
+  <pre class="cs__code">cargo install squirreel
+
+<span class="c"># In the TV app: Settings &gt; Files &gt; Change, pick a folder on your storage, e.g. /Volumes/video/AppleTV</span>
+squirreel setup --media /Volumes/video --tv-folder AppleTV
+
+open http://127.0.0.1:8787     <span class="c"># check Settings &gt; Setup checks, then press Start</span></pre>
   <p>
-    <b>What you need.</b> A Mac that stays on, awake and logged in for as long
-    as the downloads take: a Mac mini is ideal, a MacBook works if it stays
-    plugged in. The TV app signed in to your Apple ID, with the Mac
-    authorized. Somewhere to put the files: a NAS share mounted over SMB, an
-    external drive, or the Mac's own disk, at about 1 GB per hour of HD
-    video. And <a href="https://rustup.rs">Rust</a>, to install it.
+    The <a href="https://github.com/Athreyas/Squirreel">README</a> covers
+    every option. Or hand the work to an AI agent with the prompts below.
   </p>
-  <p class="cs__cap">INSTALL AND SET UP</p>
-  <pre class="cs__code">cargo install squirreel                          <span class="c"># from crates.io</span>
 
-<span class="c"># in the TV app: Settings > Files > Change, pick e.g. /Volumes/video/AppleTV</span>
-squirreel setup --media /Volumes/video --tv-folder AppleTV --library Movies
-<span class="c"># checks the Mac, reads your purchases, installs the background service</span>
-
-open http://127.0.0.1:8787                       <span class="c"># Settings > Setup checks, then Start</span></pre>
+  <h2 class="doc__h" id="prompts" data-toc>PROMPTS TO SET IT ALL UP</h2>
   <p>
-    <code>--library</code> points at a folder of movies you already own,
-    which are then skipped; leave it out to download everything. The
-    service starts at login and restarts if it stops. Three more things keep
-    it alive: in System Settings > Energy, turn on <i>Prevent automatic
-    sleeping when the display is off</i> and <i>Start up automatically after
-    a power failure</i>, and log in again after a restart, because the TV
-    app needs a logged-in user.
+    Paste these into an AI coding agent running on the Mac, such as Claude
+    Code, one at a time. Each one checks first and asks before changing
+    anything.
   </p>
-  <p>
-    The page has no login of its own, so it listens on
-    <code>127.0.0.1</code> by default. To reach it from a phone, use
-    Tailscale or a reverse proxy that asks for a login, then change the
-    address in Settings > Web access. Mine sits behind the lab's proxy and
-    single sign-on.
-  </p>
-  <p class="cs__cap">THE SAME CONTROLS FROM A TERMINAL</p>
-  <pre class="cs__code">squirreel doctor               <span class="c"># what is missing, and how to fix it</span>
-squirreel start | pause | stop
-squirreel status               <span class="c"># counts by state and today's usage</span>
-squirreel log -n 40 -g failed  <span class="c"># the event log, filtered</span></pre>
 
-  <h2 class="doc__h" id="ask" data-toc>ASK AN AGENT</h2>
-  <p class="cs__cap">PROMPT: BACK UP MY APPLE TV PURCHASES</p>
-  <pre class="cs__prompt">I want an offline copy of every movie and show I bought on Apple TV, on my NAS. Never remove or work around the copy protection; the files only need to play in Apple's TV app.
+  <p class="cs__cap">1 · GET THE MAC READY</p>
+  <pre class="cs__prompt">I want this Mac to download my Apple TV purchases unattended for days. Check it is ready, read-only first:
+- macOS version, and that the TV app is installed and signed in.
+- Whether this Mac is authorized for my Apple ID (I will check Account > Authorizations if you cannot).
+- Sleep and power settings: will it sleep with the display off, and will it start again after a power failure? (pmset -g)
+- Whether a user stays logged in after a restart (FileVault, automatic login).
+List what needs changing and the exact System Settings path for each. Change nothing yourself.</pre>
 
-- Check this Mac: macOS version, TV app signed in, authorized for my Apple ID, sleep and power-failure settings.
-- Check the NAS share is mounted and how much space is free; estimate what my library needs.
-- Install Squirreel (cargo install squirreel) and run `squirreel doctor`.
-Show me the results and a setup command before running anything that changes settings or starts downloads.</pre>
+  <p class="cs__cap">2 · CONNECT THE STORAGE</p>
+  <pre class="cs__prompt">I want my Apple TV downloads to go to [my NAS share smb://NAS-ADDRESS/SHARE | an external drive | a folder on this Mac].
+- Check it is mounted and writable, and how much space is free.
+- For a NAS share: tell me how to mount it so it comes back after a restart (Login Items), without putting my password in any file.
+- Estimate how much space my library needs: about 1 GB per hour of HD video, or read the sizes from the TV app with a read-only osascript query.
+Then tell me which folder to choose in the TV app under Settings > Files.</pre>
+
+  <p class="cs__cap">3 · INSTALL AND CONFIGURE SQUIRREEL</p>
+  <pre class="cs__prompt">Install Squirreel (https://github.com/Athreyas/Squirreel) and set it up. Never remove or work around Apple's copy protection; files only need to play in the TV app.
+- Install Rust if it is missing, then: cargo install squirreel
+- Run squirreel doctor and show me the results.
+- Propose the squirreel setup command for my storage (media folder, TV app folder, and a folder of movies I already have, if any) and a daily download limit that suits my internet plan.
+- After I agree, run it, open http://127.0.0.1:8787 and walk me through Settings > Setup checks until everything is green.
+Do not press Start; I will.</pre>
+
+  <p class="cs__cap">4 · PHONE ALERTS (OPTIONAL)</p>
+  <pre class="cs__prompt">Set up phone notifications for Squirreel with ntfy.
+- Suggest a long, hard-to-guess topic name and tell me how to subscribe to it in the ntfy app.
+- Tell me where to enter it (Squirreel Settings > Notifications) and to press "Send a test message".
+- Do not write the topic into any file other than Squirreel's own settings, and do not print it back to me after I have set it.</pre>
+
+  <p class="cs__cap">5 · CHECK ON IT AND FIX FAILURES</p>
+  <pre class="cs__prompt">Check on my Squirreel downloads.
+- Run squirreel status and squirreel items, and squirreel log -n 60 -g failed.
+- Summarise: how much is done, what is downloading, today's usage, and an estimate of time left.
+- For each failed title, explain the likely cause in plain words (Mac not authorized, bought in another country's store, the TV app thinks it has a file it does not, out of space) and the fix.
+Do not retry or skip anything without asking me.</pre>
+
+  <p class="cs__cap">6 · OPEN THE PAGE FROM MY PHONE, SAFELY</p>
+  <pre class="cs__prompt">I want to open Squirreel's page from my phone. It has no login of its own, so it must not be open to my whole network or the internet.
+- Check what is already available: Tailscale, or a reverse proxy with a login in front of other services.
+- Recommend the simplest safe option and show me the exact steps, including what to put in Squirreel Settings > Web access.
+- Ask me before changing any network or Squirreel setting.</pre>
 
   <div class="doc__foot">
     <a href="/writing/vault-hq">← Keeping the notes, replacing the app</a>
