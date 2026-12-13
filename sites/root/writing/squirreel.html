@@ -274,7 +274,7 @@
     video. And <a href="https://rustup.rs">Rust</a>, to install it.
   </p>
   <p class="cs__cap">INSTALL AND SET UP</p>
-  <pre class="cs__code">cargo install --git https://github.com/Athreyas/Squirreel
+  <pre class="cs__code">cargo install squirreel                          <span class="c"># from crates.io</span>
 
 <span class="c"># in the TV app: Settings > Files > Change, pick e.g. /Volumes/video/AppleTV</span>
 squirreel setup --media /Volumes/video --tv-folder AppleTV --library Movies
@@ -309,7 +309,7 @@ squirreel log -n 40 -g failed  <span class="c"># the event log, filtered</span><
 
 - Check this Mac: macOS version, TV app signed in, authorized for my Apple ID, sleep and power-failure settings.
 - Check the NAS share is mounted and how much space is free; estimate what my library needs.
-- Install Squirreel (cargo install --git https://github.com/Athreyas/Squirreel) and run `squirreel doctor`.
+- Install Squirreel (cargo install squirreel) and run `squirreel doctor`.
 Show me the results and a setup command before running anything that changes settings or starts downloads.</pre>
 
   <div class="doc__foot">
