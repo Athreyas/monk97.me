@@ -51,7 +51,7 @@
   <h2 class="doc__h" id="shape" data-toc>THE SHAPE OF IT</h2>
   <figure class="cs__map">
     <div class="cs__map-scroll">
-    <svg viewBox="0 0 680 530" role="img" aria-label="Cloudflare and Tailscale on the internet, above a home network with a router, family devices and a Synology NAS. One Proxmox host joins the home network and bridges its guests onto it, grouped as edge and identity, apps and tools, files and desktop, and AI and backup. Guest disks on a SATA SSD are backed up nightly to the NAS; shared files and model weights on an NVMe drive are not.">
+    <svg viewBox="0 0 680 530" role="img" aria-label="Cloudflare and Tailscale on the internet, above a home network with a router, family devices, a Mac Mini for agents and a Synology NAS. One Proxmox host joins the home network and bridges its guests onto it, grouped as edge and identity, apps and tools, files and desktop, and AI and backup. Guest disks on a SATA SSD are backed up nightly to the NAS; shared files and model weights on an NVMe drive are not.">
       <defs>
         <marker id="map-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="map__ah"/></marker>
         <marker id="map-ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="map__ah-a"/></marker>
@@ -66,18 +66,21 @@
 
       <rect x="0.5" y="72.5" width="679" height="108" rx="3" class="map__zone"/>
       <text x="10" y="88" class="map__z">HOME NETWORK</text>
-      <rect x="10" y="96" width="205" height="30" rx="2" class="map__box"/>
-      <text x="20" y="115" class="map__t">router</text>
-      <rect x="237" y="96" width="205" height="30" rx="2" class="map__box"/>
-      <text x="247" y="115" class="map__t">family devices, homekit</text>
-      <rect x="465" y="96" width="205" height="30" rx="2" class="map__box"/>
-      <text x="475" y="115" class="map__t">synology nas</text>
-      <line x1="170" y1="96" x2="170" y2="52" class="map__ln"/>
-      <text x="176" y="76" class="map__s">wan</text>
+      <rect x="10" y="96" width="159" height="30" rx="2" class="map__box"/>
+      <text x="18" y="115" class="map__t">router</text>
+      <rect x="177" y="96" width="159" height="30" rx="2" class="map__box"/>
+      <text x="185" y="115" class="map__t">family devices, homekit</text>
+      <rect x="344" y="96" width="159" height="30" rx="2" class="map__box"/>
+      <text x="352" y="115" class="map__t">mac mini · agents</text>
+      <rect x="511" y="96" width="159" height="30" rx="2" class="map__box"/>
+      <text x="519" y="115" class="map__t">synology nas</text>
+      <line x1="150" y1="96" x2="150" y2="52" class="map__ln"/>
+      <text x="156" y="76" class="map__s">wan</text>
       <line x1="10" y1="156" x2="670" y2="156" class="map__bus"/>
-      <line x1="112" y1="126" x2="112" y2="156" class="map__ln"/>
-      <line x1="340" y1="126" x2="340" y2="156" class="map__ln"/>
-      <line x1="567" y1="126" x2="567" y2="156" class="map__ln"/>
+      <line x1="89" y1="126" x2="89" y2="156" class="map__ln"/>
+      <line x1="256" y1="126" x2="256" y2="156" class="map__ln"/>
+      <line x1="423" y1="126" x2="423" y2="156" class="map__ln"/>
+      <line x1="590" y1="126" x2="590" y2="156" class="map__ln"/>
 
       <rect x="0.5" y="192.5" width="679" height="335" rx="3" class="map__zone"/>
       <text x="10" y="207" class="map__z">PROXMOX VE · ONE HOST</text>
@@ -244,6 +247,17 @@
     Thirteen containers and one VM on 32 threads and 64 GB. Each one can be
     snapshotted, backed up and restored on its own, which was the point of
     the whole rebuild.
+  </p>
+
+  <h2 class="doc__h" id="mac-mini" data-toc>WHERE THE MAC MINI FITS</h2>
+  <p>
+    Next to the Proxmox host, on the same home network, sits a Mac Mini. It
+    isn't a guest and runs none of the lab's services. Its job is to be the
+    hands for my agents. It keeps Chrome open with the Claude extension, so an
+    assistant can work in a real, signed-in browser, and it runs Claude Code
+    with Remote Control, so a task I start from my phone can run on a machine
+    at home. From there, an agent on the home network can reach the Proxmox
+    host and spin things up when I ask.
   </p>
 
   <div class="doc__foot">
