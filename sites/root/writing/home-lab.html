@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>The home lab, start to finish — Athreyas</title>
+<meta name="description" content="The whole home lab story on one page: a Raspberry Pi that could not keep up, a Docker host, Proxmox, a new CPU and GPU, local AI models, a public status page, and a Mac Mini for the agents. What changed each time, and the main reason why.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
+
+<link rel="canonical" href="https://monk97.me/writing/home-lab">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=ef78b26b">
+
+<script src="/assets/theme.js?v=390ff9fc"></script>
+</head>
+
+<body class="is-doc">
+
+<main class="doc cs">
+
+  <header class="rail">
+    <div class="rail__inner">
+      <div class="rail__path"><span class="sigil" aria-hidden="true">~</span><a class="rail__up" href="/">monk97.me</a><span class="rail__sep" aria-hidden="true">/</span><a class="rail__up" href="/writing/">writing</a><span class="rail__sep" aria-hidden="true">/</span><span class="rail__seg">home-lab</span></div>
+      <button type="button" class="theme">theme=<span class="theme__val">auto</span></button>
+    </div>
+  </header>
+
+  <h1 class="doc__name">The home lab, start to finish.</h1>
+  <p class="doc__role">The whole story · one page</p>
+  <div class="cs__meta">
+    <span>2026-12-23</span>
+    <a href="/writing/">the series behind it</a>
+  </div>
+
+  <p>
+    I never set out to build a home lab. I wanted a few smart-home devices to
+    show up in Apple's Home app. That one small job grew into a machine that
+    runs fourteen separate guests, hosts its own AI models and reports its own
+    health in public. This is the short version, with a link to the full post
+    for each step.
+  </p>
+
+  <h2 class="doc__h" id="start" data-toc>WHERE IT STARTED</h2>
+  <p>
+    It started on <a href="/writing/raspberry-pi">a Raspberry Pi</a> running
+    Homebridge, which brings devices that do not speak HomeKit into the Home
+    app. The Pi had 1 or 2 GB of memory and kept falling over. So Homebridge
+    moved to a bigger machine, a Dell Precision tower. Once a real machine was
+    on the network, there was always one more useful thing to run on it.
+  </p>
+
+  <h2 class="doc__h" id="built" data-toc>HOW IT WAS BUILT, AND WHY</h2>
+  <p>
+    Almost every change below came from hitting a limit or finding a fault.
+  </p>
+  <div class="cs__table">
+    <table>
+      <thead><tr><th>STEP</th><th>WHAT CHANGED</th><th>THE MAIN REASON</th></tr></thead>
+      <tbody>
+        <tr><td>part 1</td><td><a href="/writing/docker-macvlan">One Ubuntu box, everything in Docker</a></td><td>A real machine could hold more than one service, and each got its own address on the network.</td></tr>
+        <tr><td>part 2</td><td><a href="/writing/proxmox">Proxmox, one service per guest</a></td><td>An audit found twenty-five containers on one disk with no backups. One bad update could take out everything.</td></tr>
+        <tr><td>part 3</td><td><a href="/writing/cpu-upgrade">Four CPU cores to sixteen</a></td><td>Twelve guests were sharing eight threads. One second-hand chip in the same socket fixed it.</td></tr>
+        <tr><td>part 4</td><td><a href="/writing/backups">Backups that can't fail quietly</a></td><td>The backup store filled up and every backup failed for sixteen days while the monitor stayed green.</td></tr>
+        <tr><td>part 5</td><td><a href="/writing/gpu">An 8 GB GPU to a 16 GB one</a></td><td>Memory decides which AI models run well. The new card needs only 70 watts and no power cable.</td></tr>
+        <tr><td>part 6</td><td><a href="/writing/ollama">Local models, tuned</a></td><td>The hardware was there but badly used. A 35B model went from 15 to about 36 tokens per second.</td></tr>
+        <tr><td>part 7</td><td><a href="/writing/with-claude">An AI agent in the loop</a></td><td>Audits, runbooks and diagnosis got faster and better documented. The risky steps stayed with me.</td></tr>
+        <tr><td>part 8</td><td><a href="/writing/inference">One AI container split into three</a></td><td>Chat, models and notebooks shared one container, and nothing decided who had the GPU. Now one container owns it.</td></tr>
+        <tr><td>part 9</td><td><a href="/writing/tv-dashboard">The lab's status on the TV</a></td><td>I wanted to see at a glance that everything is up. A 3 MB terminal app replaced a 1.6 GB browser.</td></tr>
+        <tr><td>part 10</td><td><a href="/writing/tv-quick-start">A TV that turns on quickly</a></td><td>It took up to a minute and a half. One setting brought that under five seconds.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Where all of that ended up is drawn on one map:
+    <a href="/writing/architecture">the lab, as built</a>.
+  </p>
+
+  <h2 class="doc__h" id="public" data-toc>HEALTHY, IN PUBLIC</h2>
+  <p>
+    The lab is private, but its health is not. A public page shows whether
+    each service is up, measured every minute. The hard part was proving that
+    without giving away where anything is. So the lab only ever sends a
+    summary out, nothing calls in, and anything that looks like an address is
+    refused before it is published.
+  </p>
+  <ul>
+    <li><strong>See it live:</strong> <a href="https://monk97.me/lab">monk97.me/lab</a>, which takes you to <a href="https://lab.monk97.me">lab.monk97.me</a></li>
+    <li><strong>Read how it works:</strong> <a href="/work/lab-status">Publishing lab health without publishing the lab</a></li>
+  </ul>
+
+  <h2 class="doc__h" id="mac-mini" data-toc>WHERE THE MAC MINI FITS</h2>
+  <p>
+    The newest piece is not in the tower at all. A Mac Mini sits beside it on
+    the home network and runs none of the lab's services. The tower does the
+    work; the Mac Mini is where my agents work from. It is always on, with a
+    real signed-in browser and Claude Code, so I can start a task from my
+    phone and have it run at home.
+  </p>
+  <p>
+    It has already earned its place: it did the two-day run that saved
+    <a href="/writing/squirreel">1,500 Apple TV purchases</a> to the NAS, a job
+    that needs a Mac. Going forward, it means looking after the lab no longer
+    needs me at a desk. I can ask for a new service, a check or a fix from
+    wherever I am, and an agent at home can reach the Proxmox host and do it.
+    The rule from part 7 still holds: it proposes, and I say go.
+  </p>
+
+  <h2 class="doc__h" id="learned" data-toc>WHAT I TOOK FROM IT</h2>
+  <ul>
+    <li><strong>Fix the limit you actually have.</strong> First it was isolation, then CPU, then GPU memory.</li>
+    <li><strong>"It's up" is not "it's working."</strong> Sixteen days of failed backups behind a green light taught me that one.</li>
+    <li><strong>Write it down.</strong> The notes are what let the next person, or the next agent, pick up where the last one stopped.</li>
+  </ul>
+  <p>
+    Building something like this, or thinking about it? Come and say hello on
+    <a href="https://www.linkedin.com/in/athreyas/" target="_blank" rel="noopener noreferrer">LinkedIn</a>.
+  </p>
+
+  <div class="doc__foot">
+    <a href="/writing/">← writing</a>
+    <a href="/writing/raspberry-pi">start with the prologue →</a>
+    <span class="foot__keys">press <kbd>/</kbd> for a prompt</span>
+  </div>
+
+</main>
+
+<div class="console" aria-hidden="true">
+  <div class="console__inner">
+    <div class="console__out" role="log" aria-live="polite"></div>
+    <div class="console__line">
+      <span class="console__sigil" aria-hidden="true">$</span>
+      <input class="console__in" type="text" spellcheck="false" autocomplete="off"
+             autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close.">
+      <button type="button" class="console__esc" data-console-close>esc</button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/toc.js?v=2730e92a" defer></script>
+<script src="/assets/site.js?v=ff57d015" defer></script>
+</body>
+</html>
