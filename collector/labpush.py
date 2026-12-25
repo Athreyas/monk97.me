@@ -17,6 +17,7 @@ Stdlib only. Python 3.8+. Config via environment:
   STATE_DIR     /var/lib/labpush               (daily history lives here)
   HEARTBEAT     seconds between forced pushes  (default 300)
   INTERVAL      poll seconds                   (default 60)
+  PRIVATE_MAP   extra monitors, kept off the repo (default /etc/labpush/publish-map.private.json)
   STORAGE_FILE  pvesh storage dump             (default /var/lib/labpush/storage.json)
   BACKUP_STORAGE  PVE storage id to watch      (default: the first of type pbs)
 Flags: --once (single cycle) --print (emit payload, no push) --selftest
@@ -33,9 +34,18 @@ CFG = {
     'HEARTBEAT':  int(os.environ.get('HEARTBEAT', '300')),
     'INTERVAL':   int(os.environ.get('INTERVAL', '60')),
     'MAP':        os.environ.get('PUBLISH_MAP', os.path.join(HERE, 'publish-map.json')),
+    'PRIVATE_MAP': os.environ.get('PRIVATE_MAP', '/etc/labpush/publish-map.private.json'),
     'STORAGE_FILE':   os.environ.get('STORAGE_FILE', '/var/lib/labpush/storage.json'),
     'BACKUP_STORAGE': os.environ.get('BACKUP_STORAGE', ''),
 }
+
+def load_map():
+    """The public map, plus any monitors whose own names say more than their
+    labels do. Those live beside the token, never in the public repo."""
+    with open(CFG['MAP']) as f: pmap = json.load(f)
+    if os.path.exists(CFG['PRIVATE_MAP']):
+        with open(CFG['PRIVATE_MAP']) as f: pmap['monitors'].update(json.load(f)['monitors'])
+    return pmap
 
 def log(*a): print(dt.datetime.now().strftime('%H:%M:%S'), *a, flush=True)
 
@@ -371,6 +381,16 @@ def build(monitors, hist, pmap, now):
     measured = (window - min(firsts)) if firsts else 0
     since = (now.date() - dt.timedelta(days=measured - 1)).isoformat() if measured else None
     all_u = sum(c['_u'] for c in out_cats); all_n = sum(c['_n'] for c in out_cats)
+    # The share of each day that was sampled at all. When the host is off so is
+    # this collector, and a day with two hours of clean samples is not a clean day.
+    published = [k for k in monitors if k in pmap['monitors']]
+    cells = [days_for(hist, k, today, window) for k in published]
+    per_day = 86400 / max(1, CFG['INTERVAL'])
+    coverage = []
+    for i in range(window):
+        taken = max((c[i][1] for c in cells if c[i]), default=0)
+        due = per_day if i < window - 1 else per_day * max(1, now.hour * 60 + now.minute) / 1440
+        coverage.append(min(1.0, round(taken / due, 2)))
     for c in out_cats:
         c.pop('_u', None); c.pop('_n', None)
         for s in c['services']:
@@ -385,7 +405,7 @@ def build(monitors, hist, pmap, now):
         },
         'host': host() if os.path.exists('/proc/stat') else None,
         'spec': spec() if os.path.exists('/proc/stat') else [],
-        'categories': out_cats,
+        'categories': out_cats, 'coverage': coverage,
         'incidents': load_incidents(),
     }
     return doc, unmapped
@@ -444,6 +464,10 @@ def selftest():
     labels = {s['label'] for c in doc['categories'] for s in c['services']}
     assert labels == {'Hypervisor', 'LLM inference'}, labels
     assert doc['summary']['state'] == 'degraded', doc['summary']
+    # half a day of samples reads as half a day, not as a clean one
+    h = {'pve': {'2026-09-16': {'u': 720, 'n': 720}}}
+    cov = build(fake, h, pmap, dt.datetime(2026, 9, 17, tzinfo=dt.timezone.utc))[0]['coverage']
+    assert len(cov) == 90 and cov[-2] == 0.5 and cov[-3] == 0, cov[-3:]
     blob = json.dumps(doc)
     assert 'not-in-map' not in blob and '192.168' not in blob
     # backup store: picked by type, warns from 80%, ignores a stale dump
@@ -463,7 +487,7 @@ def selftest():
 if __name__ == '__main__':
     if '--selftest' in sys.argv: selftest(); sys.exit(0)
     if not CFG['KUMA_URL']: sys.exit('KUMA_URL is required')
-    with open(CFG['MAP']) as f: pmap = json.load(f)
+    pmap = load_map()
     state = {}
     if '--once' in sys.argv or '--print' in sys.argv:
         cycle(state, pmap, do_push='--print' not in sys.argv, do_print='--print' in sys.argv); sys.exit(0)

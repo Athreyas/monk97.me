@@ -11,7 +11,7 @@ function mkEl(cls='') {
     setAttribute(k,v){ this.attrs[k]=v; },
     getAttribute(k){ return this.attrs[k] ?? null; },
     removeAttribute(k){ delete this.attrs[k]; },
-    addEventListener(){}, querySelector(){ return null; },
+    on:{}, addEventListener(t,f){ this.on[t]=f; }, focus(){}, querySelector(){ return null; },
     get firstChild(){ return this.children[0] ?? null; },
     get textContent(){ return this._text; },
     set textContent(v){ this._text = v; if (v==='') this.children=[]; },
@@ -21,7 +21,9 @@ function mkEl(cls='') {
 const reg = {};
 for (const s of ['[data-cats]','[data-vitals]','[data-host]','[data-spec]','[data-inc]','[data-inc-list]',
                  '.cats__live','[data-stat-text]','[data-stat-age]','.theme',
-                 '.theme__val','.viewsw','.viewsw__val','.rail']) reg[s]=mkEl();
+                 '.theme__val','.viewsw','.viewsw__val','.rail',
+                 '[data-look]','[data-look-range]','[data-look-prev]','[data-look-next]','[data-look-now]',
+                 '[data-look-day]','[data-look-note]','[data-fold-line]','[data-fold-dots]']) reg[s]=mkEl();
 reg['[data-inc]'].hidden = true;
 
 global.document = {
@@ -58,4 +60,24 @@ const hn = countNodes(reg['[data-host]'])-1; console.log(`  host      ${String(h
 const sp = countNodes(reg['[data-spec]'])-1;
 console.log(`  spec      ${String(sp).padStart(4)} nodes  ${sp>=7?'ok':'FAIL'}`); if (sp<7) fail=1;
 console.log(`  status    "${reg['[data-stat-text]'].textContent}"`);
+
+/* looking back: every day must draw, in every view, and match the feed */
+const all = feed.categories.flatMap(c=>c.services), R = reg['[data-look-range]'];
+const text = n => n._text + n.children.map(text).join(' ');
+let bad = 0;
+for (const v of window.__labView.all) {
+  window.__labView.set(v);
+  for (let back = 89; back >= 0; back--) {
+    R.value = R.max - back; R.on.input();
+    const got = +text(reg['[data-vitals]']).split(' ').filter(Boolean)[0];
+    const want = back ? all.filter(s => s.beats[89-back] != null).length : feed.summary.services;
+    if (got !== want || countNodes(box) < 20) bad++;
+    const t = text(box); if (/NaN|undefined|Invalid/.test(t + text(reg['[data-look-note]']))) bad++;
+  }
+}
+reg['[data-look-prev]'].on.click();
+const shown = reg['[data-look-day]'].textContent;
+reg['[data-look-now]'].on.click();
+if (reg['[data-look-day]'].textContent !== 'NOW') bad++;
+console.log(`  look back  ${bad ? 'FAIL ' + bad : 'ok'} (one step back: ${shown})`); if (bad) fail = 1;
 process.exit(fail);

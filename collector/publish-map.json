@@ -29,6 +29,10 @@
     {
       "id": "access",
       "label": "Remote Access"
+    },
+    {
+      "id": "agents",
+      "label": "Mac Mini"
     }
   ],
   "monitors": {
@@ -59,6 +63,14 @@
     "ollama": {
       "category": "compute",
       "label": "LLM inference"
+    },
+    "speaches": {
+      "category": "compute",
+      "label": "Speech"
+    },
+    "comfyui": {
+      "category": "compute",
+      "label": "Image generation"
     },
     "open-webui": {
       "category": "compute",
@@ -100,6 +112,10 @@
       "category": "media",
       "label": "Home automation bridge"
     },
+    "appletv-downloader": {
+      "category": "media",
+      "label": "Apple TV library sync"
+    },
     "browser": {
       "category": "access",
       "label": "Isolated browser"
@@ -119,8 +135,16 @@
     "labdocs": {
       "category": "access",
       "label": "Documentation"
+    },
+    "mac-mini": {
+      "category": "agents",
+      "label": "Agent host"
+    },
+    "timesheet": {
+      "category": "access",
+      "label": "Timesheet"
     }
   },
-  "nodes": 12,
+  "nodes": 14,
   "gpus": 1
 }

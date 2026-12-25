@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
 <script src="/assets/theme.js?v=390ff9fc"></script>
-<link rel="stylesheet" href="/assets/lab.css?v=7fbbb2ef">
+<link rel="stylesheet" href="/assets/lab.css?v=b19ecde7">
 </head>
 
 <body>
@@ -48,8 +48,9 @@
 
   <div class="body">
     <p class="body--soft">
-      One host, a rack of small services, measured every minute. Categories,
-      not endpoints — there is nothing addressable on this page.
+      One tower running a rack of small services, measured every minute, and
+      a Mac Mini beside it where my agents work. Categories, not endpoints —
+      there is nothing addressable on this page.
     </p>
     <p class="body--soft">
       How, at the level that is safe to say: a collector inside the network
@@ -74,11 +75,23 @@
 
   <div class="vitals" data-vitals id="overview" data-toc="OVERVIEW"></div>
 
+  <div class="look" data-look hidden id="look-back" data-toc="LOOK BACK">
+    <div class="look__row">
+      <label class="look__k" for="look-range">LOOK BACK</label>
+      <button type="button" class="look__b" data-look-prev aria-label="One day earlier">‹</button>
+      <input class="look__range" id="look-range" data-look-range type="range" min="0" max="89" value="89" step="1">
+      <button type="button" class="look__b" data-look-next aria-label="One day later">›</button>
+      <span class="look__day" data-look-day>NOW</span>
+    </div>
+    <p class="look__note"><span data-look-note aria-live="polite"></span>
+      <button type="button" class="look__now" data-look-now hidden>back to now</button></p>
+  </div>
+
   <a class="fold fold__sum archlink" id="architecture" data-toc="ARCHITECTURE"
      href="https://monk97.me/writing/architecture">
     <span class="fold__head">
       <span class="sec fold__title">ARCHITECTURE</span>
-      <span class="fold__line">one host, twelve guests, two ways in</span>
+      <span class="fold__line">one tower, fourteen guests, a Mac Mini, two ways in</span>
     </span>
     <span class="fold__cue archlink__cue">the map</span>
   </a>
@@ -127,7 +140,7 @@
   </div>
 </div>
 
-<script src="/assets/status.js?v=ae0e70d9" defer></script>
+<script src="/assets/status.js?v=4d5b48a5" defer></script>
 <script src="/assets/sealed.js?v=29dae2f2" defer></script>
 <script src="/assets/lab.js?v=cd81cb22" defer></script>
 <script src="/assets/toc.js?v=2730e92a" defer></script>

@@ -32,6 +32,7 @@
   };
 
   var data = null, lastAt = null, lastState = 'operational', isFixture = false;
+  var day = null;                 /* ISO date being looked back at; null = live */
 
   /* ── view preference ─────────────────────────────────────────── */
 
@@ -95,19 +96,104 @@
     var bar = el('div', 'beats' + (cls ? ' ' + cls : ''));
     bar.setAttribute('aria-hidden', 'true');
     var beats = all.slice(-span.slots), step = beats.length > 45 ? 2 : 1;
+    var sel = day ? beats.length - 1 - daysBack() : -1;
     for (var i = 0; i < beats.length; i += step) {
       var a = beats[i], b = step === 2 ? beats[i + 1] : a;
       var v = (a == null || b == null) ? (a == null ? b : a) : Math.min(a, b);
       var t = el('i', 'beat-t');
       t.setAttribute('data-b',
-        v == null ? 'n' : v >= 0.999 ? 'ok' : v >= 0.9 ? 'warn' : 'bad');
+        v == null ? 'n' : v >= CLEAR ? 'ok' : v >= ROUGH ? 'warn' : 'bad');
+      if (sel >= i && sel < i + step) t.setAttribute('data-sel', '1');
       bar.appendChild(t);
     }
     return bar;
   }
 
-  var pct = function (n) { return n.toFixed(2) + '%'; };
+  var CLEAR = 0.999, ROUGH = 0.9;   /* a day's colour, in the bars and looking back */
+  var pct = function (n) { return n == null ? '\u2014' : n.toFixed(2) + '%'; };
   var dot = function (state) { return el('span', 'dot s-' + state); };
+
+  /* ── looking back ────────────────────────────────────────────── */
+  /* Every push carries one value per service per day, so an earlier day can
+     be redrawn from what is already here. It is a day's total and nothing
+     finer, and it covers services only: host load was never kept. */
+
+  var DAY = 86400000;
+  var iso = function (ms) { return new Date(ms).toISOString().slice(0, 10); };
+  var lastDay = function () { return Date.parse(data.generated_at.slice(0, 10)); };
+  function daysBack() { return day ? Math.round((lastDay() - Date.parse(day)) / DAY) : 0; }
+  function dayText(d) { var p = d.split('-'); return (+p[2]) + ' ' + MONTHS[p[1] - 1] + ' ' + p[0]; }
+
+  function dayState(v) { return v == null ? 'none' : v >= CLEAR ? 'up' : v >= ROUGH ? 'degraded' : 'down'; }
+
+  /* the feed as it would read for that one day */
+  function asOf(d) {
+    var back = daysBack(), all = [], hit = 0;
+    var cats = d.categories.map(function (c) {
+      var seen = [];
+      var svcs = c.services.map(function (s) {
+        var v = s.beats[s.beats.length - 1 - back];
+        if (v === undefined) v = null;
+        if (v != null) { seen.push(v); if (v < CLEAR) hit++; }
+        return { label: s.label, state: dayState(v), uptime: v == null ? null : 100 * v, beats: s.beats };
+      });
+      all = all.concat(seen);
+      var worst = seen.length ? Math.min.apply(null, seen) : null;
+      return { id: c.id, label: c.label, services: svcs, beats: c.beats, uptime: mean(seen),
+               state: { none: 'none', up: 'operational', degraded: 'degraded', down: 'outage' }[dayState(worst)] };
+    });
+    return { categories: cats, window_days: d.window_days, measured: all.length, hit: hit, uptime: mean(all),
+             summary: { services: d.summary.services } };
+  }
+  function mean(a) {
+    return a.length ? 100 * a.reduce(function (x, y) { return x + y; }, 0) / a.length : null;
+  }
+
+  var look = $('[data-look]'), range = $('[data-look-range]');
+  function lookTo(back) {
+    if (!data) return;
+    back = Math.max(0, Math.min(span.measured - 1, back));
+    day = back ? iso(lastDay() - back * DAY) : null;
+    if (day && fold) fold.open = true;
+    repaint();
+  }
+  function paintLook(past) {
+    if (!look) return;
+    look.hidden = span.measured < 2;
+    var back = daysBack(), max = span.measured - 1;
+    range.max = max; range.value = max - back;
+    range.setAttribute('aria-valuetext', day ? dayText(day) : 'now');
+    $('[data-look-prev]').disabled = back >= max;
+    $('[data-look-next]').disabled = !back;
+    $('[data-look-now]').hidden = !day;
+    look.setAttribute('data-past', day ? '1' : '0');
+    $('[data-look-day]').textContent = day ? dayText(day) : 'NOW';
+    /* a day the collector itself was off for part of is not a clean day */
+    var cov = data.coverage && data.coverage[data.coverage.length - 1 - back];
+    $('[data-look-note]').textContent = !day
+      ? 'Slide to any day since ' + dayText(iso(lastDay() - max * DAY)).replace(/[A-Z]{3}/, function (m) { return m[0] + m.slice(1).toLowerCase(); }) + '.'
+      : (!past.measured ? 'Nothing was measured that day.'
+        : past.hit ? past.hit + (past.hit === 1 ? ' service' : ' services') + ' had downtime.'
+        : 'No downtime recorded.') +
+        (past.measured && cov != null && cov < 0.9
+          ? ' Only ' + Math.round(cov * 24) + ' of 24 hours were measured.' : '');
+  }
+  if (look) {
+    range.addEventListener('input', function () { lookTo(range.max - range.value); });
+    $('[data-look-prev]').addEventListener('click', function () { lookTo(daysBack() + 1); });
+    $('[data-look-next]').addEventListener('click', function () { lookTo(daysBack() - 1); });
+    $('[data-look-now]').addEventListener('click', function () { lookTo(0); range.focus(); });
+  }
+
+  /* a service added later than the rest says so, or its 100% reads as 90 days */
+  function sinceNote(s) {
+    var first = -1;
+    for (var i = 0; i < s.beats.length && first < 0; i++) if (s.beats[i] != null) first = i;
+    var ago = s.beats.length - 1 - first;
+    if (first < 0 || ago >= span.measured - 1) return null;
+    var p = iso(lastDay() - ago * DAY).split('-');
+    return 'since ' + (+p[2]) + ' ' + MONTHS[p[1] - 1].toLowerCase();
+  }
 
   /* ── view: rows (default) ────────────────────────────────────── */
 
@@ -115,7 +201,7 @@
     var head = el('div', 'rowsHead');
     head.appendChild(el('span', null, 'SERVICE HEALTH'));
     head.appendChild(el('span', 'rowsHead__bar', barLabel()));
-    head.appendChild(el('span', 'rowsHead__pct', 'UPTIME'));
+    head.appendChild(el('span', 'rowsHead__pct', day ? 'THAT DAY' : 'UPTIME'));
     box.appendChild(head);
 
     d.categories.forEach(function (c) {
@@ -132,6 +218,8 @@
         var r = el('div', 'svcrow');
         r.appendChild(dot(s.state));
         r.appendChild(el('span', 'svcrow__name', s.label));
+        var note = day ? (s.state === 'none' ? 'not measured yet' : null) : sinceNote(s);
+        if (note) r.appendChild(el('span', 'svcrow__since', note));
         r.appendChild(el('span', 'svcrow__pct', pct(s.uptime)));
         list.appendChild(r);
       });
@@ -144,7 +232,7 @@
 
   function viewTerminal(box, d) {
     var t = el('div', 'term');
-    t.appendChild(el('div', 'term__cmd', '$ lab status --all'));
+    t.appendChild(el('div', 'term__cmd', '$ lab status ' + (day ? '--on ' + day : '--all')));
 
     d.categories.forEach(function (c) {
       var g = el('div', 'term__grp');
@@ -161,7 +249,9 @@
       c.services.forEach(function (s) {
         var r = el('div', 'term__svc');
         r.appendChild(el('span', 'term__name', s.label.toLowerCase()));
-        r.appendChild(el('span', 'term__st', s.state));
+        var st = el('span', 'term__st', s.state === 'none' ? 'not measured' : s.state);
+        st.setAttribute('data-s', s.state);
+        r.appendChild(st);
         r.appendChild(el('span', 'term__pct', pct(s.uptime)));
         g.appendChild(r);
       });
@@ -181,7 +271,7 @@
   function viewTable(box, d) {
     var tb = el('div', 'tbl');
     var h = el('div', 'tbl__row tbl__row--head');
-    ['SERVICE', 'CATEGORY', barLabel(), 'UPTIME'].forEach(function (x, i) {
+    ['SERVICE', 'CATEGORY', barLabel(), day ? 'THAT DAY' : 'UPTIME'].forEach(function (x, i) {
       h.appendChild(el('span', 'tbl__c tbl__c--' + i, x));
     });
     tb.appendChild(h);
@@ -218,7 +308,9 @@
       k.appendChild(el('div', 'card__n', pct(c.uptime)));
       k.appendChild(beatBar(c.beats, 'beats--wide'));
       k.appendChild(el('div', 'card__meta',
-        c.services.length + ' services · all operational'));
+        c.services.length + (c.services.length === 1 ? ' service · ' : ' services · ') +
+        ({ operational: day ? 'no downtime' : 'all operational', none: 'not measured' }[c.state] ||
+         (day ? 'had downtime' : c.state))));
 
       var chips = el('div', 'card__chips');
       c.services.forEach(function (s) {
@@ -256,12 +348,14 @@
                 : (lastAt ? '· ' + ago(age) : '');
   }
 
-  function vitals(sum, win) {
+  function vitals(sum, past) {
     var box = $('[data-vitals]');
     box.textContent = '';
-    [[sum.services, 'SERVICES'], [sum.nodes, 'NODES'],
-     [sum.uptime.toFixed(2) + '%', figureLabel()],
-     [sum.gpus, sum.gpus === 1 ? 'GPU' : 'GPUS']].forEach(function (v) {
+    (past
+      ? [[past.measured, 'SERVICES'], [past.hit, 'HAD DOWNTIME'], [pct(past.uptime), 'THAT DAY']]
+      : [[sum.services, 'SERVICES'], [sum.nodes, 'GUESTS'],
+         [pct(sum.uptime), figureLabel()],
+         [sum.gpus, sum.gpus === 1 ? 'GPU' : 'GPUS']]).forEach(function (v) {
       var d = el('div', 'vital');
       d.appendChild(el('div', 'vital__n', String(v[0])));
       d.appendChild(el('div', 'vital__k', v[1]));
@@ -340,13 +434,22 @@
     wrap.hidden = false;
   }
 
+  /* everything that follows the look-back; the top line and the host stay live */
+  function repaint() {
+    var past = day ? asOf(data) : null;
+    vitals(data.summary, past);
+    paint();
+    foldSummary(past || data);
+    paintLook(past);
+  }
+
   function paint() {
     if (!data) return;
     var box = $('[data-cats]');
     var v = viewGet();
     box.textContent = '';
     box.setAttribute('data-view', v);
-    (RENDER[v] || viewRows)(box, data);
+    (RENDER[v] || viewRows)(box, day ? asOf(data) : data);
   }
 
   /* service health folds behind one line: closed, it still answers "is it
@@ -357,8 +460,10 @@
     var line = $('[data-fold-line]'), dots = $('[data-fold-dots]');
     if (!line || !dots) return;
     var s = d.summary;
-    line.textContent = s.services + ' services · ' + d.categories.length + ' categories · ' +
-      (FOLD_WORD[s.state] || s.state) + ' · ' + s.uptime.toFixed(2) + '% uptime';
+    line.textContent = day
+      ? dayText(day).toLowerCase() + ' · ' + (d.measured ? pct(d.uptime) + ' uptime' : 'not measured')
+      : s.services + ' services · ' + d.categories.length + ' categories · ' +
+        (FOLD_WORD[s.state] || s.state) + ' · ' + s.uptime.toFixed(2) + '% uptime';
     dots.textContent = '';
     d.categories.forEach(function (c) {
       var dot = el('span', 'dot s-' + c.state);
@@ -382,11 +487,10 @@
     lastState = d.summary.state;
     isFixture = d.fixture === true;
     setSpan(d);
-    vitals(d.summary, d.window_days);
+    if (daysBack() < 1 || daysBack() >= span.measured) day = null;   /* it slid out of the window */
     hostStats(d.host);
     hostSpec(d.spec);
-    paint();
-    foldSummary(d);
+    repaint();
     incidents(d.incidents);
     paintStat();
   }

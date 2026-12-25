@@ -17,28 +17,16 @@ INCIDENTS = [
     (dt.date(2026, 7, 29), 1, 0.7,  "GPU passthrough lost after host reboot", 95),
 ]
 
-CATS = [
-    ("virtualisation", "Virtualisation", [
-        ("Hypervisor", 99.98), ("Guest fleet", 99.71),
-        ("Backup server", 99.89), ("Backup freshness", 100.0)]),
-    ("network", "Network & DNS", [
-        ("Reverse proxy", 99.94), ("DNS filtering", 99.99),
-        ("Mesh VPN", 99.87), ("TLS certificates", 100.0)]),
-    ("compute", "Compute & AI", [
-        ("GPU node", 99.12), ("LLM inference", 98.74),
-        ("Chat interface", 97.90), ("Notebook environment", 99.40)]),
-    ("storage", "Storage & Backup", [
-        ("Network storage", 99.96), ("NFS export", 99.62),
-        ("Backup retention", 100.0)]),
-    ("observability", "Observability", [
-        ("Uptime monitoring", 99.95), ("Metrics", 99.81),
-        ("Log aggregation", 99.77)]),
-    ("media", "Media & Home", [
-        ("Media server", 99.68), ("Home automation bridge", 99.93)]),
-    ("access", "Remote Access", [
-        ("Isolated browser", 99.55), ("Remote desktop", 98.20),
-        ("Tools dashboard", 99.90), ("Documentation", 99.97)]),
-]
+# the same labels the real map publishes, so the preview cannot drift from it
+PMAP = json.load(open("collector/publish-map.json"))
+# labels that live in the collector's private map (see collector/README.md)
+PRIVATE = {"media": ["Car tracker", "Car dashboards"], "storage": ["Car data backup"]}
+CATS = [(c["id"], c["label"],
+         [(n, round(100 - random.random() ** 3 * 2, 2))
+          for n in [m["label"] for m in PMAP["monitors"].values() if m["category"] == c["id"]]
+          + PRIVATE.get(c["id"], [])])
+        for c in PMAP["categories"]]
+NEW = {"Agent host": 6}     # label -> days since it was added, for the preview
 
 def beats(sensitivity):
     """90 daily buckets. 1 = clean, 0..1 = partial, None = before records."""
@@ -64,7 +52,8 @@ for cid, label, svcs in CATS:
         # per-service history too, so a flat table view isn't forced to
         # borrow the category's bar and imply something it doesn't measure
         "services": [{"label": n, "state": "up", "uptime": u,
-                      "beats": beats(sens)} for n, u in svcs],
+                      "beats": [None] * (WINDOW - NEW.get(n, WINDOW)) + beats(sens)[-NEW.get(n, WINDOW):]}
+                     for n, u in svcs],
         "beats": beats(sens),
     })
 
@@ -80,7 +69,7 @@ doc = {
     "summary": {
         "state": "operational",
         "services": total_svcs,
-        "nodes": 12,
+        "nodes": PMAP["nodes"],
         "gpus": 1,
         "uptime": round(sum(c["uptime"] for c in cats) / len(cats), 2),
         "measured_days": WINDOW,
@@ -110,6 +99,7 @@ doc = {
         {"k": "PLATFORM", "v": "Proxmox VE"},
     ],
     "categories": cats,
+    "coverage": [0.1 if i == WINDOW - 12 else 1.0 for i in range(WINDOW)],
     "incidents": [
         {"date": d.isoformat(), "title": t, "duration_min": m, "resolved": True}
         for d, _, _, t, m in INCIDENTS
