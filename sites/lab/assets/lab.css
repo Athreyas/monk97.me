@@ -447,7 +447,9 @@ kbd {
 /* ── architecture: one row, set like the folded service health beneath
    it, linking to the full map on monk97.me rather than drawing it here ── */
 .archlink { color: inherit; text-decoration: none; }
-.archlink + .fold { margin-top: 0; border-top: none; }
+/* the slider and the list it moves are one section */
+.archlink + .look { margin-top: 20px; }
+.look + .fold { margin-top: 0; border-top: none; }
 .archlink__cue { margin-left: auto; }   /* no dots here to push it right */
 .archlink__cue::after { content: ' \2192'; }
 .archlink:hover .archlink__cue { text-decoration: underline; text-underline-offset: 3px; }
