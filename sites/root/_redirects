@@ -1,3 +1,9 @@
 # Cloudflare Pages — https://developers.cloudflare.com/pages/configuration/redirects/
 /lab   https://lab.monk97.me/  302
 /lab/  https://lab.monk97.me/  302
+
+# short enough that LinkedIn shows them as they are (it swaps longer links for lnkd.in)
+/lanterm   /writing/lanterm  302
+/lanterm/  /writing/lanterm  302
+/tui       https://github.com/Athreyas/lanterm  302
+/tui/      https://github.com/Athreyas/lanterm  302
