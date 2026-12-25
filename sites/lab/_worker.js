@@ -18,6 +18,15 @@ const json = (body, status = 200, extra = {}) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra },
   });
 
+/* What the host runs is public; which version is not, because a version number
+ * says which holes to try. The collector leaves it out as well. Doing it here
+ * covers a collector that is older than that rule. */
+function hideVersion(doc) {
+  for (const row of Array.isArray(doc.spec) ? doc.spec : [])
+    if (row && row.k === 'PLATFORM' && typeof row.v === 'string') row.v = row.v.replace(/\s+v?\d.*$/i, '');
+  return doc;
+}
+
 function timingSafeEqual(a, b) {
   if (a.length !== b.length) return false;
   let r = 0;
@@ -32,9 +41,7 @@ export default {
     if (url.pathname === '/api/status') {
       if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'method' }, 405);
       const latest = await env.LAB_STATUS.get('latest');
-      if (latest) return new Response(latest, {
-        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-lab-source': 'collector' },
-      });
+      if (latest) return json(hideVersion(JSON.parse(latest)), 200, { 'x-lab-source': 'collector' });
       const fx = await env.ASSETS.fetch(new Request(new URL('/status.json', url), { method: 'GET' }));
       return new Response(fx.body, {
         status: fx.status,
@@ -73,7 +80,7 @@ export default {
         if (typeof v === 'string') { if (LEAK.test(v)) return json({ error: 'refused: value looks addressable', at: key }, 422); }
         else if (v && typeof v === 'object') for (const k in v) stack.push([k, v[k]]);
       }
-      await env.LAB_STATUS.put('latest', text, { metadata: { at: doc.generated_at } });
+      await env.LAB_STATUS.put('latest', JSON.stringify(hideVersion(doc)), { metadata: { at: doc.generated_at } });
       return json({ ok: true, at: doc.generated_at });
     }
 
