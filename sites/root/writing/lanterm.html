@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Lanterm: from 1.6 GB to 4 MB: a lab dashboard for everyone — Athreyas</title>
+<meta name="description" content="A web page on the living-room TV needed 1.6 GB of memory to show whether the home lab was up. Lanterm, a small Rust terminal app, needs about 4 MB. Why I switched, how to run it on your own machine, and prompts to set it up with an AI agent.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
+
+<link rel="canonical" href="https://monk97.me/writing/lanterm">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="From 1.6 GB to 4 MB: a lab dashboard for everyone">
+<meta property="og:description" content="A web page on the living-room TV needed 1.6 GB of memory to show whether the home lab was up. Lanterm, a small Rust terminal app, needs about 4 MB. Why I switched, how to run it on your own machine, and prompts to set it up with an AI agent.">
+<meta property="og:url" content="https://monk97.me/writing/lanterm">
+<meta property="og:image" content="https://monk97.me/assets/og/lanterm.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Lanterm's dashboard in a terminal: machine meters, services in sections, and what needs attention. Demo data.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=ef78b26b">
+
+<script src="/assets/theme.js?v=390ff9fc"></script>
+</head>
+
+<body class="is-doc">
+
+<main class="doc cs">
+
+  <header class="rail">
+    <div class="rail__inner">
+      <div class="rail__path"><span class="sigil" aria-hidden="true">~</span><a class="rail__up" href="/">monk97.me</a><span class="rail__sep" aria-hidden="true">/</span><a class="rail__up" href="/writing/">writing</a><span class="rail__sep" aria-hidden="true">/</span><span class="rail__seg">lanterm</span></div>
+      <button type="button" class="theme">theme=<span class="theme__val">auto</span></button>
+    </div>
+  </header>
+
+  <h1 class="doc__name">From 1.6 GB to 4 MB: a lab dashboard for everyone.</h1>
+  <p class="doc__role">Lanterm · a terminal app that lights up your lab</p>
+  <div class="cs__meta">
+    <span>2026-10-25 → 2026-12-24</span>
+    <span>grew out of <a href="/writing/tv-dashboard">part 9</a> of the home lab series</span>
+  </div>
+
+  <p>
+    My home lab is plugged into the living-room TV. All it ever showed there
+    was the Proxmox login screen. I wanted a high-level view instead: is
+    everything up, how busy is the machine, and what needs me?
+  </p>
+  <p>
+    My first answer was a web page, and it needed about 1.6 GB of memory just
+    to stay on the screen. The second was a small terminal app in Rust. It
+    worked so well that I rebuilt it so that anyone can run it on their own
+    machine. It is called <a href="https://github.com/Athreyas/lanterm">Lanterm</a>,
+    <em>lantern</em> plus <em>terminal</em>, and on my TV it uses about 4 MB.
+  </p>
+  <pre class="cs__code">cargo install lanterm
+lanterm --demo          <span class="c"># made-up data; reads nothing on your machine</span></pre>
+
+  <figure class="cs__photo">
+    <img src="/writing/img/lanterm-rows.jpg" width="1600" height="910" alt="Lanterm's demo: host, GPU and storage meters along the top, seven sections of services below with uptime and a history line each, and on the right a list of what needs attention above a list of recent events.">
+    <figcaption>The demo, in the default view. Every name in these pictures is made up.</figcaption>
+  </figure>
+
+  <h2 class="doc__h" id="web" data-toc>FIRST, A WEB PAGE</h2>
+  <p>
+    A web page was the obvious choice. It could collect the status of every
+    service, draw it nicely, and work on a monitor or a TV. So I built one,
+    and opened it full screen in Firefox on the lab machine itself.
+  </p>
+  <p>
+    It looked good. But a page needs a browser, and the browser had to run all
+    day for that one page. That was about 1.6 GB of memory and 300 MB of
+    graphics memory, set aside permanently on a machine that has real work to
+    do. The TV also lost its picture whenever the browser restarted.
+    <a href="/writing/tv-dashboard">Part 9</a> has that whole story.
+  </p>
+
+  <h2 class="doc__h" id="tui" data-toc>THEN, A TERMINAL APP</h2>
+  <p>
+    So I asked what the screen really needed: text, a few colours and some
+    lines. The Linux text console can draw all of that with no browser and no
+    desktop. A program with a text interface like this is called a TUI, and I
+    wrote mine in Rust, which compiles to one small file.
+  </p>
+  <div class="cs__table">
+    <table>
+      <thead><tr><th>MEASURED ON THE LAB MACHINE</th><th>WEB PAGE IN A BROWSER</th><th>FIRST TUI</th><th>LANTERM 0.2.0</th></tr></thead>
+      <tbody>
+        <tr class="is-pick"><td>memory</td><td>~1.6 GB</td><td>3.0 MB</td><td>4.2 MB</td></tr>
+        <tr><td>graphics memory</td><td>~300 MB</td><td>none</td><td>none</td></tr>
+        <tr><td>on disk</td><td>Firefox, cage and 72 dependency packages</td><td>one 2.2 MB file</td><td>one 3.2 MB file</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="doc__h" id="everyone" data-toc>FROM MY LAB TO ANY LAB</h2>
+  <p>
+    The first version only worked for me. My machine's name, my disks and my
+    service names were written into the code, so a change meant a new build.
+    I share how this lab is built, and I wanted to share its dashboard too.
+    That meant three changes:
+  </p>
+  <ul>
+    <li><b>It finds things by itself.</b> Containers, systemd services, open ports, Proxmox guests, disks, GPUs, Uptime Kuma monitors, and the models that Ollama or llama-swap has loaded.</li>
+    <li><b>You change a file, not the code.</b> Rename, hide, group and reorder anything. Looking for services again only adds new ones; it never changes what you wrote.</li>
+    <li><b>It fits any screen.</b> A small terminal, a TV or a big monitor. When a section has more services than fit, that section scrolls and the others stand still.</li>
+  </ul>
+  <figure class="cs__photo">
+    <img src="/writing/img/lanterm-many.jpg" width="1600" height="900" loading="lazy" alt="Lanterm at TV size with 150 made-up services in fourteen sections and three columns. The long sections show how many services they hold and scroll in place.">
+    <figcaption>150 made-up services at TV size. The sections with a number scroll in their own place.</figcaption>
+  </figure>
+  <p>
+    <b>One rule:</b> it only looks. Lanterm reads the machine it runs on, as an
+    ordinary user, and contacts another one only if you write its address in
+    the settings file. When it is not allowed to see something, it says so.
+  </p>
+
+  <h2 class="doc__h" id="views" data-toc>PICK A VIEW</h2>
+  <p>
+    There are four ways to show the same services. Press <code>v</code> to
+    change, and Lanterm remembers your choice.
+  </p>
+  <ul>
+    <li><b>rows</b>: one line for each service. The default, shown above.</li>
+    <li><b>cards</b>: the name, with a longer history line below it.</li>
+    <li><b>table</b>: one wide list, with a column for the section.</li>
+    <li><b>terminal</b>: plain words, up and down, without the lines.</li>
+  </ul>
+  <figure class="cs__photo">
+    <img src="/writing/img/lanterm-table.jpg" width="1600" height="910" loading="lazy" alt="The table view: every service in one list with its section, a wide history line and its uptime.">
+    <figcaption>The table view.</figcaption>
+  </figure>
+  <figure class="cs__photo">
+    <img src="/writing/img/lanterm-terminal.jpg" width="1600" height="910" loading="lazy" alt="The terminal view: sections with a count such as active 3 of 3, and each service listed as up, down or wait with its uptime.">
+    <figcaption>The terminal view.</figcaption>
+  </figure>
+
+  <h2 class="doc__h" id="use" data-toc>RUN IT YOURSELF</h2>
+  <p>
+    <b>You need</b> a Linux machine with systemd, a C compiler, and
+    <a href="https://rustup.rs">Rust</a> 1.88 or newer to install it.
+  </p>
+  <p class="cs__cap">ON THE MACHINE YOU WANT TO WATCH</p>
+  <pre class="cs__code">cargo install lanterm
+lanterm discover --dry-run   <span class="c"># what it finds, and what it cannot see; writes nothing</span>
+lanterm discover             <span class="c"># write the settings file</span>
+lanterm                      <span class="c"># the dashboard; q quits</span></pre>
+  <p>
+    The settings are in <code>~/.config/lanterm/config.toml</code>, with a
+    comment on each one. This is how you rename a section, give it a colour,
+    and hide a service:
+  </p>
+  <pre class="cs__code">[[group]]
+name = "Containers"          <span class="c"># the name that discover gave it</span>
+title = "media &amp; home"       <span class="c"># the name you want on the screen</span>
+color = "peach"
+
+[[service]]
+id = "container:old-test"    <span class="c"># leave the id as it is</span>
+hide = true</pre>
+  <p>
+    Run <code>lanterm check</code> after an edit, then start Lanterm again.
+  </p>
+
+  <h2 class="doc__h" id="more" data-toc>OTHER WAYS TO USE IT</h2>
+  <ul>
+    <li><b>A spare monitor or a TV.</b> The machine can start Lanterm on its own screen at boot, with no desktop. The <a href="https://github.com/Athreyas/lanterm/tree/main/packaging/kiosk">kiosk guide</a> has the steps.</li>
+    <li><b>From your laptop.</b> <code>ssh -t your-server lanterm</code> opens the same dashboard anywhere you have a terminal. Copy Lanterm to <code>/usr/local/bin</code> on the server first, so SSH can find it.</li>
+    <li><b>As text.</b> <code>lanterm --snapshot 120x33</code> prints one frame and exits. Put it in a daily email, or give it to an AI agent as a quick look at the machine.</li>
+    <li><b>More than one machine.</b> Lanterm watches the machine it runs on, but an Uptime Kuma status page brings in services from anywhere.</li>
+    <li><b>A TV remote.</b> It can switch the input of a Vizio SmartCast TV with one key (<a href="/writing/tv-quick-start">how I use that</a>).</li>
+  </ul>
+  <p>
+    <b>What it does not do:</b> send alerts, or read Kubernetes or Docker
+    Swarm. It is the glance from the sofa, not the thing that wakes you up.
+  </p>
+
+  <h2 class="doc__h" id="prompts" data-toc>PROMPTS TO SET IT ALL UP</h2>
+  <p>
+    Paste these into an AI coding agent on the Linux machine, such as Claude
+    Code, one at a time. Each one checks first and asks before changing
+    anything.
+  </p>
+
+  <p class="cs__cap">1 · INSTALL IT AND SEE WHAT IT FINDS</p>
+  <pre class="cs__prompt">Install Lanterm (https://github.com/Athreyas/lanterm) on this Linux machine and show me what it finds.
+- Check first, read-only: Linux with systemd, a C compiler, and Rust 1.88 or newer. Tell me what is missing and ask before installing it.
+- Then: cargo install lanterm
+- Run lanterm discover --dry-run. Summarise what it found by section, and list what it could not see.
+- For each thing it could not see, explain the permission it needs and the risk. The docker group is equal to root, so do not add me to it without asking.
+Do not write a config yet.</pre>
+
+  <p class="cs__cap">2 · MAKE THE SECTIONS MINE</p>
+  <pre class="cs__prompt">Set up Lanterm's config for this machine.
+- Run lanterm discover, then read the config file it wrote and the comments in it.
+- Propose sections that match how I use this machine (for example network, media, storage, AI), with clear service names, an order and colours. Show me the plan as a table: service, old name, new name, section, hidden or not.
+- Suggest what to hide: system services and duplicates I would never look at.
+- After I agree, edit the file. Never change an id. Hide services with hide = true instead of deleting them.
+- Run lanterm check, then lanterm --snapshot 120x33, and show me the result.</pre>
+
+  <p class="cs__cap">3 · PUT IT ON A TV OR A SPARE MONITOR</p>
+  <pre class="cs__prompt">I want this machine to show Lanterm on its own screen from boot, with no desktop. Follow packaging/kiosk in https://github.com/Athreyas/lanterm.
+- Check first, read-only: which screen is connected and its resolution, whether a desktop or login manager uses it, and which driver owns the text console.
+- Make sure I can still log in another way (SSH, or a second console) before you change anything.
+- Show me every file and command, including the separate user with no password whose login shell is Lanterm, and how to undo each step.
+- Choose a console font I can read from the sofa, and check the layout at that size with lanterm --snapshot.
+Wait for my yes before each change to the system.</pre>
+
+  <p class="cs__cap">4 · BRING IN UPTIME KUMA AND MY MODELS (OPTIONAL)</p>
+  <pre class="cs__prompt">Connect Lanterm to what I already run.
+- Look for Uptime Kuma, Ollama and llama-swap on this machine, or ask me for their addresses.
+- For Uptime Kuma, help me choose a status page with the monitors I want on the screen, then fill in [kuma].
+- For Ollama or llama-swap, fill in [models] so the GPU panel shows the loaded model.
+- Tell me which services would now be listed twice, and hide the extra ones after I agree.
+Run lanterm check at the end. Do not change anything in Uptime Kuma or the model server.</pre>
+
+  <p class="cs__cap">5 · A DAILY LOOK, IN WORDS</p>
+  <pre class="cs__prompt">Use Lanterm to tell me how this machine is doing.
+- Run lanterm --snapshot 160x45 and read it.
+- In five lines or fewer: what is down or waiting, what recovered recently, and whether disk, memory or temperature needs attention.
+- For anything down, find the likely cause with read-only checks (systemctl status, container logs) and propose a fix.
+Do not restart or change anything without asking me. If this is useful, suggest how to run it every morning.</pre>
+
+  <p class="cs__cap">6 · BUILD ON IT</p>
+  <pre class="cs__prompt">I want Lanterm to show something it does not show today: [describe it].
+- Read README.md and DESIGN.md in https://github.com/Athreyas/lanterm first.
+- Tell me if the config can already do it (a section, a label on a container, an Uptime Kuma monitor). If so, do that instead of changing code.
+- If not, propose the smallest change that keeps its rules: it only reads, it needs no root, and it says what it cannot see.
+- After I agree, write it with a test, run the checks in the README, and show me a snapshot before and after.</pre>
+
+  <p>
+    The code is on <a href="https://github.com/Athreyas/lanterm">GitHub</a> and
+    the package is on <a href="https://crates.io/crates/lanterm">crates.io</a>,
+    free to use and change. If it ends up on a screen in your home, I would
+    love to see it: say hello on
+    <a href="https://www.linkedin.com/in/athreyas/" target="_blank" rel="noopener noreferrer">LinkedIn</a>.
+  </p>
+
+  <div class="doc__foot">
+    <a href="/writing/squirreel">← 1,500 Apple TV purchases, stashed on a NAS</a>
+    <a href="/writing/">writing →</a>
+    <span class="foot__keys">press <kbd>/</kbd> for a prompt</span>
+  </div>
+
+</main>
+
+<div class="console" aria-hidden="true">
+  <div class="console__inner">
+    <div class="console__out" role="log" aria-live="polite"></div>
+    <div class="console__line">
+      <span class="console__sigil" aria-hidden="true">$</span>
+      <input class="console__in" type="text" spellcheck="false" autocomplete="off"
+             autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close.">
+      <button type="button" class="console__esc" data-console-close>esc</button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/toc.js?v=2730e92a" defer></script>
+<script src="/assets/site.js?v=ff57d015" defer></script>
+</body>
+</html>
