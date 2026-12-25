@@ -472,7 +472,7 @@
     });
   }
 
-  var fold = $('.fold');
+  var fold = $('details.fold');   /* the architecture row above it is a .fold too, but a link */
   if (fold) {
     try { if (localStorage.getItem(FOLD_KEY) === 'open') fold.open = true; } catch (e) {}
     if (location.hash === '#services') fold.open = true;
