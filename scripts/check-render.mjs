@@ -23,7 +23,7 @@ for (const s of ['[data-cats]','[data-vitals]','[data-host]','[data-spec]','[dat
                  '.cats__live','[data-stat-text]','[data-stat-age]','.theme',
                  '.theme__val','.viewsw','.viewsw__val','.rail',
                  '[data-look]','[data-look-range]','[data-look-prev]','[data-look-next]','[data-look-now]',
-                 '[data-look-day]','[data-look-note]','[data-fold-line]','[data-fold-dots]']) reg[s]=mkEl();
+                 '[data-look-day]','[data-look-note]','[data-fold-line]','[data-fold-dots]','details.fold']) reg[s]=mkEl();
 reg['[data-inc]'].hidden = true;
 
 global.document = {
@@ -36,6 +36,7 @@ global.localStorage = { getItem:k=>store[k]??null, setItem:(k,v)=>store[k]=v, re
 global.addEventListener = ()=>{};
 global.setInterval = ()=>0;
 global.window = global;
+global.location = { hash: '' };
 const feed = JSON.parse(fs.readFileSync('sites/lab/status.json','utf8'));
 global.fetch = async () => ({ ok:true, json: async()=>feed });
 
@@ -75,7 +76,9 @@ for (const v of window.__labView.all) {
     const t = text(box); if (/NaN|undefined|Invalid/.test(t + text(reg['[data-look-note]']))) bad++;
   }
 }
+reg['details.fold'].open = false;
 reg['[data-look-prev]'].on.click();
+if (!reg['details.fold'].open) bad++;          /* looking back opens the list it changes */
 const shown = reg['[data-look-day]'].textContent;
 reg['[data-look-now]'].on.click();
 if (reg['[data-look-day]'].textContent !== 'NOW') bad++;
