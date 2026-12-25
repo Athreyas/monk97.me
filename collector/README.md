@@ -50,6 +50,13 @@ and the meter disappears rather than show a stale number.
 
 Check the payload before trusting it: `sudo -u labpush env $(cat /etc/labpush/env) python3 /opt/labpush/labpush.py --print`.
 
+### Monitors kept off the repo
+
+`publish-map.json` is public, monitor names included. Where a name says more
+than its label should, put that entry in
+`/etc/labpush/publish-map.private.json` instead (`{"monitors": {…}}`, same
+shape, readable by `labpush`). Only its label is published.
+
 ## Incidents
 
 `/var/lib/labpush/incidents.json` — a JSON list of
@@ -59,6 +66,6 @@ written on purpose: an incident deserves a sentence, not an auto-generated one.
 ## What leaves the box
 
 Labels from the map, up/down states, percentages, 90 daily buckets per
-service, and host numbers (cpu, mem, disk, gpu, load, uptime). The edge
+service, how much of each day was sampled, and host numbers (cpu, mem, disk, gpu, load, uptime). The edge
 worker additionally rejects any push containing an IP, port, hostname suffix
 or URL, so a misconfigured map still cannot publish an address.
