@@ -26,7 +26,7 @@ CATS = [(c["id"], c["label"],
           for n in [m["label"] for m in PMAP["monitors"].values() if m["category"] == c["id"]]
           + PRIVATE.get(c["id"], [])])
         for c in PMAP["categories"]]
-NEW = {"Agent host": 6}     # label -> days since it was added, for the preview
+NEW = {"Apple desktop": 6}     # label -> days since it was added, for the preview
 
 def beats(sensitivity):
     """90 daily buckets. 1 = clean, 0..1 = partial, None = before records."""

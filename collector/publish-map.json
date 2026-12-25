@@ -3,6 +3,10 @@
   "window_days": 90,
   "categories": [
     {
+      "id": "agents",
+      "label": "Mac Mini"
+    },
+    {
       "id": "virtualisation",
       "label": "Virtualisation"
     },
@@ -29,10 +33,6 @@
     {
       "id": "access",
       "label": "Remote Access"
-    },
-    {
-      "id": "agents",
-      "label": "Mac Mini"
     }
   ],
   "monitors": {
@@ -138,7 +138,7 @@
     },
     "mac-mini": {
       "category": "agents",
-      "label": "Agent host"
+      "label": "Apple desktop"
     },
     "timesheet": {
       "category": "access",
