@@ -107,7 +107,7 @@ doc = {
         {"k": "MEMORY",   "v": "64 GB"},
         {"k": "STORAGE",  "v": "1.5 TB · NVMe + SATA SSD"},
         {"k": "NETWORK",  "v": "1 GbE"},
-        {"k": "PLATFORM", "v": "Proxmox VE 9.2"},
+        {"k": "PLATFORM", "v": "Proxmox VE"},
     ],
     "categories": cats,
     "incidents": [

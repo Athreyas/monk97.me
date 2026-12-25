@@ -255,15 +255,11 @@ def _uplink_spec():
     return '%d GbE' % (best // 1000) if best >= 1000 else '%d Mb/s' % best
 
 def _platform_spec():
-    try:
-        v = subprocess.check_output(['pveversion'], timeout=5, text=True).strip()
-        tag = v.split('/')[1]                       # pve-manager/9.2.11/<hash>
-        return 'Proxmox VE ' + '.'.join(tag.split('.')[:2])
-    except Exception:
-        pass
+    """The product, never its version: that would say which holes to try."""
+    if shutil.which('pveversion'): return 'Proxmox VE'
     name = ''
     for line in _read('/etc/os-release').splitlines():
-        if line.startswith('PRETTY_NAME='):
+        if line.startswith('NAME='):
             name = line.split('=', 1)[1].strip().strip('"'); break
     return name
 
