@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>One front door for my home lab — Athreyas</title>
+<meta name="description" content="I connect to Tailscale, sign in on one page, and land on a portal with a tile for each app. How Tailscale, a proxy and authentik fit together, one sign-in followed step by step, and why the sign-in runs at home.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
+
+<link rel="canonical" href="https://monk97.me/writing/sign-in">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="One front door for my home lab">
+<meta property="og:description" content="I connect to Tailscale, sign in on one page, and land on a portal with a tile for each app. How Tailscale, a proxy and authentik fit together, one sign-in followed step by step, and why the sign-in runs at home.">
+<meta property="og:url" content="https://monk97.me/writing/sign-in">
+<meta property="og:image" content="https://monk97.me/assets/og/sign-in.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Diagram of one sign-in: my laptop looks up a name, Tailscale carries the request to a proxy at home, the proxy asks authentik who it is, and the portal opens.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=ef78b26b">
+
+<script src="/assets/theme.js?v=390ff9fc"></script>
+</head>
+
+<body class="is-doc">
+
+<main class="doc cs">
+
+  <header class="rail">
+    <div class="rail__inner">
+      <div class="rail__path"><span class="sigil" aria-hidden="true">~</span><a class="rail__up" href="/">monk97.me</a><span class="rail__sep" aria-hidden="true">/</span><a class="rail__up" href="/writing/">writing</a><span class="rail__sep" aria-hidden="true">/</span><span class="rail__seg">sign-in</span></div>
+      <button type="button" class="theme">theme=<span class="theme__val">auto</span></button>
+    </div>
+  </header>
+
+  <h1 class="doc__name">One front door for my home lab.</h1>
+  <p class="doc__role">Private access · Tailscale, a proxy and authentik</p>
+  <div class="cs__meta">
+    <span>2026-09-29 → 2026-12-25</span>
+    <span>goes with <a href="/writing/architecture">the lab, as built</a></span>
+  </div>
+
+  <p>
+    My home lab has one front door. I connect to Tailscale, sign in on one page, and land on a portal with a tile for each app. The address is the same at home and away, and none of those apps is exposed to the internet.
+  </p>
+  <p>
+    Two questions get answered on the way in. Tailscale answers the first: does this device belong on my network? authentik, which I run myself, answers the second: who is using it? This is how the two fit together.
+  </p>
+
+  <h2 class="doc__h" id="wanted" data-toc>WHAT I WANTED</h2>
+  <ul>
+    <li><strong>One sign-in.</strong> Every app came with its own password, and I wanted to stop remembering them all.</li>
+    <li><strong>Click and go.</strong> Pick a tile in the portal and be in the app.</li>
+    <li><strong>Share by the app.</strong> If I let someone in, they should see the apps I chose for them, not the whole list.</li>
+    <li><strong>A small bill.</strong> Two digits a year at most.</li>
+  </ul>
+
+  <h2 class="doc__h" id="parts" data-toc>FOUR PARTS, ONE JOB EACH</h2>
+  <div class="cs__table">
+    <table>
+      <thead><tr><th>PART</th><th>ITS JOB</th></tr></thead>
+      <tbody>
+        <tr><td>Tailscale</td><td>Brings my own devices onto the home network from anywhere</td></tr>
+        <tr><td>Public DNS</td><td>Gives every lab name a private address, so the name only leads somewhere from inside</td></tr>
+        <tr><td>Nginx Proxy Manager</td><td>The one way in for web apps: it holds the certificate and sends each name to the right app</td></tr>
+        <tr><td>authentik</td><td>Shows the sign-in page, and tells the proxy who is signed in</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The first three were already there. <a href="/writing/proxmox">Part 2</a> of the home lab series has the setup for Tailscale and the names, and <a href="/writing/architecture">the lab, as built</a> shows how a request finds a service. authentik is the new piece, in its own container on the same machine.
+  </p>
+
+  <h2 class="doc__h" id="steps" data-toc>ONE SIGN-IN, STEP BY STEP</h2>
+  <figure class="cs__map">
+    <div class="cs__map-scroll">
+    <svg viewBox="0 0 680 270" role="img" aria-label="My laptop looks up the portal's name in public DNS and gets a private address. Tailscale carries the request to the proxy on my home network. The proxy asks authentik who it is. If I am signed out, I sign in on the authentik page, reached by the same road. Then the answer is yes and the portal opens. More apps can sit behind the same proxy.">
+      <defs>
+        <marker id="map-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="map__ah"/></marker>
+        <marker id="map-ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="map__ah-a"/></marker>
+      </defs>
+      <rect x="368.5" y="0.5" width="311" height="269" rx="3" class="map__zone"/>
+      <text x="380" y="18" class="map__z">HOME NETWORK</text>
+      <rect x="10" y="96" width="130" height="44" rx="2" class="map__box"/>
+      <text x="20" y="114" class="map__t">my laptop</text><text x="20" y="130" class="map__s">home or away</text>
+      <rect x="186" y="20" width="152" height="44" rx="2" class="map__box"/>
+      <text x="196" y="38" class="map__t">public dns</text><text x="196" y="54" class="map__s">gives a private address</text>
+      <rect x="186" y="96" width="152" height="44" rx="2" class="map__box"/>
+      <text x="196" y="114" class="map__t">tailscale</text><text x="196" y="130" class="map__s">the road home</text>
+      <rect x="384" y="96" width="122" height="44" rx="2" class="map__box map__box--hot"/>
+      <text x="394" y="114" class="map__t">proxy</text><text x="394" y="130" class="map__s">one way in</text>
+      <rect x="384" y="206" width="122" height="44" rx="2" class="map__box"/>
+      <text x="394" y="224" class="map__t">authentik</text><text x="394" y="240" class="map__s">my sign-in page</text>
+      <rect x="560" y="96" width="110" height="44" rx="2" class="map__box"/>
+      <text x="570" y="114" class="map__t">the portal</text><text x="570" y="130" class="map__s">a tile per app</text>
+      <rect x="560" y="206" width="110" height="44" rx="2" class="map__box"/>
+      <text x="570" y="224" class="map__t">more apps</text><text x="570" y="240" class="map__s">one by one</text>
+      <path d="M75,96 V42 H184" class="map__ln" marker-end="url(#map-m)"/>
+      <text x="82" y="34" class="map__s">1 · look up name</text>
+      <path d="M140,118 H184" class="map__ln" marker-end="url(#map-m)"/>
+      <text x="162" y="111" class="map__s" text-anchor="middle">2</text>
+      <path d="M338,118 H382" class="map__ln" marker-end="url(#map-m)"/>
+      <path d="M424,140 V204" class="map__ln" marker-end="url(#map-m)"/>
+      <text x="417" y="176" class="map__s" text-anchor="end">3 · who?</text>
+      <path d="M468,206 V142" class="map__ln" marker-end="url(#map-m)"/>
+      <text x="475" y="176" class="map__s">5 · yes</text>
+      <path d="M382,228 H75 V142" class="map__ln-a" marker-end="url(#map-ma)" marker-start="url(#map-ma)"/>
+      <text x="84" y="221" class="map__a">4 · not yet: I sign in, by the same road</text>
+      <path d="M506,118 H558" class="map__ln" marker-end="url(#map-m)"/>
+      <path d="M532,118 V228 H558" class="map__ln" marker-end="url(#map-m)"/>
+    </svg>
+    </div>
+    <figcaption>One sign-in, step by step. The dashed step happens only when I am signed out.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>1 · The name.</strong> I open the portal. Public DNS answers with a private address, which is no use to anyone outside.</li>
+    <li><strong>2 · The road.</strong> Tailscale carries the request to the proxy at home. When I am at home, my laptop goes straight there.</li>
+    <li><strong>3 · The question.</strong> Before the proxy opens the portal, it asks authentik whether this browser is signed in.</li>
+    <li><strong>4 · The sign-in.</strong> If I'm not signed in yet, the proxy sends me to my sign-in page. That page is private too, and I reach it by the same road.</li>
+    <li><strong>5 · The answer.</strong> authentik sends me back to the portal. The proxy asks again, the answer is yes, and the portal opens.</li>
+  </ul>
+  <p>
+    The proxy does the asking, so the app behind it does not have to change. Even an app with no login of its own can sit behind the same sign-in.
+  </p>
+
+  <h2 class="doc__h" id="at-home" data-toc>WHY IT RUNS AT HOME</h2>
+  <p>
+    My first plan was to rent a small server for authentik. The paid options I looked at ran from about $80 to more than $240 a year, for one sign-in page.
+  </p>
+  <p>
+    The main reason to put it on the internet was to use it for signing in to Tailscale as well. I didn't need that. Everything authentik protects is at home, so authentik is at home too. It adds nothing to the yearly bill, and it is in the <a href="/writing/backups">nightly backup</a> like every other guest.
+  </p>
+
+  <h2 class="doc__h" id="one-app" data-toc>ONE APP AT A TIME</h2>
+  <p>
+    The portal went first, because it leads to everything else. Other apps can follow one by one, in one of two ways:
+  </p>
+  <ul>
+    <li><strong>The app can talk to authentik.</strong> It uses single sign-on directly.</li>
+    <li><strong>The app can't.</strong> The proxy asks for it, as it does for the portal.</li>
+  </ul>
+  <p>
+    People come after apps. authentik can put people in groups, so the next step is a portal that shows each person only the apps meant for them.
+  </p>
+
+  <h2 class="doc__h" id="took" data-toc>WHAT I TOOK FROM IT</h2>
+  <ul>
+    <li><strong>Ask both questions.</strong> Being on the network says which device it is. It does not say who is holding it.</li>
+    <li><strong>Put the check in one place.</strong> One rule at the proxy is easier to look after than a password in every app.</li>
+    <li><strong>Test it signed out, then test again.</strong> My first check still showed the portal with no sign-in. The setting was right; most likely the proxy had not finished reloading. A second check, a moment later, told the truth.</li>
+  </ul>
+
+  <h2 class="doc__h" id="ask" data-toc>ASK AN AGENT</h2>
+  <p>
+    Paste this into an AI coding agent that can reach your lab, such as Claude Code. It looks first and asks before it changes anything.
+  </p>
+  <p class="cs__cap">PROMPT: ONE SIGN-IN IN FRONT OF THE LAB</p>
+  <pre class="cs__prompt">I want one sign-in in front of the web apps in my home lab. Do not change anything yet.
+
+1. Look at what I have: how I reach the lab from outside, which reverse proxy I run, how names and certificates work, and every web app with its own login.
+2. For each app, tell me whether it supports single sign-on itself, needs the proxy to ask for it, or should stay as it is. Show me a table.
+3. Recommend where to run the identity provider (at home or rented), with the yearly cost and what happens when it is down.
+4. Start with one app I can afford to lose for an hour. Show me every change, a way back that does not depend on the new sign-in, and the backup to take first.
+5. After I agree, make the change. Then test it signed out, signed in, at home and away, and show me the results.
+Keep passwords and keys out of the chat and out of any repository.</pre>
+
+  <p>
+    Building something like this, or doing it another way? Come and say hello on
+    <a href="https://www.linkedin.com/in/athreyas/" target="_blank" rel="noopener noreferrer">LinkedIn</a>.
+  </p>
+
+  <div class="doc__foot">
+    <a href="/writing/lanterm">← From 1.6 GB to 4 MB: a lab dashboard for everyone</a>
+    <a href="/writing/">writing →</a>
+    <span class="foot__keys">press <kbd>/</kbd> for a prompt</span>
+  </div>
+
+</main>
+
+<div class="console" aria-hidden="true">
+  <div class="console__inner">
+    <div class="console__out" role="log" aria-live="polite"></div>
+    <div class="console__line">
+      <span class="console__sigil" aria-hidden="true">$</span>
+      <input class="console__in" type="text" spellcheck="false" autocomplete="off"
+             autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close.">
+      <button type="button" class="console__esc" data-console-close>esc</button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/toc.js?v=2730e92a" defer></script>
+<script src="/assets/site.js?v=ff57d015" defer></script>
+</body>
+</html>
