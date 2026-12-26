@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Projects — Athreyas</title>
-<meta name="description" content="Projects by Athreyas Yelishetti — things built, shipped and running, each with its source.">
+<meta name="description" content="Projects by Athreyas Yelishetti — things built, shipped and running, each with its source or write-up.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
@@ -33,12 +33,57 @@
   </header>
 
   <h1 class="doc__name">Projects.</h1>
-  <p class="doc__role">Things built, shipped and running. Each one links to its source.</p>
+  <p class="doc__role">Things built, shipped and running. Each one links to its source or its write-up.</p>
 
   <!-- Only what is public and verifiable is listed. An entry is added when
        there is something to link to, not before. -->
 
   <h2 class="doc__h">RUNNING</h2>
+
+  <div class="svc">
+    <div class="svc__top">
+      <span class="svc__dot" aria-hidden="true"></span>
+      <span class="svc__org">LANTERM</span>
+      <span class="svc__when">2026 · MIT / APACHE-2.0</span>
+    </div>
+    <div class="svc__title"><a href="https://github.com/Athreyas/lanterm" target="_blank" rel="noopener noreferrer">A terminal dashboard for a Linux host</a></div>
+    <ul class="svc__body">
+      <li>Finds the containers, services, Proxmox guests, disks and GPUs on a machine by itself, and shows them on a TV, a monitor or over SSH.</li>
+      <li>One small Rust program. On my lab's TV it uses about 4 MB of memory, where the web page it replaced needed about 1.6 GB.</li>
+      <li>Names, sections, order and colours are set in a file, not in code. It runs as an ordinary user, and says so when it is not allowed to see something.</li>
+      <li><kbd>cargo install lanterm</kbd> · <a href="/writing/lanterm">Write-up</a> · <a href="https://github.com/Athreyas/lanterm" target="_blank" rel="noopener noreferrer">source ↗</a></li>
+    </ul>
+  </div>
+
+  <div class="svc">
+    <div class="svc__top">
+      <span class="svc__dot" aria-hidden="true"></span>
+      <span class="svc__org">SQUIRREEL</span>
+      <span class="svc__when">2026 · MIT</span>
+    </div>
+    <div class="svc__title"><a href="https://github.com/Athreyas/Squirreel" target="_blank" rel="noopener noreferrer">Apple TV purchases, stashed on your own storage</a></div>
+    <ul class="svc__body">
+      <li>Runs on a Mac and asks Apple's own TV app to download the movies and shows you bought to a NAS or a drive, unattended, with a web page to watch and control it.</li>
+      <li>Checks that each file arrives at its full size, retries the ones that fail, and after a restart picks up from what is already on disk.</li>
+      <li>It saved 1,500 titles of mine, about 2.1 TB, in under two days.</li>
+      <li>Never touches Apple's copy protection: the files play only in the TV app.</li>
+      <li><kbd>cargo install squirreel</kbd> · <a href="/writing/squirreel">Write-up</a> · <a href="https://github.com/Athreyas/Squirreel" target="_blank" rel="noopener noreferrer">source ↗</a></li>
+    </ul>
+  </div>
+
+  <div class="svc">
+    <div class="svc__top">
+      <span class="svc__dot" aria-hidden="true"></span>
+      <span class="svc__org">HOME GPU SERVER</span>
+      <span class="svc__when">2026 · HOME LAB</span>
+    </div>
+    <div class="svc__title"><a href="/writing/inference">Local AI models on one 16 GB card</a></div>
+    <ul class="svc__body">
+      <li>Chat models, speech and image generation share one RTX PRO 2000 in my lab. One container owns the card and decides what is loaded.</li>
+      <li>Moving the everyday model, gpt-oss 20B, from Ollama to llama.cpp took it from 60 to 80 tokens per second on the same card.</li>
+      <li><a href="/writing/inference">Write-up, with the tests and the setup</a></li>
+    </ul>
+  </div>
 
   <div class="svc">
     <div class="svc__top">
@@ -58,15 +103,17 @@
   <div class="svc">
     <div class="svc__top">
       <span class="svc__dot" aria-hidden="true"></span>
-      <span class="svc__org">VAULT HQ</span>
-      <span class="svc__when">2026 · MIT</span>
+      <span class="svc__org">VAULT HQ + KRAKEN</span>
+      <span class="svc__when">2026</span>
     </div>
     <div class="svc__title"><a href="https://github.com/Athreyas/vault-hq" target="_blank" rel="noopener noreferrer">A local front end for a markdown second brain</a></div>
     <ul class="svc__body">
       <li>Keeps a folder of plain markdown notes, which I, my editors and AI agents all write to, and replaces the window onto it: what needs a decision today, days at a glance, tasks, and notes to read and edit.</li>
       <li>The decision queue is built by fixed rules, with no model ranking what matters. A save is refused if anything else changed the note since it was opened.</li>
       <li>Questions are answered by a model running on the Mac, citing the notes they came from. Nothing leaves the machine.</li>
-      <li>Ships with a fictional demo vault, so it can be tried without anyone's notes. 1.0 is released; 2.0, one self-contained Rust app, is in development. <a href="/writing/vault-hq">Write-up</a> · <a href="https://github.com/Athreyas/vault-hq" target="_blank" rel="noopener noreferrer">source ↗</a></li>
+      <li>Ships with a fictional demo vault, so it can be tried without anyone's notes. 1.0 is released; 2.0, one self-contained Rust app, is in development.</li>
+      <li>Kraken is a similar tool of mine, written in Go: a shared, searchable memory for AI coding agents.</li>
+      <li>Vault HQ is open source, under MIT. <a href="/writing/vault-hq">Write-up</a> · <a href="https://github.com/Athreyas/vault-hq" target="_blank" rel="noopener noreferrer">source ↗</a></li>
     </ul>
   </div>
 
