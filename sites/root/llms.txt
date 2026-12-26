@@ -20,11 +20,9 @@ private home lab he writes about.
   Valley University), BTech Information Technology (JNTU Hyderabad).
 - Runs a private home lab of self-hosted services behind a reverse proxy on a
   private network. Not publicly reachable, by design.
-- Building toward customer-facing infrastructure architecture and forward
-  deployment. Open to solutions architect and infrastructure-focused
-  forward-deployed engineer roles, particularly at security, cloud and
-  AI-infrastructure companies. MLOps and AI infrastructure are a study
-  direction, not claimed production experience. Actively searching.
+- Most interested in the infrastructure under AI: GPU fleets, bare metal, and
+  getting new clusters live quickly and safely. MLOps and AI infrastructure are
+  a study direction, not claimed production experience.
 - Continuing education: completed Stanford Online XCS224N (Natural Language Processing with Deep Learning), 2026-09; XCS236 (Deep Generative Models) in progress since 2026-09-28.
 
 ## Projects
