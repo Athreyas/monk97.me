@@ -12,10 +12,11 @@ private home lab he writes about.
 - Fifteen years across SRE, infrastructure and enterprise security. Previously
   Akamai Technologies, Redcentric PLC and Citrix.
 - Based in the San Francisco Bay Area, California, USA.
-- Core skills: Python, Bash, Ansible, Terraform, AWS, Linux and FreeBSD,
-  Kubernetes, Docker, Elasticsearch, PostgreSQL, Nginx.
-- Specialist areas: zero-trust and BeyondCorp architecture, SSO and RBAC,
-  SAML and OAuth, identity management, observability and monitoring.
+- Core skills: Python, Bash, SQL, basic Go, Ansible, Terraform, Docker,
+  Temporal, Proxmox, AWS, Linux, FreeBSD, Nginx. Kubernetes: K3s, home lab.
+- AI serving: llama.cpp, Ollama, Open WebUI.
+- Monitoring and access: Elasticsearch, Logstash, Kibana, Nagios, SAML, OAuth,
+  LDAP.
 - Education: MBA (William Jessup University), MS Computer Science (Silicon
   Valley University), BTech Information Technology (JNTU Hyderabad).
 - Runs a private home lab of self-hosted services behind a reverse proxy on a
@@ -23,19 +24,24 @@ private home lab he writes about.
 - Most interested in the infrastructure under AI: GPU fleets, bare metal, and
   getting new clusters live quickly and safely. MLOps and AI infrastructure are
   a study direction, not claimed production experience.
-- Continuing education: completed Stanford Online XCS224N (Natural Language Processing with Deep Learning), 2026-09; XCS236 (Deep Generative Models) in progress since 2026-09-28.
+- Stanford Online: XCS229 (Machine Learning), in progress; XCS236 (Deep
+  Generative Models), 2026; XCS224N (NLP with Deep Learning), 2026.
 
 ## Projects
 
-- [splitsheet](https://github.com/Athreyas/splitsheet) — Self-hosted
-  Splitwise-style shared-expense tracker built on Google Sheets; settles debts
-  in the fewest payments. Solves a real problem on infrastructure that already
-  exists instead of standing up a new stack.
-- [monk97.me](https://monk97.me) — This site. Hand-written static HTML with a
-  keyboard-driven command prompt, no framework and no build step.
-- [lab.monk97.me](https://lab.monk97.me) — live service health for the home lab, published as categories with no endpoints.
-
-- All projects, with source links: https://monk97.me/projects/
+- [Lanterm](https://github.com/Athreyas/lanterm) — Rust terminal
+  dashboard for Linux.
+- [Squirreel](https://github.com/Athreyas/Squirreel) — saves Apple TV
+  purchases to your own storage, from a Mac.
+- [Home GPU server](https://monk97.me/writing/inference) — local AI models on
+  one 16 GB card.
+- [lab.monk97.me](https://lab.monk97.me) — status page for the home lab.
+- [Vault HQ](https://github.com/Athreyas/vault-hq) — local front end for
+  markdown notes. Kraken, similar, in Go: shared memory for AI coding agents.
+- [splitsheet](https://github.com/Athreyas/splitsheet) — shared-expense tracker
+  in Google Sheets.
+- [monk97.me](https://monk97.me) — this site, hand-written static HTML.
+- All projects: https://monk97.me/projects/
 
 ## Writing
 
