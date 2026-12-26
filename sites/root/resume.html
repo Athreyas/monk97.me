@@ -5,218 +5,102 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Résumé — Athreyas Yelishetti</title>
-<meta name="description" content="Athreyas Yelishetti — Senior Staff Site Reliability Engineer at Zscaler. Fifteen years in infrastructure and enterprise security.">
+<meta name="description" content="Athreyas Yelishetti, Senior Staff Site Reliability Engineer at Zscaler. Builds the systems that turn bare-metal servers into working production clusters.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)">
 
 <link rel="canonical" href="https://monk97.me/resume">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/assets/site.css?v=ef78b26b">
+<link rel="stylesheet" href="/assets/resume.css?v=ebc53140">
 
 <script src="/assets/theme.js?v=390ff9fc"></script>
 </head>
 
-<body class="is-doc">
-
-
-<main class="doc">
-
-  <header class="rail">
-    <div class="rail__inner">
-      <div class="rail__path"><span class="sigil" aria-hidden="true">~</span><a class="rail__up" href="/">monk97.me</a><span class="rail__sep" aria-hidden="true">/</span><span class="rail__seg">resume</span></div>
-      <button type="button" class="theme">theme=<span class="theme__val">auto</span></button>
-    </div>
-  </header>
-
-  <!-- ── who ──────────────────────────────────────────────────── -->
-  <h1 class="doc__name">Athreyas Yelishetti</h1>
-  <p class="doc__role">Senior Staff Site Reliability Engineer · Zscaler · Bay Area, California</p>
-
-  <p class="doc__summary" id="summary" data-toc="SUMMARY">
-    Senior Staff SRE with 15 years in security and infrastructure, from
-    Zscaler's zero-trust platform to customer onboarding and production
-    delivery at Akamai. Moving toward solutions architecture and forward
-    deployment: understanding customer constraints, designing the system, and
-    owning it into production.
-  </p>
-
-  <nav class="doc__contact" aria-label="Contact">
-    <a href="mailto:hey@monk97.me" target="_blank" rel="noopener noreferrer">hey@monk97.me</a>
-    <span aria-hidden="true">·</span>
-    <a data-link="github" href="https://github.com/athreyas" target="_blank" rel="me noopener noreferrer">github</a>
-    <span aria-hidden="true">·</span>
-    <a data-link="linkedin" href="https://www.linkedin.com/in/athreyas/" target="_blank" rel="me noopener noreferrer">linkedin</a>
-    <span aria-hidden="true">·</span>
-    <a data-link="pdf" href="/athreyas-yelishetti-resume.pdf" target="_blank" rel="noopener">pdf</a>
-  </nav>
-
-  <!-- paper only: the same contact, spelled out (see "/resume on paper" in site.css) -->
-  <p class="doc__contact doc__contact--print">
-    <a href="mailto:hey@monk97.me">hey@monk97.me</a>
-    <span>·</span>
-    <a href="https://monk97.me/resume">monk97.me</a>
-    <span>·</span>
-    <a href="https://github.com/athreyas">github.com/athreyas</a>
-    <span>·</span>
-    <a href="https://www.linkedin.com/in/athreyas/">linkedin.com/in/athreyas</a>
-  </p>
-
-  <!-- secondary to the introduction above: same stats, quieter -->
-  <div class="doc__meta">
-  <div class="status">
-    <div class="status__l"><span class="beat" aria-hidden="true"></span>ALL SYSTEMS OPERATIONAL</div>
-    <div class="status__r">EXPERIENCE · 15Y</div>
-  </div>
-  <div class="vitals" id="overview">
-    <div class="vital"><div class="vital__n">15</div><div class="vital__k">YEARS</div></div>
-    <div class="vital"><div class="vital__n">5</div><div class="vital__k">ORGS</div></div>
-    <div class="vital"><div class="vital__n">6</div><div class="vital__k">ROLES</div></div>
-    <div class="vital"><div class="vital__n">3</div><div class="vital__k">DEGREES</div></div>
-  </div>
-  </div>
-
-  <!-- ── experience ───────────────────────────────────────────────
-       One entry per employer; the date line carries the tenure. Bar
-       widths are proportional to real months at the employer, counted
-       inclusively (Nov–Dec is 2M), scaled to the longest (Akamai, 60).
-       assets/tenure.js recomputes them, and Zscaler's tenure, every month
-       from data-from/data-to; the values here are the no-JS fallback.
-       Do not hand-tune them away from that. -->
-  <h2 class="doc__h" id="experience" data-toc>EXPERIENCE</h2>
-
-  <div class="svc svc--now">
-    <div class="svc__top">
-      <span class="svc__dot" aria-hidden="true"></span>
-      <span class="svc__org">ZSCALER</span>
-      <span class="svc__when">2021-12 → PRESENT · <span data-from="2021-12">4Y 11M</span></span>
-    </div>
-    <div class="svc__bar"><div class="svc__fill" style="width:98%" data-from="2021-12"></div></div>
-    <div class="svc__title">Senior Staff Site Reliability Engineer</div>
-    <ul class="svc__body">
-      <li>Provision and operate the inline zero-trust proxy fleet across <strong>100+ data centers</strong>, on Zscaler-owned Linux and BSD hardware.</li>
-      <li>Designed and built a complete re-architecture of provisioning into a self-executing Python init package, tested across multiple clusters and now in production, cutting full-cluster setup from <strong>36–40 hours</strong> to <strong>about 2.5–3 hours</strong>.</li>
-      <li>Build and maintain Python and Ansible automation for remote provisioning and build delivery; add production capacity behind existing customer-facing virtual IPs.</li>
-    </ul>
-  </div>
-
-  <div class="svc svc--past">
-    <div class="svc__top">
-      <span class="svc__dot" aria-hidden="true"></span>
-      <span class="svc__org">AKAMAI TECHNOLOGIES</span>
-      <span class="svc__when">2017-01 → 2021-12 · 5Y</span>
-    </div>
-    <div class="svc__bar"><div class="svc__fill" style="width:100%" data-from="2017-01" data-to="2021-12"></div></div>
-    <div class="svc__title svc__title--role">Senior Site Reliability Engineer<span class="svc__span">2019-06 → 2021-12 · 2Y 7M</span></div>
-    <ul class="svc__body">
-      <li>Unblocked stalled customer onboardings, working through application configuration until production.</li>
-      <li>Ran multi-region AWS infrastructure for Enterprise Application Access with Terraform, Ansible and Elasticsearch.</li>
-      <li>Structured data-path upgrades to avoid customer traffic interruptions, organized management-path rollouts, and added SSO/RBAC to internal tooling and cloud instances.</li>
-    </ul>
-    <div class="svc__title svc__title--role">Escalation Engineer<span class="svc__span">2017-01 → 2019-06 · 2Y 6M</span></div>
-    <ul class="svc__body">
-      <li>Led <strong>25–30 customer onboardings</strong> through production and worked <strong>10+ proofs of concept</strong> end to end.</li>
-      <li>Supported <strong>60–80 customers</strong> after onboarding; <strong>10–15 asked for me</strong> on their calls.</li>
-      <li>Owned complex Enterprise Application Access escalations through closure, including legacy-app access, SSO with Okta/Ping, desktop clients and browser-based remote desktop.</li>
-      <li>Raised customer onboarding requirements that became product features in later releases.</li>
-    </ul>
-  </div>
-
-  <div class="svc svc--past svc--compact">
-    <div class="svc__top">
-      <span class="svc__dot" aria-hidden="true"></span>
-      <span class="svc__org">SOFTCOM INC</span>
-      <span class="svc__when">2016-11 → 2016-12 · 2M</span>
-    </div>
-    <div class="svc__bar"><div class="svc__fill" style="width:3%" data-from="2016-11" data-to="2016-12"></div></div>
-    <div class="svc__title">Operations &amp; Management Engineer</div>
-    <p class="svc__line">Contract with the US Patent and Trademark Office. Maintained Linux/Windows servers for messaging, image conversion and translation; automated server and backup operations.</p>
-  </div>
-
-  <div class="svc svc--past svc--compact">
-    <div class="svc__top">
-      <span class="svc__dot" aria-hidden="true"></span>
-      <span class="svc__org">REDCENTRIC PLC</span>
-      <span class="svc__when">2013-03 → 2015-08 · 2Y 6M</span>
-    </div>
-    <div class="svc__bar"><div class="svc__fill" style="width:50%" data-from="2013-03" data-to="2015-08"></div></div>
-    <div class="svc__title">Senior Application Support Engineer</div>
-    <p class="svc__line">Managed and supported enterprise applications hosted by clients, traced transaction failures to root cause, and built Nagios monitoring and routine automation.</p>
-  </div>
-
-  <div class="svc svc--past svc--compact">
-    <div class="svc__top">
-      <span class="svc__dot" aria-hidden="true"></span>
-      <span class="svc__org">CITRIX R&amp;D SYSTEMS</span>
-      <span class="svc__when">2010-06 → 2012-08 · 2Y 3M</span>
-    </div>
-    <div class="svc__bar"><div class="svc__fill" style="width:45%" data-from="2010-06" data-to="2012-08"></div></div>
-    <div class="svc__title">Support Engineer</div>
-    <p class="svc__line">Developed, tested and published Citrix App Store SSO connectors; configured AD, certificate services and SAML for identity-management products.</p>
-  </div>
-
-  <!-- ── the lab ──────────────────────────────────────────────── -->
-  <h2 class="doc__h" id="side-channel" data-toc>SIDE CHANNEL</h2>
-
-  <div class="svc">
-    <div class="svc__top">
-      <span class="svc__dot" aria-hidden="true"></span>
-      <span class="svc__org">HOME LAB</span>
-      <span class="svc__when">ONGOING · PRIVATE</span>
-    </div>
-    <div class="svc__title">Self-hosted infrastructure</div>
-    <p class="svc__line">Self-hosted infrastructure for testing runtimes, networking and deployment patterns. Built a public status pipeline for the private network: push-only updates, allowlisted labels and fail-closed address filtering.</p>
-    <p class="svc__line"><a href="/work/lab-status">Lab status case study</a></p>
-  </div>
-
-  <!-- ── capabilities ─────────────────────────────────────────── -->
-  <h2 class="doc__h" id="capabilities" data-toc>CAPABILITIES</h2>
-
-  <div class="caps">
-    <div class="caps__k">LANGUAGES</div>
-    <div class="caps__v">Python · Bash · SQL</div>
-    <div class="caps__k">INFRASTRUCTURE</div>
-    <div class="caps__v">Ansible · Docker · Kubernetes · Jenkins · Consul · Terraform</div>
-    <div class="caps__k">CLOUD</div>
-    <div class="caps__v">AWS — EC2, VPC, RDS, Route53, S3, IAM, CloudWatch, CloudFormation · Boto3</div>
-    <div class="caps__k">SYSTEMS</div>
-    <div class="caps__v">Linux · CentOS · FreeBSD · Nginx · Redis · RabbitMQ · Celery · Temporal</div>
-    <div class="caps__k">SECURITY</div>
-    <div class="caps__v">Zero-trust / BeyondCorp · SAML · OAuth · Kerberos · LDAP · SSO &amp; RBAC</div>
-    <div class="caps__k">OBSERVABILITY</div>
-    <div class="caps__v">Elasticsearch · Logstash · Kibana · PostgreSQL · Nagios · Sensu</div>
-  </div>
-
-  <!-- ── education ────────────────────────────────────────────── -->
-  <h2 class="doc__h" id="education" data-toc>EDUCATION</h2>
-
-  <div class="edu">
-    <div class="edu__when">2026-09 →</div>
-    <div><div class="edu__what">XCS236 · Deep Generative Models</div><div class="edu__where">Stanford Online · <span class="edu__note">in progress · started 28 Sep 2026</span></div></div>
-  </div>
-  <div class="edu">
-    <div class="edu__when">2026-09</div>
-    <div><div class="edu__what">XCS224N · Natural Language Processing with Deep Learning</div><div class="edu__where">Stanford Online · <a href="https://digitalcredential.stanford.edu/check/41EF17548B5EB77394AC0731001ABC21A7E88221563978B934CFEA60AC72C65FcCtTU25MY1lDYXFIR3g3T3pOOXkwSzFJTUhMVXdxY3VNM1UxbmxIUkJDZUt5Mmd0" target="_blank" rel="noopener noreferrer">credential ↗</a></div></div>
-  </div>
-  <div class="edu">
-    <div class="edu__when">DEGREES</div>
-    <div>
-      <div class="edu__what">Master of Business Administration <span class="edu__at">· William Jessup University</span></div>
-      <div class="edu__what">Masters in Computer Science <span class="edu__at">· Silicon Valley University</span></div>
-      <div class="edu__what">Bachelors in Information Technology <span class="edu__at">· JNTU, Hyderabad</span></div>
-    </div>
-  </div>
-
-  <div class="doc__foot">
-    <a href="/">← monk97.me</a>
-    <span class="foot__keys">press <kbd>/</kbd> for a prompt</span>
-  </div>
-
+<body class="resume">
+<div class="r">
+<header class="r-w">
+<div class="r-top r-m"><a href="/">~ monk97.me / resume</a><nav aria-label="On this page"><a href="#experience">experience</a><a href="#projects">projects</a><a href="#skills">skills</a><a href="#education">education</a><button type="button" class="theme">theme=<span class="theme__val">auto</span></button></nav></div>
+<div class="r-hero">
+<div class="r-hd"><h1>Athreyas Yelishetti</h1><p class="r-role r-m">Senior Staff Site Reliability Engineer, Zscaler</p></div>
+<p class="r-sum">I build the systems that turn bare-metal servers into working production clusters. I’ve spent ten years on global infrastructure, at Zscaler on company-owned hardware and at Akamai on AWS. What interests me most is the infrastructure under AI: GPU fleets, bare metal, and getting new clusters live quickly and safely.</p>
+<div><p>Bay Area<br><a href="mailto:athreyas.y@outlook.com">athreyas.y@outlook.com</a><br><a href="mailto:hey@monk97.me">hey@monk97.me</a></p>
+<div class="r-go r-m"><a class="r-k" href="/athreyas-yelishetti-resume.pdf" target="_blank" rel="noopener">Download PDF</a><a href="https://www.linkedin.com/in/athreyas/" target="_blank" rel="me noopener noreferrer">LinkedIn</a><a href="https://github.com/athreyas" target="_blank" rel="me noopener noreferrer">GitHub</a></div></div>
+</div>
+</header>
+<main>
+<section id="experience"><div class="r-w">
+<h2>Experience</h2>
+<article class="r-job">
+<div><p class="r-org r-m">Zscaler</p><p class="r-when r-m">Dec 2021 to present</p></div>
+<div><h3>Senior Staff Site Reliability Engineer</h3>
+<p class="r-lead">I bring new clusters into production for Zscaler’s zero-trust proxy, a large bare-metal fleet that runs at a global scale on company-owned BSD and Linux servers.</p>
+<div class="r-nums r-two"><div><b>36 to 40 hours</b><span>to set up a full cluster before</span></div><div><b>2.5 to 3 hours</b><span>with the self-provisioning system I designed and built</span></div></div>
+<dl>
+<dt>Provisioning</dt><dd>The new system has been used to deploy multiple production clusters. Also built the terminal dashboard that follows each setup live.</dd>
+<dt>Config drift</dt><dd>The system prevents config drift by giving servers the agreed version before setup starts. A check across the cluster then shows any config that is missing or wrong.</dd>
+<dt>Safer deployments</dt><dd>Led and built a check that compares production config before and after a deployment. It later caught a bad change during a rollout, and we rolled it back.</dd>
+<dt>Hardware checks</dt><dd>Check each new server’s memory, disks, network cards and BIOS settings against its model, so faulty parts are found before setup.</dd>
+<dt>Automation</dt><dd>Write the Python and Ansible automation for remote provisioning, build delivery and adding capacity behind live customer-facing IPs.</dd>
+</dl></div>
+</article>
+<article class="r-job">
+<div><p class="r-org r-m">Akamai</p><p class="r-when r-m">Jan 2017 to Dec 2021</p></div>
+<div><h3>Senior Site Reliability Engineer</h3><p>June 2019 to December 2021</p>
+<div class="r-nums"><div><b>10</b><span>AWS regions for Enterprise Application Access, up from about 4</span></div><div><b>50+</b><span>points of presence</span></div><div><b>Hours to minutes</b><span>to recover from a bad release, with the rollback script I wrote</span></div></div>
+<dl>
+<dt>Upgrades</dt><dd>Built, with one teammate, a Python and Boto3 system that moves customer traffic off a site, upgrades it and brings it back. Engineers used to do this by hand.</dd>
+<dt>Growth</dt><dd>Helped grow the service to more regions and points of presence with Terraform, Ansible and Python.</dd>
+<dt>Monitoring and access</dt><dd>Built Elasticsearch dashboards and Logstash pipelines, and added single sign-on and role-based access to internal tools. Also worked with Consul, RabbitMQ and Redis.</dd>
+</dl>
+<h3 class="r-again">Escalation Engineer</h3><p>January 2017 to June 2019</p>
+<dl>
+<dt>Customers</dt><dd>Led 25 to 30 customer onboardings and supported 60 to 80 customers after launch.</dd>
+<dt>Hard problems</dt><dd>Took the hardest customer problems through to a fix, by reproducing the failure in house and giving engineering what they needed to solve it.</dd>
+</dl></div>
+</article>
+<article class="r-job">
+<div><p class="r-org r-m">Earlier roles</p><p class="r-when r-m">2010 to 2016</p></div>
+<div class="r-three">
+<div><h3>Softcom</h3><p class="r-when r-m">2016</p><p>Linux and Windows servers for the US Patent and Trademark Office.</p></div>
+<div><h3>Redcentric</h3><p class="r-when r-m">2013 to 2015</p><p>Application support and Nagios monitoring.</p></div>
+<div><h3>Apere, acquired by Citrix</h3><p class="r-when r-m">2010 to 2012</p><p>Single sign-on connectors for the Citrix App Store.</p></div>
+</div></article>
+</div></section>
+<section id="projects" class="r-fill"><div class="r-w">
+<h2>Projects</h2>
+<div class="r-two">
+<div><h3><a href="/writing/inference">Home GPU server</a></h3><p>Runs AI models on a 16 GB RTX PRO 2000. Moving gpt-oss 20B from Ollama to llama.cpp made it a third faster on the same card.</p>
+<div class="r-bar"><span>Ollama</span><i class="r-b75"></i><span>60 tok/s</span><span>llama.cpp</span><i class="r-a r-b100"></i><span>80 tok/s</span></div></div>
+<div><h3><a href="/lanterm">Lanterm</a></h3><p>An open-source terminal dashboard for Linux servers, in Rust. It uses about 4 MB of memory, where the web page it replaced needed 1.6 GB.</p>
+<div class="r-bar"><span>Web page</span><i class="r-b100"></i><span>1.6 GB</span><span>Lanterm</span><i class="r-a r-b1"></i><span>4 MB</span></div></div>
+<div><h3><a href="/writing/squirreel">Squirreel</a></h3><p>An open-source command-line tool for the Mac, in Rust, that saves your Apple TV purchases to your own storage. It checks every file, retries failures and picks up where it left off after a restart. It has stored about 2 TB so far.</p></div>
+<div><h3>Kraken</h3><p>A Go tool that gives AI coding agents a shared, searchable memory.</p></div>
+</div></div></section>
+<section><div class="r-w r-cols">
+<div id="skills"><h2>Skills</h2><dl>
+<dt>Infrastructure</dt><dd>Bare metal, Ansible, Terraform, Docker, Temporal, Proxmox, FreeBSD, Linux, Nginx, Kubernetes (K3s, home lab)</dd>
+<dt>Languages</dt><dd>Python, Bash, SQL, basic Go</dd>
+<dt>AWS</dt><dd>EC2, VPC, RDS, Route 53, S3, IAM, CloudWatch, CloudFormation, Boto3</dd>
+<dt>AI serving</dt><dd>llama.cpp, Ollama, Open WebUI</dd>
+<dt>Monitoring and access</dt><dd>Elasticsearch, Logstash, Kibana, Nagios, SAML, OAuth, LDAP</dd>
+</dl></div>
+<div id="education" class="r-edu"><h2>Education</h2>
+<p>Machine Learning (XCS229)<span>Stanford Online, in progress</span></p>
+<p>Deep Generative Models (XCS236)<span>Stanford Online, 2026</span></p>
+<p>Natural Language Processing with Deep Learning (XCS224N)<span>Stanford Online, 2026</span></p>
+<p>MBA<span>William Jessup University</span></p>
+<p>Master’s in Computer Science<span>Silicon Valley University</span></p>
+<p>Bachelor’s in Information Technology<span>JNTU, Hyderabad</span></p></div>
+</div></section>
 </main>
+<footer><div class="r-w r-m"><a href="/">← monk97.me</a><span class="foot__keys">press <kbd>/</kbd> for a prompt</span></div></footer>
+</div>
 
 <div class="console" aria-hidden="true">
   <div class="console__inner">
@@ -230,8 +114,6 @@
   </div>
 </div>
 
-<script src="/assets/tenure.js?v=15ba1030" defer></script>
-<script src="/assets/toc.js?v=2730e92a" defer></script>
 <script src="/assets/site.js?v=ff57d015" defer></script>
 </body>
 </html>

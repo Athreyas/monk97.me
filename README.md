@@ -51,11 +51,11 @@ so links behave locally the way they will in production.
     bash    scripts/sync-shared.sh     # copy the prompt engine to the lab (--check to verify)
     python3 scripts/stamp-assets.py    # content-hash asset URLs (before deploy)
 
-The résumé PDF (`sites/root/athreyas-yelishetti-resume.pdf`) is `/resume`
-printed by its own print stylesheet, so it is regenerated, never edited.
-After any change to `resume.html` or the print rules in `site.css`, rerun
-`scripts/resume-pdf.mjs` (Playwright setup is in its header) and commit the
-PDF with the change. It refuses to write anything over two pages.
+The résumé PDF (`sites/root/athreyas-yelishetti-resume.pdf`) is built by
+`scripts/resume-pdf.py`, a two-page layout in the style of `/resume`. After
+any change to the words in `resume.html`, make the same change there, rerun
+it and commit the PDF with the change. It refuses to write more than two
+pages. `/resume` has its own stylesheet, `assets/resume.css`.
 
 ## Deploy
 
