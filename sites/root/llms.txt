@@ -1,16 +1,15 @@
 # Athreyas
 
 Athreyas Yelishetti is a Site Reliability Engineer with fifteen years in
-enterprise security and large-scale infrastructure. He is currently Senior
+infrastructure, the last ten on global infrastructure. He is currently Senior
 Staff SRE at Zscaler, working on zero-trust security platforms, and runs a
 private home lab he writes about.
 
 ## About
 
-- Full name Athreyas Yelishetti. Goes by Art.
+- Goes by Art.
 - Senior Staff Site Reliability Engineer at Zscaler since December 2021.
-- Fifteen years across SRE, infrastructure and enterprise security. Previously
-  Akamai Technologies, Redcentric PLC and Citrix.
+- Previously Akamai Technologies, Redcentric PLC and Apere (acquired by Citrix).
 - Based in the San Francisco Bay Area, California, USA.
 - Core skills: Python, Bash, SQL, basic Go, Ansible, Terraform, Docker,
   Temporal, Proxmox, AWS, Linux, FreeBSD, Nginx. Kubernetes: K3s, home lab.
@@ -19,8 +18,8 @@ private home lab he writes about.
   LDAP.
 - Education: MBA (William Jessup University), MS Computer Science (Silicon
   Valley University), BTech Information Technology (JNTU Hyderabad).
-- Runs a private home lab of self-hosted services behind a reverse proxy on a
-  private network. Not publicly reachable, by design.
+- Home lab: self-hosted services behind a reverse proxy on a private network,
+  not publicly reachable by design.
 - Most interested in the infrastructure under AI: GPU fleets, bare metal, and
   getting new clusters live quickly and safely. MLOps and AI infrastructure are
   a study direction, not claimed production experience.
@@ -33,6 +32,8 @@ private home lab he writes about.
   dashboard for Linux.
 - [Squirreel](https://github.com/Athreyas/Squirreel) — saves Apple TV
   purchases to your own storage, from a Mac.
+- [Claudible](https://github.com/Athreyas/claudible) — reads Claude Code's
+  replies aloud on a Mac, in Rust.
 - [Home GPU server](https://monk97.me/writing/inference) — local AI models on
   one 16 GB card.
 - [lab.monk97.me](https://lab.monk97.me) — status page for the home lab.
@@ -49,17 +50,15 @@ private home lab he writes about.
   — case study: a public status page for a private network. Collector inside
   pushes to the Cloudflare edge; labels are an explicit allowlist; anything
   address-shaped is refused twice and fails closed. Written from public code.
-- Index of case studies: https://monk97.me/work/
+- Case studies: https://monk97.me/work/
 - [Writing](https://monk97.me/writing/) — the [home lab story](https://monk97.me/writing/home-lab)
   and its eleven-post series (Proxmox, backups, hardware, models, TV);
   one sign-in for the lab; Lanterm, a lab dashboard; Vault HQ, a notes app.
 
 ## Contact
 
-- Email: hey@monk97.me
+- Email, the reliable route: hey@monk97.me
 - GitHub: https://github.com/athreyas
 - LinkedIn: https://www.linkedin.com/in/athreyas/
 - Résumé: https://monk97.me/resume
-- Résumé as a two-page PDF: https://monk97.me/athreyas-yelishetti-resume.pdf
-
-Email is the reliable route.
+- Résumé PDF: https://monk97.me/athreyas-yelishetti-resume.pdf
