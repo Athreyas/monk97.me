@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Sezit: Claude Code writes it, Sezit says it — Athreyas</title>
+<meta name="description" content="Sezit is a small Mac app that reads Claude Code's replies aloud, with the voice made on your own Mac. Why I built it, how it grew from Claudible, what stays private, how to keep transcripts, and prompts to set it up.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#f4f5fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11111b" media="(prefers-color-scheme: dark)">
+
+<link rel="canonical" href="https://monk97.me/writing/sezit">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Claude Code writes it, Sezit says it">
+<meta property="og:description" content="Sezit is a small Mac app that reads Claude Code's replies aloud, with the voice made on your own Mac. Why I built it, how it grew from Claudible, what stays private, how to keep transcripts, and prompts to set it up.">
+<meta property="og:url" content="https://monk97.me/writing/sezit">
+<meta property="og:image" content="https://monk97.me/assets/og/sezit.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="A Claude Code reply with code and a command in it, and beside it what Sezit says: the sentences, without the code and the command.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=ba2ddc79">
+<link rel="stylesheet" href="/assets/sezit.css?v=fb8e6224">
+
+<script src="/assets/theme.js?v=27e1de34"></script>
+</head>
+
+<body data-page="sezit" data-tab="writing" data-kind="piece">
+
+<!-- frame:top -->
+<a class="skip" href="#mid">Skip to the page</a>
+<header id="head">
+  <a class="logo" href="/" aria-label="monk97.me, home"><svg viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><g class="logo__m"><path class="logo__t" d="M5 0h3v1h-3zM4 1h5v1h-5zM4 2h5v1h-5zM5 3h3v1h-3zM1 8h2v1h-2zM10 8h2v1h-2z"/><path class="logo__p" d="M3 4h7v1h-7zM2 5h9v1h-9zM2 6h2v1h-2zM5 6h3v1h-3zM9 6h2v1h-2zM2 7h2v1h-2zM5 7h3v1h-3zM9 7h2v1h-2zM5 8h3v1h-3zM1 9h11v1h-11zM0 10h13v1h-13z"/><rect class="logo__d" x="9.4" y="2.5" width="0.6" height="0.6"/><rect class="logo__d" x="10.4" y="1.3" width="0.85" height="0.85"/><rect class="logo__d" x="11.7" y="0" width="1.1" height="1.1"/></g><path class="logo__l" d="M2 12h9v1h-9z"/></svg></a>
+  <div class="frame"><nav class="path" aria-label="Where you are"><span class="lav" aria-hidden="true">~</span> <a href="/">monk97.me</a><span class="sep">/</span><a href="/writing/">writing</a><span class="sep">/</span><span class="here">sezit</span></nav>
+    <div class="ctl"><button type="button" class="theme"><span class="theme__k">theme=</span><span class="theme__val">auto</span></button><button type="button" class="pill teal" id="b-prompt"><span>/</span> prompt</button><button type="button" class="pill lavbg" id="b-help" aria-haspopup="dialog"><span>h</span> help</button></div></div>
+  <div class="bar"><nav class="tabs" aria-label="Pages">
+    <a href="/" aria-keyshortcuts="1">home <span class="key" aria-hidden="true">[1]</span></a>
+    <a href="/resume" aria-keyshortcuts="2">résumé <span class="key" aria-hidden="true">[2]</span></a>
+    <a href="https://lab.monk97.me/" aria-keyshortcuts="3">lab <span class="key" aria-hidden="true">[3]</span></a>
+    <a href="/writing/" aria-current="true" aria-keyshortcuts="4">writing <span class="key" aria-hidden="true">[4]</span></a>
+    <a href="/projects/" aria-keyshortcuts="5">projects <span class="key" aria-hidden="true">[5]</span></a>
+  </nav><div class="sub-nav"><a href="/writing/learn-ai" aria-keyshortcuts="ArrowLeft" title="Where to start with AI and machine learning"><span class="arrow">‹ </span>learn-ai <span class="key" aria-hidden="true">[←]</span></a></div></div>
+</header>
+<!-- /frame:top -->
+
+<main id="mid" tabindex="-1">
+  <div class="page two piece">
+<div class="main"><p class="role">Sezit · a voice for Claude Code</p><h1>Claude Code writes it, Sezit says it.</h1><div class="meta"><span>2026-12-14 → 2026-12-30</span>
+<span class="mins">9 min read</span>
+<span>formerly Claudible</span></div>
+<article class="cs"><p>
+    I could dictate to Claude Code, but I still had to read everything it said
+    back. Give it a long job, look away, and it is easy to miss the moment it
+    finishes.
+  </p>
+<p>
+    So I gave it a voice. <a href="https://github.com/Athreyas/sezit">Sezit</a>
+    is a small menu bar app for the Mac that reads Claude Code's replies aloud
+    as soon as they are done, and makes the voice on the Mac itself. You say it
+    <em>SEZ-it</em>, just like "says it".
+  </p>
+<pre class="cs__code">cargo install sezit
+sezit setup             <span class="c"># connects it to Claude Code and asks a few questions</span></pre>
+<figure class="cs__photo">
+<div class="talk">
+<div>
+<span class="talk__cap">what Claude Code writes</span>
+<span class="talk__line">Fixed the login bug.</span>
+<span class="talk__line t2">The session expired a second too early, so people were signed out as they typed.</span>
+<span class="talk__line talk__line--skip t3">let ttl = Duration::from_secs(3600);</span>
+<span class="talk__line talk__line--skip">$ cargo test</span>
+<span class="talk__line t4">All 42 tests pass. Details are in the [pull request](https://example.com/pr/7).</span>
+</div>
+<div>
+<span class="talk__cap"><svg class="talk__icon" viewBox="0 0 18 18" aria-hidden="true"><line class="point" x1="2.5" y1="9" x2="2.51" y2="9"/><line class="far" x1="5.44" y1="4.95" x2="7.55" y2="2.04"/><line x1="6.96" y1="6.73" x2="15.15" y2="2.55"/><line x1="7.5" y1="9" x2="12.5" y2="9"/><line x1="6.96" y1="11.27" x2="15.15" y2="15.45"/><line class="far" x1="5.44" y1="13.05" x2="7.55" y2="15.96"/></svg> what you hear</span>
+<span class="talk__line">Fixed the login bug.</span>
+<span class="talk__line t2">The session expired a second too early, so people were signed out as they typed.</span>
+<span class="talk__line talk__line--skip t3">Code block skipped.</span>
+<span class="talk__line t4">All 42 tests pass. Details are in the pull request.</span>
+</div>
+</div>
+<figcaption>A made-up reply, and what Sezit says. The command is left out without a word.</figcaption>
+</figure>
+<h2 class="doc__h" data-toc="" id="start">four loose pieces</h2>
+<p>
+    It started as four separate things on my own Mac:
+  </p>
+<ul>
+<li>a Python script that ran each time Claude Code finished a reply</li>
+<li>the files of <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a>, an open voice model</li>
+<li>a few lines added by hand to Claude Code's settings</li>
+<li>a small menu bar app in Swift</li>
+</ul>
+<p>
+    That is not something you can hand to anyone else. On December 14 I set
+    out to turn the four pieces into one program that installs with one
+    command. I built it with Claude Code, in Rust, so there is no Python or
+    Swift left to set up. The first test version was public that same night.
+    It was called Claudible.
+  </p>
+<h2 class="doc__h" data-toc="" id="skip">what it leaves out</h2>
+<p>
+    Making a Mac talk is easy: macOS comes with a command for it. The work was
+    in deciding what not to say, because nobody wants to hear a table read out
+    cell by cell.
+  </p>
+<div class="cs__table">
+<table>
+<thead><tr><th>in the reply</th><th>what you hear</th></tr></thead>
+<tbody>
+<tr><td>a block of code</td><td>"Code block skipped", or nothing if you turn that off</td></tr>
+<tr><td>a command or a table</td><td>nothing</td></tr>
+<tr><td>a file path</td><td>the sentence without the path</td></tr>
+<tr><td>a link</td><td>its words, or "link" for a bare address</td></tr>
+<tr><td>read/write, CI/CD</td><td>the words, because the slash does not make them a path</td></tr>
+</tbody>
+</table>
+</div>
+<p>
+    You choose how much it reads: the final answer, everything since your
+    prompt, or a short summary of a few sentences. A new prompt stops the
+    reading. So does <kbd>⌃⌥S</kbd>, and <kbd>⌃⌥R</kbd> repeats the last
+    reply. Those keys work from any app while the menu bar icon is there.
+  </p>
+<h2 class="doc__h" data-toc="" id="name">from Claudible to Sezit</h2>
+<div class="cs__table">
+<table>
+<thead><tr><th>2026</th><th>what changed</th></tr></thead>
+<tbody>
+<tr><td>14&nbsp;Dec</td><td>The four pieces become one program. The first test version of Claudible goes out that night.</td></tr>
+<tr><td>15&nbsp;Dec</td><td>Three more test versions: voices with readable names, keys that work in every app, a notice when there is a new version, and downloads that work on company networks that inspect traffic.</td></tr>
+<tr><td>15&nbsp;Dec</td><td>Claude Code gets <a href="https://claude.com/changelog/voice-conversations-in-claude-code">voice conversations</a> of its own, in beta on some plans.</td></tr>
+<tr><td>29&nbsp;Dec</td><td>A new icon, a menu that follows Apple's guidelines, a settings window, and a test of everything from install to uninstall.</td></tr>
+<tr class="is-pick"><td>30&nbsp;Dec</td><td>0.2.0, the first full release, under a new name.</td></tr>
+</tbody>
+</table>
+</div>
+<p>
+    That test found real bugs. The update said that it had restarted the app
+    and had left the old version running, and two sessions that finished
+    together could talk over each other. Both are fixed.
+  </p>
+<figure class="cs__photo">
+<img alt="Sezit's menu, open from its icon in the Mac menu bar: Mute, Stop Reading and Repeat Last Reply with their keys, then Voice, Speed, Read Aloud, Save Transcripts, Open at Login and Settings. The Voice list is open with the natural voices on top, and the settings window is behind it." height="690" loading="lazy" src="/writing/img/sezit-menu.jpg" width="886"/>
+<figcaption>The menu and the settings window in 0.2.0, on a test Mac.</figcaption>
+</figure>
+<p>
+<b>Why the new name?</b> Claudible was <em>Claude</em> plus
+    <em>audible</em>, and it leaned too close to Claude's own name. I wanted
+    one that stands by itself. Claude Code writes the reply, and Sezit says it.
+  </p>
+<p>
+    It is the same app with the same history, so the version numbers carry on.
+    If you used Claudible, <code>cargo install sezit</code> and
+    <code>sezit setup</code> bring your settings and your voice
+    over.
+  </p>
+<h2 class="doc__h" data-toc="" id="who">who it helps</h2>
+<p>
+    Claude Code can talk by itself now, for some people. Its voice calls are
+    in beta on the Pro, Max, Ultra and Team plans, in the desktop app, on the
+    web and in cloud sessions on a phone. They are
+    <a href="https://code.claude.com/docs/en/feature-availability">not available on Enterprise</a>,
+    as of December 30, 2026. If you have them and want a conversation, use
+    them. Sezit is for everyone else:
+  </p>
+<ul>
+<li><b>Your company has no voice in Claude Code.</b> It is on Enterprise, or it reaches Claude through a cloud provider.</li>
+<li><b>You live in the terminal.</b> Sezit works wherever Claude Code runs on your Mac.</li>
+<li><b>You want to listen, not talk.</b> It reads finished replies and never uses the microphone.</li>
+<li><b>You look away while it works.</b> You hear how the job went while your eyes are on something else.</li>
+</ul>
+<p>
+    It needs only Claude Code's
+    <a href="https://code.claude.com/docs/en/hooks-guide">hooks</a>, which run
+    a command of yours when a reply is done, and which come with every plan. A
+    company can switch off the hooks that people add. Then Sezit stays quiet
+    and tells you why. It does not try to get around that.
+  </p>
+<h2 class="doc__h" data-toc="" id="private">everything happens on your Mac</h2>
+<p>
+    A reply can hold your code, your plans and your company's names. So
+    reading it, cleaning it and turning it into a voice all happen on the Mac.
+    There is no account and no telemetry, and no reply is sent anywhere to be
+    spoken.
+  </p>
+<figure class="cs__map">
+<div class="cs__map-scroll">
+<svg aria-label="On your Mac, a finished reply goes from Claude Code to Sezit, which cleans the text, then to a voice, then to your speakers. If you turn on transcripts, Sezit also writes them to a folder on the Mac. Three things are outside the Mac: Claude, which Claude Code talks to as always; crates.io, which Sezit asks for the newest version number; and GitHub, where the natural voices come from when you ask for them." role="img" viewBox="0 0 680 254">
+<defs>
+<marker id="map-m" markerHeight="6" markerWidth="6" orient="auto-start-reverse" refX="9" refY="5" viewBox="0 0 10 10"><path class="map__ah" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="map-ma" markerHeight="6" markerWidth="6" orient="auto-start-reverse" refX="9" refY="5" viewBox="0 0 10 10"><path class="map__ah-a" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="map__zone" x="0.5" y="0.5" width="679" height="168" rx="3"/>
+<text class="map__z" x="14" y="19">YOUR MAC</text>
+<rect class="map__box" x="14" y="34" width="132" height="44" rx="2"/>
+<text class="map__t" x="24" y="52">claude code</text><text class="map__s" x="24" y="68">a finished reply</text>
+<rect class="map__box map__box--hot" x="190" y="34" width="132" height="44" rx="2"/>
+<text class="map__t" x="200" y="52">sezit</text><text class="map__s" x="200" y="68">cleans the text</text>
+<rect class="map__box" x="366" y="34" width="132" height="44" rx="2"/>
+<text class="map__t" x="376" y="52">a voice</text><text class="map__s" x="376" y="68">made on the Mac</text>
+<rect class="map__box" x="542" y="34" width="124" height="44" rx="2"/>
+<text class="map__t" x="552" y="52">your speakers</text><text class="map__s" x="552" y="68">you hear it</text>
+<rect class="map__box" x="366" y="108" width="300" height="44" rx="2"/>
+<text class="map__t" x="376" y="126">a folder you choose</text><text class="map__s" x="376" y="142">transcripts, only if you turn them on</text>
+<path class="map__ln" d="M146,56 H188" marker-end="url(#map-m)"/>
+<path class="map__ln" d="M322,56 H364" marker-end="url(#map-m)"/>
+<path class="map__ln" d="M498,56 H540" marker-end="url(#map-m)"/>
+<path class="map__ln" d="M298,78 V130 H364" marker-end="url(#map-m)"/>
+<rect class="map__box" x="14" y="202" width="132" height="44" rx="2"/>
+<text class="map__t" x="24" y="220">claude</text><text class="map__s" x="24" y="236">as before Sezit</text>
+<rect class="map__box" x="190" y="202" width="132" height="44" rx="2"/>
+<text class="map__t" x="200" y="220">crates.io</text><text class="map__s" x="200" y="236">a newer version?</text>
+<rect class="map__box" x="366" y="202" width="300" height="44" rx="2"/>
+<text class="map__t" x="376" y="220">github</text><text class="map__s" x="376" y="236">the natural voices, when you ask for them</text>
+<path class="map__ln" d="M80,78 V200" marker-end="url(#map-m)" marker-start="url(#map-m)"/>
+<path class="map__ln-a" d="M226,200 V80" marker-end="url(#map-ma)" marker-start="url(#map-ma)"/>
+<path class="map__ln-a" d="M400,200 V182 H262 V80" marker-end="url(#map-ma)"/>
+</svg>
+</div>
+<figcaption>The dashed lines are Sezit's own use of the network. None of them carries a reply.</figcaption>
+</figure>
+<p>
+    These are the times Sezit goes online:
+  </p>
+<ul>
+<li><b>By itself, for one thing.</b> The menu bar app asks crates.io for the newest version number, soon after it starts and then every six hours. The request says which version of Sezit is asking and nothing about you. If there is a newer one, the Mac app also asks GitHub whether it has a download. <code>sezit config set check_updates false</code> turns this off.</li>
+<li><b>When you ask.</b> The more natural voices are one download of about 350 MB from GitHub. An upgrade comes from crates.io, and a small helper for those voices comes from Homebrew.</li>
+</ul>
+<p>
+    It keeps one reply on disk, the latest, so that it can repeat it. Only
+    your own user account can read that file.
+  </p>
+<p>
+    This is about Sezit. Claude Code itself still sends your work to Claude,
+    and Sezit changes nothing there. If you would rather check than believe
+    me, <a href="https://github.com/Athreyas/sezit">the code is open</a>.
+  </p>
+<h2 class="doc__h" data-toc="" id="transcripts">keep every conversation</h2>
+<p>
+    Sezit can also save each conversation as a file, in a folder you choose.
+    That makes a session easy to search later, or to keep with your notes. It
+    is off until you turn it on: during setup, in the menu, in Settings under
+    Reading, or like this:
+  </p>
+<pre class="cs__code">sezit config set archive_dir ~/Notes/claude-code   <span class="c"># any folder you like</span>
+sezit config set archive_enabled true</pre>
+<figure class="cs__photo cs__photo--window">
+<img alt="The Reading page of Sezit's settings. Read aloud is set to Short Summary, four sentences. Under Transcripts, Save each conversation as a file is on, with the note: Transcripts can contain code and secrets. They stay on this Mac. The folder is Desktop, notes, with a Choose button." height="405" loading="lazy" src="/writing/img/sezit-transcripts.jpg" width="600"/>
+<figcaption>Settings, under Reading.</figcaption>
+</figure>
+<p>
+    There is one folder for each project and one plain Markdown file for each
+    session. It grows after every reply, and it is saved even while Sezit is
+    muted. It has what you asked, what Claude answered, and one short line for
+    each tool that Claude used:
+  </p>
+<pre class="cs__fig">claude-code/
+  garden-planner/
+    2026-12-30-5f0c2a9e.md
+
+---
+session: 5f0c2a9e
+project: garden-planner
+started: 2026-12-30T18:05:09Z
+source: claude-code
+---
+
+## User
+
+Why are people signed out while they type?
+
+## Assistant
+
+*Tool: Read src/session.rs*
+
+## Assistant
+
+The session expired a second too early.</pre>
+<p>
+<b>Be careful with these files.</b> They hold whatever was in the
+    conversation, code and secrets included. Sezit makes them readable only by
+    your user account, never uploads them and never deletes them. But if the
+    folder is synced, by iCloud or Dropbox for example, that service copies
+    them off your Mac. The default folder is in Documents, which iCloud can
+    sync too, so check that first.
+  </p>
+<h2 class="doc__h" data-toc="" id="use">run it yourself</h2>
+<p>
+<b>You need</b> a Mac with Apple Silicon, Claude Code, Apple's command line
+    tools (<code>xcode-select --install</code>) and
+    <a href="https://rustup.rs">Rust</a> 1.95 or newer. It has been tested on
+    macOS 15 and 26.
+  </p>
+<p class="cs__cap">in a terminal</p>
+<pre class="cs__code">cargo install sezit     <span class="c"># takes several minutes to build</span>
+sezit setup             <span class="c"># connects it, and keeps a backup of your settings</span>
+sezit say-test          <span class="c"># you should hear a short sample</span></pre>
+<p>
+    Restart any Claude Code session that was already open, then ask it
+    something. The next reply is spoken.
+  </p>
+<p>
+    It starts with the voices your Mac already has. For a more natural one,
+    add Kokoro. It takes a little longer to start, just under a second on the
+    one Mac where it was timed.
+  </p>
+<pre class="cs__code">sezit kokoro install             <span class="c"># one download, about 350 MB</span>
+sezit config set engine kokoro</pre>
+<p>
+    If you would rather have an app in Applications, you can build the same
+    program as one. There is no signed download yet.
+  </p>
+<pre class="cs__code">git clone https://github.com/Athreyas/sezit
+cd sezit
+packaging/app.sh --install       <span class="c"># then press Connect in its window</span></pre>
+<p>
+<b>What it does not do:</b> speak while Claude Code is still writing, read
+    cloud sessions, listen to you, or run on an Intel Mac. If it is ever
+    quiet, <code>sezit doctor</code> says why. <code>sezit uninstall</code>
+    takes out what setup added and leaves your other hooks alone.
+  </p>
+<h2 class="doc__h" data-toc="" id="prompts">prompts to set it all up</h2>
+<p>
+    Or let Claude Code do it. Paste these in one at a time. Each one checks
+    first and asks before it changes anything that matters.
+  </p>
+<p class="cs__cap">1 · install it and hear it</p>
+<pre class="cs__prompt">Install Sezit (https://github.com/Athreyas/sezit) on this Mac so that your replies are read aloud.
+- Check first, read-only: an Apple Silicon Mac, Apple's command line tools, and Rust 1.95 or newer. Tell me what is missing and ask before installing it.
+- Show me the hooks in ~/.claude/settings.json as they are now.
+- Run cargo install sezit. It takes several minutes, so run it in the background and tell me when it is done.
+- Run sezit setup &lt;/dev/null. It adds two hooks, keeps a backup of an existing settings file, and leaves every optional step off.
+- Show me the hooks again and point out what is new.
+- Run sezit doctor and sezit say-test, and ask me if I heard the sample.
+If doctor finds another tool that already reads replies aloud, stop and explain it. Do not remove it yourself.</pre>
+<p class="cs__cap">2 · make it sound the way I like</p>
+<pre class="cs__prompt">Help me choose how Sezit sounds.
+- Show me sezit config and sezit voices, then ask me about the voice, the speed, and how much to read: final-answer, everything, or summary.
+- Let me hear a voice with sezit say-test --voice "NAME" before you change anything, then apply my choices with sezit config set.
+- Offer me the more natural Kokoro voices. If I want them, tell me the size (about 350 MB, from GitHub), wait for my yes, and run sezit kokoro install.
+- Kokoro needs a small program called espeak-ng. Check it with sezit doctor, and ask me before you install or repair it with Homebrew.
+- Then run sezit config set engine kokoro and sezit say-test, and tell me how to go back: sezit config set engine say.</pre>
+<p class="cs__cap">3 · save my conversations, carefully</p>
+<pre class="cs__prompt">Turn on Sezit's transcripts for me.
+- Warn me first: the files can hold code, file contents and secrets from our conversations.
+- Ask me for a folder. Check whether iCloud, Dropbox or another service syncs it, and whether it is inside a git repository, and tell me what that would mean.
+- Then run sezit config set archive_dir FOLDER and sezit config set archive_enabled true.
+- After your next reply, check that a file appeared and that only my user account can read it.
+- Tell me how to turn it off: sezit config set archive_enabled false.</pre>
+<p class="cs__cap">4 · find out why it is quiet</p>
+<pre class="cs__prompt">Sezit is not reading your replies aloud. Find out why, and change nothing until I agree.
+- Run sezit doctor and explain every line that is not fine.
+- Check whether it is muted, whether my Mac's sound is off, and whether sezit say-test can be heard.
+- Read the last 30 lines of ~/.local/state/sezit/sezit.log.
+- If my company's settings switch off hooks, tell me and stop there. Do not change or work around them.</pre>
+<p>
+    The code is on <a href="https://github.com/Athreyas/sezit">GitHub</a> and
+    the package is on <a href="https://crates.io/crates/sezit">crates.io</a>,
+    free to use and change. It is an independent project, not made or endorsed
+    by Anthropic. If your team uses Claude Code without a voice, I would love
+    to hear how it works for you: say hello on
+    <a href="https://www.linkedin.com/in/athreyas/" rel="noopener noreferrer" target="_blank">LinkedIn</a>.
+  </p></article><nav class="around" aria-label="Before and after"><a class="prev" href="/writing/learn-ai">‹ <span>Where to start with AI and machine learning</span></a></nav></div>
+<aside class="side"><div class="stay"><h2>on this page</h2><ol class="toc"><li><a href="#start">four loose pieces</a></li><li><a href="#skip">what it leaves out</a></li><li><a href="#name">from Claudible to Sezit</a></li><li><a href="#who">who it helps</a></li><li><a href="#private">everything happens on your Mac</a></li><li><a href="#transcripts">keep every conversation</a></li><li><a href="#use">run it yourself</a></li><li><a href="#prompts">prompts to set it all up</a></li></ol><div class="read" aria-hidden="true"><span>read</span><span class="track"><i></i></span><span class="pc">0%</span></div></div></aside>
+  </div>
+</main>
+
+<!-- frame:end -->
+<footer id="foot"><span class="keys"><span class="teal"><b>/</b> prompt</span><span class="lav"><b>h</b> help</span><span class="mauve"><b>j k</b> next part</span><span class="blue"><b>← →</b> other pieces</span><span class="mauve"><b>g G</b> top, bottom</span><span class="peach"><b>esc</b> back</span></span><span class="est"><span>monk97.me</span> <span>EST. 2026</span></span></footer>
+<div class="console" aria-hidden="true" inert>
+<div class="console__inner"><span class="cap">prompt</span><button type="button" class="x console__esc" data-console-close>close ×</button>
+<div class="console__out" role="log" aria-live="polite"></div>
+<div class="console__line"><span class="console__sigil" aria-hidden="true">$</span><input class="console__in" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close."></div></div>
+</div>
+<dialog id="help" aria-labelledby="help-h"><button type="button" class="x" data-shut>close ×</button>
+<div class="cols"><div>
+<h2 id="help-h">the keys</h2><dl><dt class="teal">/</dt><dd>Opens the prompt. Esc closes it.</dd><dt class="lav">h</dt><dd>Opens and closes this help.</dd><dt class="blue">1 to 5</dt><dd>The five pages, from left to right.</dd><dt>↑ ↓</dt><dd>Move in a list, or scroll a page.</dd><dt>enter</dt><dd>Opens what is picked in the list.</dd><dt class="mauve">j k</dt><dd>Next and previous part of a long piece. In a list, down and up.</dd><dt class="mauve">g G</dt><dd>The top and the bottom.</dd><dt class="blue">← →</dt><dd>The piece before and the piece after.</dd><dt class="green">a to d</dt><dd>What stands beside the tabs: the résumé's parts, or the lab's four views.</dd><dt class="green">v</dt><dd>In the lab: the next view. ← → look back a day.</dd><dt class="yellow">o</dt><dd>In the lab: opens or closes service health.</dd><dt class="peach">esc</dt><dd>Closes what is open, or goes up one level.</dd></dl>
+</div><div>
+<h2>the prompt</h2><dl><dt class="teal">help</dt><dd>Lists every command. <code>man ls</code> explains one.</dd><dt class="teal">ls, cd</dt><dd>The pages, and going to one.</dd><dt class="teal">1 to 5</dt><dd>Then enter: opens that page, like the keys do.</dd><dt class="teal">tab</dt><dd>Completes a command.</dd><dt class="teal">↑ ↓</dt><dd>What you typed before.</dd></dl>
+<h2>at the top</h2><dl><dt>~</dt><dd>Where you are. Every part before the last one is a link.</dd><dt>theme=</dt><dd>Follows your system, or stays light or dark.</dd></dl>
+</div></div></dialog>
+<!-- /frame:end -->
+
+<script src="/assets/doors.js?v=b94fe3ae" defer></script>
+<script src="/assets/site.js?v=d7ec2fef" defer></script>
+</body>
+</html>
