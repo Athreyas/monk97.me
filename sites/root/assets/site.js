@@ -510,6 +510,7 @@
         var text = new TextDecoder().decode(bytes(doors[d]).map(function (b, i) { return b ^ ks[i >> 5][i & 31]; }));
         if (text.slice(0, 11) !== 'ts:https://') continue;
         print('open. in a new tab.');
+        print('  <span class="console__dim">nothing there? it only answers on the private network.</span>');
         window.open(text.slice(3), '_blank', 'noopener');
         return true;
       }
@@ -541,8 +542,8 @@
       else if (COMMANDS[cmd]) COMMANDS[cmd](parts[1], parts.slice(1).join(' '));
       else {
         /* a sealed word opens a door; a wrong guess and a wrong command look the same */
-        unlock(cmd).then(function (opened) {
-          return opened || (typeof X.__fallback === 'function' && X.__fallback(cmd, api));
+        Promise.resolve(typeof X.__fallback === 'function' && X.__fallback(cmd, api)).then(function (handled) {
+          return handled || unlock(cmd);
         }).then(function (handled) { if (!handled) notFound(); });
       }
     };
