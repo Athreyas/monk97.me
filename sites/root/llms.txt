@@ -53,7 +53,8 @@ private home lab he writes about.
 - Case studies: https://monk97.me/work/
 - [Writing](https://monk97.me/writing/) — the [home lab story](https://monk97.me/writing/home-lab)
   and its eleven-post series (Proxmox, backups, hardware, models, TV);
-  one sign-in for the lab; Lanterm, a lab dashboard; Vault HQ, a notes app.
+  one sign-in for the lab; Lanterm, a lab dashboard; Vault HQ, a notes app;
+  AI courses by level.
 
 ## Contact
 
