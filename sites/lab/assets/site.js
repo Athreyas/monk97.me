@@ -1,130 +1,62 @@
-/* monk97.me — rail, section navigation, reveals, prompt.
+/* monk97.me — the frame, the prompt, the keys.
  *
- * All of this is enhancement. With JS off the page is a plain, complete,
- * scrollable document and every link still works.
+ * All of this is enhancement. With JS off every page is complete and every
+ * link still works; the prompt, the theme button and the help are not shown.
+ * The lab runs this same file (scripts/sync-shared.sh copies it).
  */
 (function () {
   'use strict';
 
-  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement;
   var $  = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  var sections = $$('[data-nav]');
-  var currentIdx = 0;
-
-  /* ── the rail: a status line that tracks where you are ─────────── */
-
-  var rail = $('.rail');
-  var railSeg = $('.rail__seg');
-
-
-  /* ── left rail: continuous progress + one tick per section ─────── */
-
-  var progress = $('.progress');
-  var fill = $('.progress__fill');
-  var ticks = [];
-
-  var jumpTo = function (i) {
-    if (!sections[i]) return;
-    currentIdx = i;
-    sections[i].scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+  var mid  = $('#mid');                       /* the part that scrolls */
+  var info = (document.body && document.body.dataset) || {};
+  var here = info.page || '', kind = info.kind || 'page';
+  var wide = window.matchMedia('(min-width:900px)');
+  var os   = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var calm = function () { return os.matches || root.getAttribute('data-motion') === 'reduced'; };
+  var EASE = 'cubic-bezier(0.215,0.61,0.355,1)';
+  var move = function (el, frames, ms) { if (el && el.animate && !calm()) el.animate(frames, { duration: ms, easing: EASE }); };
+  var make = function (tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
   };
+  var toTop = function () { if (mid) mid.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); };
+  var remember = function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} };
+  var recall = function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
 
-  if (progress && sections.length > 1) {
-    /* Ticks are the navigation: visible, clickable, and they double as a
-     * map of how much page is left. No modal, no keyboard shortcut to learn. */
-    sections.forEach(function (sec, i) {
-      var t = document.createElement('button');
-      t.type = 'button';
-      t.className = 'progress__tick';
-      t.setAttribute('aria-label', 'Jump to ' + sec.getAttribute('data-nav'));
-      t.innerHTML = '<span class="progress__tip">' + sec.getAttribute('data-nav') + '</span>';
-      t.addEventListener('click', function () { jumpTo(i); });
-      progress.appendChild(t);
-      ticks.push(t);
+  /* The five pages, in the order of the tabs, the keys 1 to 5 and `ls`.
+   * Paths belong to monk97.me; the lab lives on its own address. */
+  var PAGES = [
+    ['home',     '/',          'the front page'],
+    ['resume',   '/resume',    'the long version'],
+    ['lab',      'https://lab.monk97.me/', 'live service health'],
+    ['writing',  '/writing/',  'the home lab, rebuilt, as a series, and selected work'],
+    ['projects', '/projects/', 'things built on the side']
+  ];
+  var HOME = function () { return (window.__site && window.__site.home) || ''; };   /* another host, or this one */
+  var address = function (p) { return stay(/^https:/.test(p[1]) ? p[1] : HOME() + p[1]); };
+
+  /* A preview is two addresses too, named after its branch. Links between the
+   * site and the lab lead to the live ones, so on a preview they are turned to
+   * its other half. Anywhere else this does nothing. */
+  var preview = /^(.+)\.monk97-(?:root|lab)\.pages\.dev$/.exec(location.hostname);
+  if (preview && /^[0-9a-f]{8}$/.test(preview[1])) preview = null;      /* one upload, not a branch */
+  var stay = function (url) {
+    return !preview ? url : url.replace(/^https:\/\/(lab\.)?monk97\.me(?=\/|$)/, function (_, lab) {
+      return 'https://' + preview[1] + '.monk97-' + (lab ? 'lab' : 'root') + '.pages.dev';
     });
-
-    var placeTicks = function () {
-      var docH = document.documentElement.scrollHeight;
-      sections.forEach(function (sec, i) {
-        var top = sec.getBoundingClientRect().top + window.scrollY;
-        ticks[i].style.top = Math.min(98, (top / docH) * 100) + '%';
-      });
-    };
-    placeTicks();
-    window.addEventListener('resize', placeTicks, { passive: true });
-    window.addEventListener('load', placeTicks);
-  }
-
-  if (fill) {
-    var ticking = false;
-    var paint = function () {
-      var max = document.documentElement.scrollHeight - window.innerHeight;
-      var pct = max > 0 ? (window.scrollY / max) * 100 : 0;
-      fill.style.height = Math.min(100, Math.max(0, pct)) + '%';
-      ticking = false;
-    };
-    paint();
-    window.addEventListener('scroll', function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(paint); }
-    }, { passive: true });
-    window.addEventListener('resize', paint, { passive: true });
-  }
-
-  /* ── which section owns the viewport ───────────────────────────── */
-
-  if (sections.length && 'IntersectionObserver' in window) {
-    var current = null;
-    var watcher = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        currentIdx = sections.indexOf(e.target);
-        ticks.forEach(function (t, i) { t.classList.toggle('is-here', i === currentIdx); });
-
-        var path = e.target.getAttribute('data-path');
-        if (railSeg && path !== null && path !== current) {
-          current = path;
-          railSeg.style.opacity = '0';
-          setTimeout(function () {
-            railSeg.textContent = path;
-            railSeg.style.opacity = '1';
-          }, still ? 0 : 130);
-        }
-      });
-    }, { rootMargin: '-45% 0px -45% 0px' });
-    sections.forEach(function (s) { watcher.observe(s); });
-  }
-
-  /* ── reveals: once, on entry, never on a timer ─────────────────── */
-
-  var reveals = $$('.reveal');
-  if (reveals.length) {
-    if (still || !('IntersectionObserver' in window)) {
-      reveals.forEach(function (el) { el.classList.add('is-in'); });
-    } else {
-      var revealer = new IntersectionObserver(function (entries, obs) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          e.target.classList.add('is-in');
-          obs.unobserve(e.target);
-        });
-      }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
-      reveals.forEach(function (el) { revealer.observe(el); });
-
-      /* Failsafe. Hidden AND on screen is a blank page, which is a far worse
-       * failure than an animation that skipped. */
-      var sweep = function () {
-        reveals.forEach(function (el) {
-          if (el.classList.contains('is-in')) return;
-          var r = el.getBoundingClientRect();
-          if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('is-in');
-        });
-      };
-      window.addEventListener('load', sweep);
-      setTimeout(sweep, 2500);
-    }
-  }
+  };
+  if (preview) ['click', 'auxclick'].forEach(function (t) {
+    document.addEventListener(t, function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (a && stay(a.href) !== a.href) a.href = stay(a.href);
+    }, true);
+  });
 
   /* ── theme ─────────────────────────────────────────────────────── */
 
@@ -134,7 +66,7 @@
     if (!themeBtn || !window.__theme) return;
     var mode = window.__theme.get();
     if (themeVal) themeVal.textContent = mode;
-    themeBtn.setAttribute('aria-label', 'Colour theme: ' + mode + '. Activate to change.');
+    themeBtn.setAttribute('aria-label', 'Color theme: ' + mode + '. Activate to change.');
   };
   if (themeBtn && window.__theme) {
     renderTheme();
@@ -144,28 +76,70 @@
   /* ── the typed line ────────────────────────────────────────────── */
 
   var typed = $('#term-text');
-  if (typed && window.PHRASES && window.PHRASES.length > 1 && !still) {
+  if (typed && window.PHRASES && window.PHRASES.length > 1) {
     var P = window.PHRASES;
-    var idx = 0, n = P[0].length, erasing = true, alive = true;
-    var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
-
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { alive = es[0].isIntersecting; }).observe(typed);
-    }
-
-    wait(2400).then(function step() {
-      if (!alive) return wait(600).then(step);
-      if (erasing) {
-        n -= 1;
-        typed.textContent = P[idx].slice(0, n);
-        if (n === 0) { erasing = false; idx = (idx + 1) % P.length; return wait(400).then(step); }
-        return wait(28).then(step);
+    var idx = 0, n = P[0].length, erasing = true;
+    var type = function () {
+      if (calm()) {
+        if (typed.textContent !== P[0]) { typed.textContent = P[0]; idx = 0; n = P[0].length; erasing = true; }
+        return setTimeout(type, 600);
       }
-      n += 1;
-      typed.textContent = P[idx].slice(0, n);
-      if (n === P[idx].length) { erasing = true; return wait(2400).then(step); }
-      return wait(55).then(step);
+      if (document.hidden) return setTimeout(type, 600);
+      if (erasing) {
+        typed.textContent = P[idx].slice(0, --n);
+        if (n) return setTimeout(type, 28);
+        erasing = false; idx = (idx + 1) % P.length;
+        return setTimeout(type, 400);
+      }
+      typed.textContent = P[idx].slice(0, ++n);
+      if (n < P[idx].length) return setTimeout(type, 55);
+      erasing = true;
+      setTimeout(type, 2400);
+    };
+    setTimeout(type, 2400);
+  }
+
+  /* ── the home page: lines come in, and push the rest up ────────── */
+
+  /* On a phone they don't all fit, so there the page opens at the name, and
+   * follows the prompt down only once it has answered something. */
+  var lines = $('[data-lines]'), tall = 0, high = 0, asked = false;
+  var small = window.matchMedia ? window.matchMedia('(max-width: 899px)') : { matches: false };
+  var rise = function () {
+    if (!lines) return;
+    if (small.matches && !asked) {
+      var up = high - lines.offsetTop;
+      if (tall && up > 0) move(lines, [{ transform: 'translateY(' + up + 'px)' }, { transform: 'none' }], 200);
+      tall = lines.offsetHeight; high = lines.offsetTop;
+      return;
+    }
+    var h = lines.offsetHeight, by = Math.min(h - tall, mid.clientHeight);
+    if (tall && by > 0) move(lines, [{ transform: 'translateY(' + by + 'px)' }, { transform: 'none' }], 200);
+    tall = h;
+    mid.scrollTo({ top: mid.scrollHeight, behavior: 'instant' });
+  };
+  if (lines) {
+    var steps = [];
+    Array.prototype.forEach.call(lines.children, function (e) {
+      if (e.matches('.say')) steps = steps.concat(Array.prototype.slice.call(e.children));
+      else steps.push(e);
     });
+    var again = calm() || recall('monk97:seen');       /* once a visit is enough */
+    if (!again) steps.forEach(function (e, i) { e.hidden = i > 0; });
+    lines.parentNode.classList.add('ready');
+    rise();
+    if (!again) {
+      var next = function (i) {
+        if (i >= steps.length) return remember('monk97:seen', '1');
+        steps[i].hidden = false; rise();
+        setTimeout(next, 170, i + 1);
+      };
+      setTimeout(next, 420, 1);
+    }
+    window.addEventListener('resize', function () {
+      if (!small.matches || !asked || document.activeElement === input) rise();
+    }, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(rise);
   }
 
   /* ── the prompt ────────────────────────────────────────────────── */
@@ -177,24 +151,31 @@
 
   var con = $('.console');
   var input = con && $('.console__in', con);
-  var out   = con && $('.console__out', con);
+  var out   = con && ($('.console__out', con) || $('.console__out'));
+  var atHome = !!lines;                       /* there the prompt is part of the page, not a panel */
 
   var openConsole = function () {
     if (!con) return;
+    if (atHome) return input.focus();
     con.classList.add('is-open');
     con.setAttribute('aria-hidden', 'false');
+    con.inert = false;
+    move($('.console__inner', con), [{ transform: 'translateY(14px) scale(.985)', opacity: 0 }, { transform: 'none', opacity: 1 }], 300);
     input.focus();
   };
   var closeConsole = function () {
     if (!con) return;
+    if (atHome) { input.value = ''; return input.blur(); }
     con.classList.remove('is-open');
     con.setAttribute('aria-hidden', 'true');
+    con.inert = true;
     input.value = '';
     input.blur();
   };
   var print = function (html) {
     out.innerHTML += (out.innerHTML ? '\n' : '') + html;
     out.scrollTop = out.scrollHeight;
+    if (atHome) { asked = true; rise(); }
   };
   var esc = function (s) {
     return String(s).replace(/[<>&]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]; });
@@ -209,25 +190,19 @@
     email:    'mailto:hey@monk97.me',
     source:   'https://github.com/Athreyas/monk97.me'
   };
-  var PAGES = [
-    ['home',     '/',          'the front page'],
-    ['work',     '/work/',     'selected work and a case study'],
-    ['writing',  '/writing/',  'the home lab, rebuilt, as a series'],
-    ['projects', '/projects/', 'things built on the side'],
-    ['resume',   '/resume',    'the long version']
-  ];
-  var HOME = function () { return (window.__site && window.__site.home) || ''; };   /* another host, or this one */
   var norm = function (p) { return p.replace(/(index)?\.html$/, '').replace(/\/$/, '') || '/'; };
   var isHere = function (path) { return !HOME() && norm(location.pathname) === norm(path); };
+  /* 1 to 5 are the pages, as the keys are; work is part of writing now */
+  var named = function (w) { return /^[1-5]$/.test(w) ? PAGES[w - 1][0] : w === 'work' ? 'writing' : w; };
   var page = function (name) {
     for (var i = 0; i < PAGES.length; i++) if (PAGES[i][0] === name) return PAGES[i];
     return null;
   };
   var goTo = function (name) {
     var p = page(name);
-    if (isHere(p[1])) { window.scrollTo(0, 0); return print('you are looking at it.'); }
+    if (isHere(p[1])) { toTop(); return print('you are looking at it.'); }
     print('opening ' + name + '…');
-    setTimeout(function () { location.href = HOME() + p[1]; }, 350);
+    setTimeout(function () { location.href = address(p); }, 350);
   };
 
   var openLink = function (which) {
@@ -239,12 +214,11 @@
   var BOOTED = Date.now();
 
   var MAN = {
-    ls:       'ls — the pages on this site; the one you are on is starred.',
+    ls:       'ls — the pages on this site; the one you are on is starred. Their numbers, 1 to 5, open them too.',
     cd:       'cd <page> — go to one. `cd` alone goes to the top of this one.',
     whoami:   'whoami — what your browser volunteered about you. Not much.',
     home:     'home — back to the front page.',
-    work:     'work — selected work and a case study.',
-    writing:  'writing — the home lab, rebuilt, as a series.',
+    writing:  'writing — the home lab, rebuilt, as a series, and selected work.',
     projects: 'projects — things built on the side.',
     resume:   'resume — the long version, on its own page.',
     github:   'github — opens the profile in a new tab.',
@@ -252,7 +226,7 @@
     email:    'email — opens your mail client.',
     theme:    'theme [auto|light|dark] — no argument cycles.',
     settings: 'settings [name] [value] — theme and motion. No argument lists them; `settings reset` clears.',
-    lab:      'lab — live service health for the home lab. Opens in a new tab.',
+    lab:      'lab — live service health for the home lab.',
     neofetch: 'neofetch — the obligatory one.',
     uptime:   'uptime — how long this tab has been open, and how long the domain has.',
     source:   'source — this site is static files. Go and read them.',
@@ -297,12 +271,13 @@
       print('  <span class="console__dim">`man &lt;command&gt;` for detail · ↑ ↓ for history · tab completes</span>');
     },
     ls: function () {
-      print(PAGES.map(function (p) { return isHere(p[1]) ? p[0] + '*' : p[0]; }).join('  ') + '  lab');
+      print(PAGES.map(function (p) { return isHere(p[1]) ? p[0] + '*' : p[0]; }).join('  '));
       print('  <span class="console__dim">`cd &lt;page&gt;` to go · * is where you are</span>');
     },
     cd: function (arg) {
-      if (!arg || arg === '.') { window.scrollTo(0, 0); return print('→ top'); }
+      if (!arg || arg === '.') { toTop(); return print('→ top'); }
       var name = String(arg).toLowerCase().replace(/^[~\/.]+|\/+$/g, '') || 'home';
+      name = named(name);
       if (name === 'lab') return COMMANDS.lab();
       if (!page(name)) return print('cd: no page named ' + esc(arg) + '. try `ls`.');
       goTo(name);
@@ -337,7 +312,6 @@
       print('  <a href="' + LINKS.source + '" target="_blank" rel="noopener">' + esc(LINKS.source) + '</a>');
     },
     home:     function () { goTo('home'); },
-    work:     function () { goTo('work'); },
     writing:  function () { goTo('writing'); },
     projects: function () { goTo('projects'); },
     resume:   function () { goTo('resume'); },
@@ -348,9 +322,7 @@
       if (location.hostname.indexOf('lab.') === 0) return print('you are in it.');
       print('opening lab.monk97.me\u2026');
       print('  <span class="console__dim">live service health for the home lab.</span>');
-      setTimeout(function () {
-        window.open('https://lab.monk97.me', '_blank', 'noopener');
-      }, 300);
+      setTimeout(function () { location.href = address(page('lab')); }, 350);
     },
 
     /* One place to change how the site behaves, rather than a command each. */
@@ -449,7 +421,7 @@
     },
 
     tree: function () {
-      print('monk97.me\n' + PAGES.map(function (p) {
+      print('monk97.me\n' + PAGES.filter(function (p) { return p[0] !== 'lab'; }).map(function (p) {
         return '├── ' + (p[1] + '            ').slice(0, 13) + p[2];
       }).join('\n') + '\n└── lab.         live service health <span class="console__dim">(`lab`)</span>');
     },
@@ -548,6 +520,38 @@
     exit:  function () { closeConsole(); }
   };
 
+  /* Doors: addresses that are in the shipped file only in sealed form. The word
+   * itself is the key, so without it there is nothing to read. That is
+   * obscurity, not security: what is behind a door has its own lock.
+   * scripts/seal.mjs makes them and explains the scheme. */
+  var bytes = function (hex) { return new Uint8Array(hex.match(/../g).map(function (h) { return parseInt(h, 16); })); };
+  var sha = function (b) { return crypto.subtle.digest('SHA-256', b).then(function (d) { return new Uint8Array(d); }); };
+  var unlock = function (word) {
+    var doors = window.__doors || [];
+    if (!doors.length || !window.crypto || !crypto.subtle) return Promise.resolve(false);
+    return sha(new TextEncoder().encode(word)).then(function (key) {
+      var blocks = [];
+      for (var i = 0; i < 8; i++) { var seed = new Uint8Array(key.length + 1); seed.set(key); seed[key.length] = i; blocks.push(sha(seed)); }
+      return Promise.all(blocks);
+    }).then(function (ks) {
+      for (var d = 0; d < doors.length; d++) {
+        var text = new TextDecoder().decode(bytes(doors[d]).map(function (b, i) { return b ^ ks[i >> 5][i & 31]; }));
+        if (text.slice(0, 11) !== 'ts:https://') continue;
+        print('open. in a new tab.');
+        print('  <span class="console__dim">nothing there? it only answers on the private network.</span>');
+        window.open(text.slice(3), '_blank', 'noopener');
+        return true;
+      }
+      return false;
+    }).catch(function () { return false; });
+  };
+  var shake = function () {
+    if (atHome || calm()) return;
+    var b = $('.console__inner', con);
+    if (!b || !b.classList) return;
+    b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+  };
+
   if (con) {
     var run = function (raw) {
       var line = raw.trim().replace(/^\/+/, '');
@@ -555,18 +559,21 @@
       print('<span class="console__echo">$</span> ' + esc(line));
       var parts = line.split(/\s+/);
       var cmd = parts[0].toLowerCase();
+      if (parts.length === 1) cmd = named(cmd);
       /* A page may add commands, override built-ins, or claim words the
        * engine doesn't know (the lab's seal does). Same engine everywhere;
        * only the extras differ. */
       var X = window.__extraCommands || {};
       var api = { print: print, close: closeConsole, esc: esc };
-      var notFound = function () { print(esc(cmd) + ': not found. try `help`.'); };
+      var notFound = function () { print(esc(cmd) + ': not found. try `help`.'); shake(); };
       if (typeof X[cmd] === 'function' && cmd.indexOf('__') !== 0) X[cmd](parts[1], parts.slice(1).join(' '), api);
       else if (COMMANDS[cmd]) COMMANDS[cmd](parts[1], parts.slice(1).join(' '));
-      else if (typeof X.__fallback === 'function') {
-        Promise.resolve(X.__fallback(cmd, api)).then(function (handled) { if (!handled) notFound(); });
+      else {
+        /* a sealed word opens a door; a wrong guess and a wrong command look the same */
+        Promise.resolve(typeof X.__fallback === 'function' && X.__fallback(cmd, api)).then(function (handled) {
+          return handled || unlock(cmd);
+        }).then(function (handled) { if (!handled) notFound(); });
       }
-      else notFound();
     };
 
     input.addEventListener('keydown', function (e) {
@@ -603,33 +610,170 @@
       }
     });
 
+    if (atHome) input.addEventListener('focus', rise);
+
     $$('[data-console-close]').forEach(function (el) { el.addEventListener('click', closeConsole); });
 
     /* for the headless check in scripts/check-prompt.mjs */
     window.__prompt = { run: run, names: allNames };
   }
 
+  /* ── help grows out of its button ──────────────────────────────── */
+
+  var help = $('#help'), helpBtn = $('#b-help'), promptBtn = $('#b-prompt');
+  var toggleHelp = function () {
+    if (!help || !help.showModal) return;
+    if (help.open) return help.close();
+    help.showModal();
+    var a = helpBtn.getBoundingClientRect(), b = help.getBoundingClientRect();
+    if (b.width) move(help, [{ transform: 'translate(' + (a.left + a.width / 2 - b.left - b.width / 2) + 'px,' + (a.top + a.height / 2 - b.top - b.height / 2) + 'px) scale(' + a.width / b.width + ',' + a.height / b.height + ')', opacity: .3 }, { transform: 'none', opacity: 1 }], 300);
+  };
+  if (help && helpBtn) {
+    helpBtn.addEventListener('click', toggleHelp);
+    help.addEventListener('click', function (e) { if (e.target === help || e.target.closest('[data-shut]')) help.close(); });
+  }
+  if (promptBtn && con) promptBtn.addEventListener('click', function () { if (con.classList.contains('is-open')) closeConsole(); else openConsole(); });
+
+  if (!mid) return;
+
+  /* ── parts of a long page: which one you are in, and how far ───── */
+
+  var marks = $$(here === 'resume' ? '.sub-nav a' : '.toc a');
+  var spots = function () {
+    if (kind === 'lab') return $$('[data-part]').filter(function (e) { return e.offsetParent; });
+    return marks.map(function (a) { return document.getElementById(a.hash.slice(1)); }).filter(Boolean);
+  };
+  var topOf = function (e) { return e.getBoundingClientRect().top - mid.getBoundingClientRect().top + mid.scrollTop; };
+  var jump = function (e) { mid.scrollTo({ top: Math.max(0, topOf(e) - 14), behavior: calm() ? 'auto' : 'smooth' }); };
+  var read = $('.read'), asked = 0, chosen = -1;
+  var spy = function () {
+    asked = 0;
+    var end = mid.scrollHeight - mid.clientHeight, at = -1, line = mid.scrollTop + mid.clientHeight * .3;
+    if (marks.length) {
+      var s = spots();
+      s.forEach(function (e, i) { if (topOf(e) <= line) at = i; });
+      /* on a wide screen the résumé's skills and education sit beside its jobs */
+      if (here === 'resume' && wide.matches && at > 1) at = topOf(s[1]) <= line ? 1 : 0;
+      else if (here !== 'resume' && end > 0 && mid.scrollTop >= end - 4) at = marks.length - 1;
+      if (chosen > -1) at = chosen;
+      marks.forEach(function (a, i) { if (i === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    }
+    if (read) {
+      var p = end > 0 ? Math.round(100 * mid.scrollTop / end) : 100;
+      $('i', read).style.width = p + '%'; $('.pc', read).textContent = p + '%';
+    }
+  };
+  if (marks.length || read) {
+    mid.addEventListener('scroll', function () { if (!asked) asked = requestAnimationFrame(spy); }, { passive: true });
+    window.addEventListener('resize', spy, { passive: true });
+    /* The one you pick stays lit, even if the page is too short to bring it to the top, until you move on. */
+    marks.forEach(function (a, i) { a.addEventListener('click', function () { chosen = i; spy(); }); });
+    var moved = function () { chosen = -1; };
+    ['wheel', 'touchmove', 'pointerdown'].forEach(function (t) { mid.addEventListener(t, moved, { passive: true }); });
+    window.addEventListener('keydown', moved, true);
+    spy();
+  }
+
+  /* The middle scrolls, not the window, so going back has to be told where you were. */
+  var place = 'monk97:at:' + location.pathname;
+  window.addEventListener('pagehide', function () { remember(place, mid.scrollTop); });
+  var nav = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (!lines && nav && nav.type === 'back_forward' && recall(place)) mid.scrollTo({ top: +recall(place), behavior: 'instant' });
+
+  /* ── lists: the one you point at is shown beside them ──────────── */
+
+  var rows = kind === 'list' ? $$('.rows .row') : [], cards = $$('.card'), peek = $('.peek'), at = -1;
+  var pick = function (i, focus) {
+    i = Math.max(0, Math.min(rows.length - 1, i));
+    var same = at === i, first = at < 0; at = i;
+    rows.forEach(function (r, k) { r.classList.toggle('on', k === i); });
+    if (focus) { rows[i].focus({ preventScroll: true }); rows[i].scrollIntoView({ block: 'nearest' }); }
+    if (same) return;
+    if (cards.length) {
+      rows.forEach(function (r, k) { r.setAttribute('aria-pressed', k === i); });
+      cards.forEach(function (c, k) { c.classList.toggle('on', k === i); });
+      if (!first) move(cards[i], [{ transform: 'translateY(8px)', opacity: .2 }, { transform: 'none', opacity: 1 }], 160);
+    } else if (peek) {
+      var t = function (c) { return $(c, rows[i]).textContent; }, go = make('p', 'go2');
+      go.appendChild(make('b', '', 'enter')); go.appendChild(document.createTextNode(' reads it'));
+      peek.className = 'peek ' + rows[i].closest('.group').className.replace('group', '').trim();
+      peek.textContent = '';
+      [make('div', 'cap2', t('.lead') + ' · ' + t('.rest')), make('h3', '', t('.t')), make('span', 'when', t('.when')), make('p', '', t('.line')), go]
+        .forEach(function (e) { peek.appendChild(e); });
+      if (!first) move(peek, [{ transform: 'translateY(6px)', opacity: .2 }, { transform: 'none', opacity: 1 }], 160);
+    }
+  };
+  if (rows.length) {
+    pick(0);
+    rows.forEach(function (r, i) {
+      r.addEventListener('focus', function () { pick(i); });
+      r.addEventListener('click', function () { pick(i); });
+      if (!cards.length) r.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && at !== i) pick(i); });
+    });
+  }
+
+  /* ── copy, and the button turns into a tick ────────────────────── */
+
+  $$('.cs__code, .cs__prompt').forEach(function (p) {
+    if (!navigator.clipboard) return;
+    var box = make('div', 'box'), b = make('button', 'copy', 'copy');
+    b.type = 'button'; b.setAttribute('aria-label', 'Copy');
+    p.parentNode.replaceChild(box, p); box.appendChild(p); box.appendChild(b);
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(p.textContent).then(function () {
+        b.textContent = '✓'; b.classList.add('done'); b.setAttribute('aria-label', 'Copied');
+        setTimeout(function () { b.textContent = 'copy'; b.classList.remove('done'); b.setAttribute('aria-label', 'Copy'); }, 1200);
+      }, function () {});
+    });
+  });
+
   /* ── keys ──────────────────────────────────────────────────────── */
 
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    var t = e.target.tagName;
-    if (t === 'INPUT' || t === 'TEXTAREA' || e.target.isContentEditable) return;
+    var t = e.target, k = e.key, stop = function () { e.preventDefault(); };
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
     if (con && con.classList.contains('is-open')) return;
+    if (k === 'h' || k === '?') { stop(); return toggleHelp(); }
+    if (help && help.open) return;
+    if (k === '/') { stop(); return openConsole(); }
+    if (k >= '1' && k <= '5') { location.href = address(PAGES[k - 1]); return; }
 
-    if (e.key === '/') { e.preventDefault(); openConsole(); return; }
+    var smooth = calm() ? 'auto' : 'smooth', list = rows.length && wide.matches;
+    if (k === 'g') { stop(); if (list) pick(0, true); return toTop(); }
+    if (k === 'G') { stop(); if (list) pick(rows.length - 1, true); return mid.scrollTo({ top: mid.scrollHeight, behavior: smooth }); }
 
-    /* No page carries [data-nav] sections today; g and G still mean top
-     * and bottom, and j and k are left alone rather than swallowed. */
-    if (!sections.length) {
-      var by = still ? 'auto' : 'smooth';
-      if (e.key === 'g') { e.preventDefault(); window.scrollTo({ top: 0, behavior: by }); }
-      if (e.key === 'G') { e.preventDefault(); window.scrollTo({ top: document.documentElement.scrollHeight, behavior: by }); }
+    /* a to d are what stands beside the tabs: the résumé's parts, the lab's views */
+    var sub = 'abcd'.indexOf(k), subs = kind === 'lab' || here === 'resume' ? $$('.sub-nav a, .sub-nav button') : [];
+    if (k.length === 1 && sub > -1 && subs[sub]) { stop(); return subs[sub].click(); }
+
+    /* the lab adds its own: view, open or close all, look back */
+    if (window.__labKeys && window.__labKeys(k)) return stop();
+
+    if (k === 'Escape') { if (here !== 'home') location.href = kind === 'piece' ? '/writing/' : address(PAGES[0]); return; }
+    var by = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 }[k];
+    if (by && list) { stop(); return pick(at + by, true); }
+    if ((k === 'j' || k === 'k') && spots().length) {
+      stop();
+      var s = spots(), y = mid.scrollTop + 16;
+      if (by > 0) { s = s.filter(function (x) { return topOf(x) > y + 4; })[0]; if (s) jump(s); return; }
+      s = s.filter(function (x) { return topOf(x) < y - 20; }).pop();
+      return s ? jump(s) : toTop();
+    }
+    if (kind === 'piece' && (k === 'ArrowLeft' || k === 'ArrowRight')) {
+      var a = $('.around .' + (k === 'ArrowLeft' ? 'prev' : 'next'));
+      if (a) { stop(); location.href = a.href; }
       return;
     }
-    if (e.key === 'j') { e.preventDefault(); jumpTo(Math.min(currentIdx + 1, sections.length - 1)); return; }
-    if (e.key === 'k') { e.preventDefault(); jumpTo(Math.max(currentIdx - 1, 0)); return; }
-    if (e.key === 'g') { e.preventDefault(); jumpTo(0); return; }
-    if (e.key === 'G') { e.preventDefault(); jumpTo(sections.length - 1); return; }
+    var idle = t === mid || t === document.body;
+    if (k === 'Enter' && rows.length && idle) { stop(); if (rows[at].href) location.href = rows[at].href; else rows[at].focus(); return; }
+    /* the window itself never scrolls, so the usual keys are passed to the middle */
+    if (idle) {
+      var page = mid.clientHeight * .85;
+      var d = { ArrowDown: 70, ArrowUp: -70, PageDown: page, PageUp: -page, ' ': e.shiftKey ? -page : page }[k];
+      if (d) { stop(); mid.scrollBy({ top: d, behavior: smooth }); }
+      if (k === 'Home') { stop(); toTop(); }
+      if (k === 'End') { stop(); mid.scrollTo({ top: mid.scrollHeight, behavior: smooth }); }
+    }
   });
 })();

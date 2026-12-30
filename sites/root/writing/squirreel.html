@@ -6,9 +6,9 @@
 
 <title>Squirreel: 1,500 Apple TV purchases, stashed on a NAS — Athreyas</title>
 <meta name="description" content="Squirreel downloads every Apple TV purchase onto your own NAS or disk through Apple's TV app. What it does, how it works, the two-day run that downloaded 1,500 titles, and prompts to set it all up with an AI agent.">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#f4f5fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11111b" media="(prefers-color-scheme: dark)">
 
 <link rel="canonical" href="https://monk97.me/writing/squirreel">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -16,112 +16,111 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=ef78b26b">
+<link rel="stylesheet" href="/assets/site.css?v=af7d01eb">
 
 <script src="/assets/theme.js?v=390ff9fc"></script>
 </head>
 
-<body class="is-doc">
+<body data-page="squirreel" data-tab="writing" data-kind="piece">
 
-<main class="doc cs">
+<!-- frame:top -->
+<a class="skip" href="#mid">Skip to the page</a>
+<header id="head">
+  <a class="logo" href="/" aria-label="monk97.me, home"><svg viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><g class="logo__m"><path class="logo__t" d="M5 0h3v1h-3zM4 1h5v1h-5zM4 2h5v1h-5zM5 3h3v1h-3zM1 8h2v1h-2zM10 8h2v1h-2z"/><path class="logo__p" d="M3 4h7v1h-7zM2 5h9v1h-9zM2 6h2v1h-2zM5 6h3v1h-3zM9 6h2v1h-2zM2 7h2v1h-2zM5 7h3v1h-3zM9 7h2v1h-2zM5 8h3v1h-3zM1 9h11v1h-11zM0 10h13v1h-13z"/><rect class="logo__d" x="9.4" y="2.5" width="0.6" height="0.6"/><rect class="logo__d" x="10.4" y="1.3" width="0.85" height="0.85"/><rect class="logo__d" x="11.7" y="0" width="1.1" height="1.1"/></g><path class="logo__l" d="M2 12h9v1h-9z"/></svg></a>
+  <div class="frame"><nav class="path" aria-label="Where you are"><span class="lav" aria-hidden="true">~</span> <a href="/">monk97.me</a><span class="sep">/</span><a href="/writing/">writing</a><span class="sep">/</span><span class="here">squirreel</span></nav>
+    <div class="ctl"><button type="button" class="theme"><span class="theme__k">theme=</span><span class="theme__val">auto</span></button><button type="button" class="pill teal" id="b-prompt"><span>/</span> prompt</button><button type="button" class="pill lavbg" id="b-help" aria-haspopup="dialog"><span>h</span> help</button></div></div>
+  <div class="bar"><nav class="tabs" aria-label="Pages">
+    <a href="/" aria-keyshortcuts="1">home <span class="key" aria-hidden="true">[1]</span></a>
+    <a href="/resume" aria-keyshortcuts="2">résumé <span class="key" aria-hidden="true">[2]</span></a>
+    <a href="https://lab.monk97.me/" aria-keyshortcuts="3">lab <span class="key" aria-hidden="true">[3]</span></a>
+    <a href="/writing/" aria-current="true" aria-keyshortcuts="4">writing <span class="key" aria-hidden="true">[4]</span></a>
+    <a href="/projects/" aria-keyshortcuts="5">projects <span class="key" aria-hidden="true">[5]</span></a>
+  </nav><div class="sub-nav"><a href="/writing/vault-hq" aria-keyshortcuts="ArrowLeft" title="Keeping the notes, replacing the app"><span class="arrow">‹ </span>vault-hq <span class="key" aria-hidden="true">[←]</span></a><a href="/writing/lanterm" aria-keyshortcuts="ArrowRight" title="From 1.6 GB to 4 MB: a lab dashboard for everyone">lanterm <span class="key" aria-hidden="true">[→]</span><span class="arrow"> ›</span></a></div></div>
+</header>
+<!-- /frame:top -->
 
-  <header class="rail">
-    <div class="rail__inner">
-      <div class="rail__path"><span class="sigil" aria-hidden="true">~</span><a class="rail__up" href="/">monk97.me</a><span class="rail__sep" aria-hidden="true">/</span><a class="rail__up" href="/writing/">writing</a><span class="rail__sep" aria-hidden="true">/</span><span class="rail__seg">squirreel</span></div>
-      <button type="button" class="theme">theme=<span class="theme__val">auto</span></button>
-    </div>
-  </header>
-
-  <h1 class="doc__name">1,500 Apple TV purchases, stashed on a NAS.</h1>
-  <p class="doc__role">Squirreel · nuts about your movies</p>
-  <div class="cs__meta">
-    <span>2026-11-01 → 2026-12-29</span>
-    <span>updated for v0.2.0</span>
-    <span>not part of the home lab series</span>
-  </div>
-
-  <p>
+<main id="mid" tabindex="-1">
+  <div class="page two piece">
+<div class="main"><p class="role">Squirreel · nuts about your movies</p><h1>1,500 Apple TV purchases, stashed on a NAS.</h1><div class="meta"><span>2026-11-01 → 2026-12-29</span>
+<span>updated for v0.2.0</span>
+<span>not part of the home lab series</span></div>
+<article class="cs"><p>
     I own about 1,500 movies and TV episodes on Apple TV. They live in
     Apple's cloud. I wanted a copy on my own NAS as well, so they do not
     depend on the internet or on a title staying in the store.
   </p>
-  <p>
+<p>
     Apple's TV app can download purchases, but only one click at a time.
     <a href="https://github.com/Athreyas/Squirreel">Squirreel</a> does the
     clicking for you. It took 1,500 titles, 2.1 TB, in under two days, and
     the last fourteen after a workaround. All 1,520 are now on the NAS.
   </p>
-  <pre class="cs__code">cargo install squirreel</pre>
-
-  <figure class="cs__photo">
-    <img src="/writing/img/squirreel-overview.jpg" width="1600" height="1000" alt="Squirreel's Overview page in light mode: a large 99% with 1,506 of 1,520 titles stashed, a progress bar, today's usage and free space on the right, a card saying 14 tough nuts to crack, and statistics cards for the run: 2.05 TB stashed, 19 MB/s average, 31 MB/s peak, 18 hours longest run, above a download speed chart.">
-    <figcaption>The Overview page at the end of the run.</figcaption>
-  </figure>
-
-  <h2 class="doc__h" id="what" data-toc>WHAT IT DOES</h2>
-  <ul>
-    <li>Reads your purchases from the TV app on a Mac.</li>
-    <li>Asks the TV app to download them, newest movies first, then shows, then extras.</li>
-    <li>Checks each file lands on your storage at its full size, and retries the ones that fail.</li>
-    <li>Skips movies you already have in another folder.</li>
-    <li>Shows everything on one web page: progress, speed charts, the queue, and every setting. Start, Pause and Stop work from there.</li>
-    <li>Sends phone alerts through <a href="https://ntfy.sh">ntfy</a>, if you want them.</li>
-  </ul>
-  <p>
-    <b>One rule:</b> it never touches Apple's copy protection. Files are
+<pre class="cs__code">cargo install squirreel</pre>
+<figure class="cs__photo">
+<img alt="Squirreel's Overview page in light mode: a large 99% with 1,506 of 1,520 titles stashed, a progress bar, today's usage and free space on the right, a card saying 14 tough nuts to crack, and statistics cards for the run: 2.05 TB stashed, 19 MB/s average, 31 MB/s peak, 18 hours longest run, above a download speed chart." height="1000" src="/writing/img/squirreel-overview.jpg" width="1600"/>
+<figcaption>The Overview page at the end of the run.</figcaption>
+</figure>
+<h2 class="doc__h" data-toc="" id="what">what it does</h2>
+<ul>
+<li>Reads your purchases from the TV app on a Mac.</li>
+<li>Asks the TV app to download them, newest movies first, then shows, then extras.</li>
+<li>Checks each file lands on your storage at its full size, and retries the ones that fail.</li>
+<li>Skips movies you already have in another folder.</li>
+<li>Shows everything on one web page: progress, speed charts, the queue, and every setting. Start, Pause and Stop work from there.</li>
+<li>Sends phone alerts through <a href="https://ntfy.sh">ntfy</a>, if you want them.</li>
+</ul>
+<p>
+<b>One rule:</b> it never touches Apple's copy protection. Files are
     saved exactly as the TV app saves them and play only in the TV app. That
     is why it drives the TV app instead of downloading anything itself.
   </p>
-
-  <h2 class="doc__h" id="how" data-toc>HOW IT WORKS</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="how">how it works</h2>
+<p>
     macOS apps can be scripted. The TV app lets a script read the library
     and ask for a download by title ID. Squirreel is a small Rust program
     that runs in the background and repeats four steps every few seconds:
   </p>
-  <ol>
-    <li><b>Check</b> what is downloading. The TV app writes its progress to a file next to the download.</li>
-    <li><b>Mark done</b> any title whose file on your storage is exactly the expected size.</li>
-    <li><b>Catch problems.</b> A title that never starts, or stops growing, is marked failed and retried later.</li>
-    <li><b>Start the next title</b> if the queue is running and today's limit allows it.</li>
-  </ol>
-  <p>
+<ol>
+<li><b>Check</b> what is downloading. The TV app writes its progress to a file next to the download.</li>
+<li><b>Mark done</b> any title whose file on your storage is exactly the expected size.</li>
+<li><b>Catch problems.</b> A title that never starts, or stops growing, is marked failed and retried later.</li>
+<li><b>Start the next title</b> if the queue is running and today's limit allows it.</li>
+</ol>
+<p>
     After a restart or a power cut it looks at what is already on disk,
     so nothing downloads twice.
   </p>
-
-  <h2 class="doc__h" id="plan" data-toc>THE PLAN</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="plan">the plan</h2>
+<p>
     Before writing the downloader I settled a few decisions. Most held; two
     changed once the real numbers came in.
   </p>
-  <div class="cs__table">
-    <table>
-      <thead><tr><th>DECISION</th><th>FIRST PLAN</th><th>IN THE END</th></tr></thead>
-      <tbody>
-        <tr><td>which Mac</td><td>my MacBook Air</td><td>the Mac mini, because it is always on</td></tr>
-        <tr><td>data limit</td><td>600 GB a month</td><td>100 GB a day, with a switch to lift it (my plan became unlimited)</td></tr>
-        <tr><td>order</td><td colspan="2">newest movies first, then shows, then extras</td></tr>
-        <tr><td>quality</td><td colspan="2">HD, up to 1080p: the best Apple allows for downloads (4K, HDR and Dolby Vision are streaming only)</td></tr>
-        <tr class="is-pick"><td>"done" means</td><td colspan="2">the file on the NAS is exactly the size the TV app reports, or a <code>.movpkg</code> package with every part complete</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h2 class="doc__h" id="run" data-toc>THE RUN</h2>
-  <div class="cs__table">
-    <table>
-      <thead><tr><th>MEASURED</th><th>VALUE</th></tr></thead>
-      <tbody>
-        <tr class="is-pick"><td>titles downloaded</td><td>1,500 of 1,520 (6 were already on the NAS)</td></tr>
-        <tr><td>data</td><td>about 2.1 TB</td></tr>
-        <tr><td>time</td><td>under two days</td></tr>
-        <tr><td>average speed</td><td>19 MB/s (about 150 Mbps)</td></tr>
-        <tr><td>best day</td><td>1.27 TB</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p>
+<div class="cs__table">
+<table>
+<thead><tr><th>decision</th><th>first plan</th><th>in the end</th></tr></thead>
+<tbody>
+<tr><td>which Mac</td><td>my MacBook Air</td><td>the Mac mini, because it is always on</td></tr>
+<tr><td>data limit</td><td>600 GB a month</td><td>100 GB a day, with a switch to lift it (my plan became unlimited)</td></tr>
+<tr><td>order</td><td colspan="2">newest movies first, then shows, then extras</td></tr>
+<tr><td>quality</td><td colspan="2">HD, up to 1080p: the best Apple allows for downloads (4K, HDR and Dolby Vision are streaming only)</td></tr>
+<tr class="is-pick"><td>"done" means</td><td colspan="2">the file on the NAS is exactly the size the TV app reports, or a <code>.movpkg</code> package with every part complete</td></tr>
+</tbody>
+</table>
+</div>
+<h2 class="doc__h" data-toc="" id="run">the run</h2>
+<div class="cs__table">
+<table>
+<thead><tr><th>measured</th><th>value</th></tr></thead>
+<tbody>
+<tr class="is-pick"><td>titles downloaded</td><td>1,500 of 1,520 (6 were already on the NAS)</td></tr>
+<tr><td>data</td><td>about 2.1 TB</td></tr>
+<tr><td>time</td><td>under two days</td></tr>
+<tr><td>average speed</td><td>19 MB/s (about 150 Mbps)</td></tr>
+<tr><td>best day</td><td>1.27 TB</td></tr>
+</tbody>
+</table>
+</div>
+<p>
     Fourteen titles would not download. I first blamed the store: all are
     bundles that the TV app shows with collection names in other languages,
     such as <i>A Coleção Peso-Pesado de Rocky</i>. The real cause was the
@@ -129,166 +128,155 @@
     after that collection, and over SMB a name with letters like ç or ı
     fails with "file not found" (error -43). Retrying never helps.
   </p>
-  <p>
+<p>
     The fix was to go round the share. I pointed the TV app at a folder on
     the Mac, downloaded the fourteen there, pointed it back at the NAS, and
     let <b>File &gt; Library &gt; Organize Library &gt; Consolidate files</b> copy them
     across. Every copy matched byte for byte, and Squirreel marked them
     done. The whole library is now on the NAS.
   </p>
-  <figure class="cs__photo">
-    <img src="/writing/img/squirreel-queue.jpg" width="1600" height="1000" loading="lazy" alt="The Queue page in dark mode filtered to failed titles, each with the reason, Retry and Skip buttons, and a red Failed badge.">
-    <figcaption>The Queue, showing the fourteen that would not download. Skip never deletes a file.</figcaption>
-  </figure>
-
-  <h2 class="doc__h" id="learned" data-toc>WHAT I LEARNED</h2>
-  <ul>
-    <li><b>The TV app downloads one title at a time</b>, however many you ask for, and has no cancel. So Stop means "finish the current one".</li>
-    <li><b>The Mac must be authorized</b> for your Apple ID, or every download fails with error 3048.</li>
-    <li><b>Exact file size is the most reliable "done" signal for a single video file.</b> Folder listings over SMB can be stale.</li>
-    <li><b>Downloads top out at 1080p.</b> Apple offers no 4K or HDR downloads on a Mac. With "Download Multichannel Audio" on, some titles arrive as <code>.movpkg</code> packages instead: 5.1 sound, but lower-resolution video and a different size.</li>
-    <li><b>macOS privacy rules bite background apps.</b> Reading a network share needs Full Disk Access, and the grant breaks every time the program is rebuilt unless it is signed the same way.</li>
-    <li><b>Keep a log of everything.</b> The charts on the page are drawn from the same event log I used for debugging.</li>
-  </ul>
-  <p>And the problems that came up along the way:</p>
-  <div class="cs__table">
-    <table>
-      <thead><tr><th>PROBLEM</th><th>FIX</th></tr></thead>
-      <tbody>
-        <tr><td>The background service froze when it opened the NAS.</td><td>Give it Full Disk Access, and sign every build with the same certificate so the grant lasts.</td></tr>
-        <tr><td>Asking the TV app about 1,500 titles one by one took minutes.</td><td>Read file sizes from the NAS instead; ask the app only about titles in progress.</td></tr>
-        <tr><td>One movie looked "downloading" all morning.</td><td>The app thought it had the file but did not. Squirreel now spots this and says how to clear it.</td></tr>
-        <tr><td>Some phone alerts never arrived.</td><td>ntfy.sh limits busy topics. The event log keeps everything anyway.</td></tr>
-        <tr><td>Fourteen titles never started on the NAS.</td><td>Foreign-language temporary folder names fail over SMB. Download to the Mac, then Consolidate files onto the share.</td></tr>
-        <tr><td>A changed media folder in the TV app did not stick.</td><td>It only saves when you press OK. Squirreel now checks the TV app's folder and starts nothing while it points elsewhere.</td></tr>
-        <tr><td>The download loop froze in testing.</td><td>macOS's <code>defaults</code> command hung. Squirreel now reads the TV app's settings file directly.</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h2 class="doc__h" id="grew" data-toc>HOW IT GREW</h2>
-  <div class="cs__table">
-    <table>
-      <thead><tr><th>WHEN</th><th>STEP</th></tr></thead>
-      <tbody>
-        <tr><td>1 Nov</td><td>A Python script that lists what I own: 138 movies, 1,245 episodes, 137 extras.</td></tr>
-        <tr><td>10 Dec</td><td>Test downloads to learn what the TV app allows, then a Rust download loop and a status page.</td></tr>
-        <tr><td>11 Dec</td><td>Retries, phone alerts, an event log, and a switch to lift the daily limit.</td></tr>
-        <tr><td>12 Dec</td><td>Speed charts, then one app with Overview, Queue and Settings.</td></tr>
-        <tr><td>12 Dec</td><td>Setup checks, a public repo, <code>cargo install squirreel</code>, and a name.</td></tr>
-        <tr><td>28 Dec</td><td>The last fourteen titles, through a folder on the Mac. 1,520 of 1,520.</td></tr>
-        <tr class="is-pick"><td>29 Dec</td><td>v0.2.0: <code>.movpkg</code> packages, Download again, and a guard on the TV app's folder.</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p>
+<figure class="cs__photo">
+<img alt="The Queue page in dark mode filtered to failed titles, each with the reason, Retry and Skip buttons, and a red Failed badge." height="1000" loading="lazy" src="/writing/img/squirreel-queue.jpg" width="1600"/>
+<figcaption>The Queue, showing the fourteen that would not download. Skip never deletes a file.</figcaption>
+</figure>
+<h2 class="doc__h" data-toc="" id="learned">what I learned</h2>
+<ul>
+<li><b>The TV app downloads one title at a time</b>, however many you ask for, and has no cancel. So Stop means "finish the current one".</li>
+<li><b>The Mac must be authorized</b> for your Apple ID, or every download fails with error 3048.</li>
+<li><b>Exact file size is the most reliable "done" signal for a single video file.</b> Folder listings over SMB can be stale.</li>
+<li><b>Downloads top out at 1080p.</b> Apple offers no 4K or HDR downloads on a Mac. With "Download Multichannel Audio" on, some titles arrive as <code>.movpkg</code> packages instead: 5.1 sound, but lower-resolution video and a different size.</li>
+<li><b>macOS privacy rules bite background apps.</b> Reading a network share needs Full Disk Access, and the grant breaks every time the program is rebuilt unless it is signed the same way.</li>
+<li><b>Keep a log of everything.</b> The charts on the page are drawn from the same event log I used for debugging.</li>
+</ul>
+<p>And the problems that came up along the way:</p>
+<div class="cs__table">
+<table>
+<thead><tr><th>problem</th><th>fix</th></tr></thead>
+<tbody>
+<tr><td>The background service froze when it opened the NAS.</td><td>Give it Full Disk Access, and sign every build with the same certificate so the grant lasts.</td></tr>
+<tr><td>Asking the TV app about 1,500 titles one by one took minutes.</td><td>Read file sizes from the NAS instead; ask the app only about titles in progress.</td></tr>
+<tr><td>One movie looked "downloading" all morning.</td><td>The app thought it had the file but did not. Squirreel now spots this and says how to clear it.</td></tr>
+<tr><td>Some phone alerts never arrived.</td><td>ntfy.sh limits busy topics. The event log keeps everything anyway.</td></tr>
+<tr><td>Fourteen titles never started on the NAS.</td><td>Foreign-language temporary folder names fail over SMB. Download to the Mac, then Consolidate files onto the share.</td></tr>
+<tr><td>A changed media folder in the TV app did not stick.</td><td>It only saves when you press OK. Squirreel now checks the TV app's folder and starts nothing while it points elsewhere.</td></tr>
+<tr><td>The download loop froze in testing.</td><td>macOS's <code>defaults</code> command hung. Squirreel now reads the TV app's settings file directly.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 class="doc__h" data-toc="" id="grew">how it grew</h2>
+<div class="cs__table">
+<table>
+<thead><tr><th>when</th><th>step</th></tr></thead>
+<tbody>
+<tr><td>1 Nov</td><td>A Python script that lists what I own: 138 movies, 1,245 episodes, 137 extras.</td></tr>
+<tr><td>10 Dec</td><td>Test downloads to learn what the TV app allows, then a Rust download loop and a status page.</td></tr>
+<tr><td>11 Dec</td><td>Retries, phone alerts, an event log, and a switch to lift the daily limit.</td></tr>
+<tr><td>12 Dec</td><td>Speed charts, then one app with Overview, Queue and Settings.</td></tr>
+<tr><td>12 Dec</td><td>Setup checks, a public repo, <code>cargo install squirreel</code>, and a name.</td></tr>
+<tr><td>28 Dec</td><td>The last fourteen titles, through a folder on the Mac. 1,520 of 1,520.</td></tr>
+<tr class="is-pick"><td>29 Dec</td><td>v0.2.0: <code>.movpkg</code> packages, Download again, and a guard on the TV app's folder.</td></tr>
+</tbody>
+</table>
+</div>
+<p>
     Version 0.2.0 came out of those last fourteen titles. Squirreel now
     recognises <code>.movpkg</code> packages. The Queue has a <b>Download again</b>
     button for re-fetching a title after changing the quality. And Squirreel
     refuses to start downloads while the TV app saves anywhere but the folder
     it watches, so nothing lands on the Mac by accident.
   </p>
-  <p>
+<p>
     Every setting I once changed in a terminal is now on the Settings page,
     so anyone can run it. The name came last: a squirrel stashes things for
     winter, and Squir<b>reel</b> stashes reels. It was built with an AI agent
     in the loop (<a href="/writing/with-claude">how that works</a>).
   </p>
-  <figure class="cs__photo">
-    <img src="/writing/img/squirreel-settings.jpg" width="1600" height="1000" loading="lazy" alt="The Settings page in dark mode with the Downloads section open: daily limit, a switch to ignore it, downloads at once, attempts, retry wait, timeouts and keep the Mac awake.">
-    <figcaption>Settings: everything that used to need a terminal.</figcaption>
-  </figure>
-
-  <h2 class="doc__h" id="use" data-toc>RUN IT YOURSELF</h2>
-  <p><b>You need:</b></p>
-  <ul>
-    <li><b>A Mac that stays on</b>, awake and logged in. A Mac mini is ideal. The TV app only runs on macOS, and only with a user logged in.</li>
-    <li><b>The TV app</b> signed in to your Apple ID, with the Mac authorized (Account &gt; Authorizations).</li>
-    <li><b>Storage</b>: a NAS share, an external drive or the Mac's own disk. Allow about 1 GB per hour of HD video.</li>
-    <li><a href="https://rustup.rs">Rust</a>, to install it.</li>
-  </ul>
-  <p class="cs__cap">THREE STEPS</p>
-  <pre class="cs__code">cargo install squirreel
+<figure class="cs__photo">
+<img alt="The Settings page in dark mode with the Downloads section open: daily limit, a switch to ignore it, downloads at once, attempts, retry wait, timeouts and keep the Mac awake." height="1000" loading="lazy" src="/writing/img/squirreel-settings.jpg" width="1600"/>
+<figcaption>Settings: everything that used to need a terminal.</figcaption>
+</figure>
+<h2 class="doc__h" data-toc="" id="use">run it yourself</h2>
+<p><b>You need:</b></p>
+<ul>
+<li><b>A Mac that stays on</b>, awake and logged in. A Mac mini is ideal. The TV app only runs on macOS, and only with a user logged in.</li>
+<li><b>The TV app</b> signed in to your Apple ID, with the Mac authorized (Account &gt; Authorizations).</li>
+<li><b>Storage</b>: a NAS share, an external drive or the Mac's own disk. Allow about 1 GB per hour of HD video.</li>
+<li><a href="https://rustup.rs">Rust</a>, to install it.</li>
+</ul>
+<p class="cs__cap">three steps</p>
+<pre class="cs__code">cargo install squirreel
 
 <span class="c"># In the TV app: Settings &gt; Files &gt; Change, pick a folder on your storage, e.g. /Volumes/video/AppleTV</span>
 squirreel setup --media /Volumes/video --tv-folder AppleTV
 
 open http://127.0.0.1:8787     <span class="c"># check Settings &gt; Setup checks, then press Start</span></pre>
-  <p>
+<p>
     The <a href="https://github.com/Athreyas/Squirreel">README</a> covers
     every option. Or hand the work to an AI agent with the prompts below.
   </p>
-
-  <h2 class="doc__h" id="prompts" data-toc>PROMPTS TO SET IT ALL UP</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="prompts">prompts to set it all up</h2>
+<p>
     Paste these into an AI coding agent running on the Mac, such as Claude
     Code, one at a time. Each one checks first and asks before changing
     anything.
   </p>
-
-  <p class="cs__cap">1 · GET THE MAC READY</p>
-  <pre class="cs__prompt">I want this Mac to download my Apple TV purchases unattended for days. Check it is ready, read-only first:
+<p class="cs__cap">1 · get the Mac ready</p>
+<pre class="cs__prompt">I want this Mac to download my Apple TV purchases unattended for days. Check it is ready, read-only first:
 - macOS version, and that the TV app is installed and signed in.
-- Whether this Mac is authorized for my Apple ID (I will check Account > Authorizations if you cannot).
+- Whether this Mac is authorized for my Apple ID (I will check Account &gt; Authorizations if you cannot).
 - Sleep and power settings: will it sleep with the display off, and will it start again after a power failure? (pmset -g)
 - Whether a user stays logged in after a restart (FileVault, automatic login).
 List what needs changing and the exact System Settings path for each. Change nothing yourself.</pre>
-
-  <p class="cs__cap">2 · CONNECT THE STORAGE</p>
-  <pre class="cs__prompt">I want my Apple TV downloads to go to [my NAS share smb://NAS-ADDRESS/SHARE | an external drive | a folder on this Mac].
+<p class="cs__cap">2 · connect the storage</p>
+<pre class="cs__prompt">I want my Apple TV downloads to go to [my NAS share smb://NAS-ADDRESS/SHARE | an external drive | a folder on this Mac].
 - Check it is mounted and writable, and how much space is free.
 - For a NAS share: tell me how to mount it so it comes back after a restart (Login Items), without putting my password in any file.
 - Estimate how much space my library needs: about 1 GB per hour of HD video, or read the sizes from the TV app with a read-only osascript query.
-Then tell me which folder to choose in the TV app under Settings > Files.</pre>
-
-  <p class="cs__cap">3 · INSTALL AND CONFIGURE SQUIRREEL</p>
-  <pre class="cs__prompt">Install Squirreel (https://github.com/Athreyas/Squirreel) and set it up. Never remove or work around Apple's copy protection; files only need to play in the TV app.
+Then tell me which folder to choose in the TV app under Settings &gt; Files.</pre>
+<p class="cs__cap">3 · install and configure Squirreel</p>
+<pre class="cs__prompt">Install Squirreel (https://github.com/Athreyas/Squirreel) and set it up. Never remove or work around Apple's copy protection; files only need to play in the TV app.
 - Install Rust if it is missing, then: cargo install squirreel
 - Run squirreel doctor and show me the results.
 - Propose the squirreel setup command for my storage (media folder, TV app folder, and a folder of movies I already have, if any) and a daily download limit that suits my internet plan.
-- After I agree, run it, open http://127.0.0.1:8787 and walk me through Settings > Setup checks until everything is green.
+- After I agree, run it, open http://127.0.0.1:8787 and walk me through Settings &gt; Setup checks until everything is green.
 Do not press Start; I will.</pre>
-
-  <p class="cs__cap">4 · PHONE ALERTS (OPTIONAL)</p>
-  <pre class="cs__prompt">Set up phone notifications for Squirreel with ntfy.
+<p class="cs__cap">4 · phone alerts (optional)</p>
+<pre class="cs__prompt">Set up phone notifications for Squirreel with ntfy.
 - Suggest a long, hard-to-guess topic name and tell me how to subscribe to it in the ntfy app.
-- Tell me where to enter it (Squirreel Settings > Notifications) and to press "Send a test message".
+- Tell me where to enter it (Squirreel Settings &gt; Notifications) and to press "Send a test message".
 - Do not write the topic into any file other than Squirreel's own settings, and do not print it back to me after I have set it.</pre>
-
-  <p class="cs__cap">5 · CHECK ON IT AND FIX FAILURES</p>
-  <pre class="cs__prompt">Check on my Squirreel downloads.
+<p class="cs__cap">5 · check on it and fix failures</p>
+<pre class="cs__prompt">Check on my Squirreel downloads.
 - Run squirreel status and squirreel items, and squirreel log -n 60 -g failed.
 - Summarise: how much is done, what is downloading, today's usage, and an estimate of time left.
 - For each failed title, explain the likely cause in plain words (Mac not authorized, a foreign-language collection name that fails on a network share, the TV app thinks it has a file it does not, out of space) and the fix.
 Do not retry or skip anything without asking me.</pre>
-
-  <p class="cs__cap">6 · OPEN THE PAGE FROM MY PHONE, SAFELY</p>
-  <pre class="cs__prompt">I want to open Squirreel's page from my phone. It has no login of its own, so it must not be open to my whole network or the internet.
+<p class="cs__cap">6 · open the page from my phone, safely</p>
+<pre class="cs__prompt">I want to open Squirreel's page from my phone. It has no login of its own, so it must not be open to my whole network or the internet.
 - Check what is already available: Tailscale, or a reverse proxy with a login in front of other services.
-- Recommend the simplest safe option and show me the exact steps, including what to put in Squirreel Settings > Web access.
-- Ask me before changing any network or Squirreel setting.</pre>
-
-  <div class="doc__foot">
-    <a href="/writing/vault-hq">← Keeping the notes, replacing the app</a>
-    <a href="/writing/lanterm">From 1.6 GB to 4 MB: a lab dashboard for everyone →</a>
-    <span class="foot__keys">press <kbd>/</kbd> for a prompt</span>
+- Recommend the simplest safe option and show me the exact steps, including what to put in Squirreel Settings &gt; Web access.
+- Ask me before changing any network or Squirreel setting.</pre></article><nav class="around" aria-label="Before and after"><a class="prev" href="/writing/vault-hq">‹ <span>Keeping the notes, replacing the app</span></a><a class="next" href="/writing/lanterm"><span>From 1.6 GB to 4 MB: a lab dashboard for everyone</span> ›</a></nav></div>
+<aside class="side"><div class="stay"><h2>on this page</h2><ol class="toc"><li><a href="#what">what it does</a></li><li><a href="#how">how it works</a></li><li><a href="#plan">the plan</a></li><li><a href="#run">the run</a></li><li><a href="#learned">what I learned</a></li><li><a href="#grew">how it grew</a></li><li><a href="#use">run it yourself</a></li><li><a href="#prompts">prompts to set it all up</a></li></ol><div class="read" aria-hidden="true"><span>read</span><span class="track"><i></i></span><span class="pc">0%</span></div></div></aside>
   </div>
-
 </main>
 
-<div class="console" aria-hidden="true">
-  <div class="console__inner">
-    <div class="console__out" role="log" aria-live="polite"></div>
-    <div class="console__line">
-      <span class="console__sigil" aria-hidden="true">$</span>
-      <input class="console__in" type="text" spellcheck="false" autocomplete="off"
-             autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close.">
-      <button type="button" class="console__esc" data-console-close>esc</button>
-    </div>
-  </div>
+<!-- frame:end -->
+<footer id="foot"><span class="keys"><span class="teal"><b>/</b> prompt</span><span class="lav"><b>h</b> help</span><span class="mauve"><b>j k</b> next part</span><span class="blue"><b>← →</b> other pieces</span><span class="mauve"><b>g G</b> top, bottom</span><span class="peach"><b>esc</b> back</span></span><span class="est"><span>monk97.me</span> <span>EST. 2026</span></span></footer>
+<div class="console" aria-hidden="true" inert>
+<div class="console__inner"><span class="cap">prompt</span><button type="button" class="x console__esc" data-console-close>close ×</button>
+<div class="console__out" role="log" aria-live="polite"></div>
+<div class="console__line"><span class="console__sigil" aria-hidden="true">$</span><input class="console__in" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close."></div></div>
 </div>
+<dialog id="help" aria-labelledby="help-h"><button type="button" class="x" data-shut>close ×</button>
+<div class="cols"><div>
+<h2 id="help-h">the keys</h2><dl><dt class="teal">/</dt><dd>Opens the prompt. Esc closes it.</dd><dt class="lav">h</dt><dd>Opens and closes this help.</dd><dt class="blue">1 to 5</dt><dd>The five pages, from left to right.</dd><dt>↑ ↓</dt><dd>Move in a list, or scroll a page.</dd><dt>enter</dt><dd>Opens what is picked in the list.</dd><dt class="mauve">j k</dt><dd>Next and previous part of a long piece. In a list, down and up.</dd><dt class="mauve">g G</dt><dd>The top and the bottom.</dd><dt class="blue">← →</dt><dd>The piece before and the piece after.</dd><dt class="green">a to d</dt><dd>What stands beside the tabs: the résumé's parts, or the lab's four views.</dd><dt class="green">v</dt><dd>In the lab: the next view. ← → look back a day.</dd><dt class="yellow">o</dt><dd>In the lab: opens or closes service health.</dd><dt class="peach">esc</dt><dd>Closes what is open, or goes up one level.</dd></dl>
+</div><div>
+<h2>the prompt</h2><dl><dt class="teal">help</dt><dd>Lists every command. <code>man ls</code> explains one.</dd><dt class="teal">ls, cd</dt><dd>The pages, and going to one.</dd><dt class="teal">1 to 5</dt><dd>Then enter: opens that page, like the keys do.</dd><dt class="teal">tab</dt><dd>Completes a command.</dd><dt class="teal">↑ ↓</dt><dd>What you typed before.</dd></dl>
+<h2>at the top</h2><dl><dt>~</dt><dd>Where you are. Every part before the last one is a link.</dd><dt>theme=</dt><dd>Follows your system, or stays light or dark.</dd></dl>
+</div></div></dialog>
+<!-- /frame:end -->
 
-<script src="/assets/toc.js?v=2730e92a" defer></script>
-<script src="/assets/site.js?v=ff57d015" defer></script>
+<script src="/assets/doors.js?v=b94fe3ae" defer></script>
+<script src="/assets/site.js?v=8d209065" defer></script>
 </body>
 </html>

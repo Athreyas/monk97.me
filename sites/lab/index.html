@@ -6,144 +6,103 @@
 <title>lab.monk97.me</title>
 <meta name="description" content="Live service health for a self-hosted lab. Categories only — no endpoints published.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d0c0a" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#f4f5fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11111b" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
 <script src="/assets/theme.js?v=390ff9fc"></script>
-<link rel="stylesheet" href="/assets/lab.css?v=9f9c8dc4">
+<link rel="stylesheet" href="/assets/site.css?v=af7d01eb">
+<link rel="stylesheet" href="/assets/lab.css?v=5ad03723">
 </head>
 
-<body>
+<body data-page="lab" data-tab="lab" data-kind="lab">
 
-<main class="wrap">
+<!-- frame:top -->
+<a class="skip" href="#mid">Skip to the page</a>
+<header id="head">
+  <a class="logo" href="https://monk97.me/" aria-label="monk97.me, home"><svg viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><g class="logo__m"><path class="logo__t" d="M5 0h3v1h-3zM4 1h5v1h-5zM4 2h5v1h-5zM5 3h3v1h-3zM1 8h2v1h-2zM10 8h2v1h-2z"/><path class="logo__p" d="M3 4h7v1h-7zM2 5h9v1h-9zM2 6h2v1h-2zM5 6h3v1h-3zM9 6h2v1h-2zM2 7h2v1h-2zM5 7h3v1h-3zM9 7h2v1h-2zM5 8h3v1h-3zM1 9h11v1h-11zM0 10h13v1h-13z"/><rect class="logo__d" x="9.4" y="2.5" width="0.6" height="0.6"/><rect class="logo__d" x="10.4" y="1.3" width="0.85" height="0.85"/><rect class="logo__d" x="11.7" y="0" width="1.1" height="1.1"/></g><path class="logo__l" d="M2 12h9v1h-9z"/></svg></a>
+  <div class="frame"><nav class="path" aria-label="Where you are"><span class="lav" aria-hidden="true">~</span> <a href="https://monk97.me/">monk97.me</a><span class="sep">/</span><span class="here">lab</span></nav>
+    <div class="ctl"><button type="button" class="theme"><span class="theme__k">theme=</span><span class="theme__val">auto</span></button><button type="button" class="pill teal" id="b-prompt"><span>/</span> prompt</button><button type="button" class="pill lavbg" id="b-help" aria-haspopup="dialog"><span>h</span> help</button></div></div>
+  <div class="bar"><nav class="tabs" aria-label="Pages">
+    <a href="https://monk97.me/" aria-keyshortcuts="1">home <span class="key" aria-hidden="true">[1]</span></a>
+    <a href="https://monk97.me/resume" aria-keyshortcuts="2">résumé <span class="key" aria-hidden="true">[2]</span></a>
+    <a href="https://lab.monk97.me/" aria-current="page" aria-keyshortcuts="3">lab <span class="key" aria-hidden="true">[3]</span></a>
+    <a href="https://monk97.me/writing/" aria-keyshortcuts="4">writing <span class="key" aria-hidden="true">[4]</span></a>
+    <a href="https://monk97.me/projects/" aria-keyshortcuts="5">projects <span class="key" aria-hidden="true">[5]</span></a>
+  </nav><div class="sub-nav" data-views></div></div>
+</header>
+<!-- /frame:top -->
 
-  <header class="rail">
-    <div class="rail__inner">
-      <div class="rail__path"><span class="sigil" aria-hidden="true">~</span><a class="rail__up" href="https://monk97.me">monk97.me</a><span class="rail__sep" aria-hidden="true">/</span><span class="rail__seg">lab</span></div>
-      <div class="rail__ctl">
-        <button type="button" class="viewsw">view=<span class="viewsw__val">rows</span></button>
-        <button type="button" class="theme">theme=<span class="theme__val">auto</span></button>
+<main id="mid" tabindex="-1">
+  <div class="page two lab">
+    <div class="main">
+      <div class="waiting" hidden>
+        <p class="waiting__line">the lab is not reachable from here.</p>
+        <p class="waiting__note">
+          Its doors only open on the private network. Connect Tailscale on this
+          machine and this page will notice and let you through.
+        </p>
+        <div class="waiting__acts">
+          <a class="waiting__ts" href="https://login.tailscale.com/" target="_blank" rel="noopener noreferrer">open tailscale ↗</a>
+          <button type="button" class="waiting__retry">retry</button>
+          <button type="button" class="waiting__dismiss">nevermind</button>
+        </div>
       </div>
+      <p class="cats__live" data-stat><span class="beat" aria-hidden="true"></span> <span data-stat-text>CONNECTING…</span> <span class="sub" data-stat-age></span></p>
+      <h1>A workshop that reports for duty.</h1>
+      <section data-part data-box id="spec" hidden><h2 class="lab-h">the box</h2><div data-spec hidden></div></section>
+      <section data-part data-vit id="vitals"><h2 class="lab-h">vitals <span class="sub" data-up></span></h2><div data-host hidden></div></section>
+      <details class="fold" data-part id="services" open>
+        <summary><i class="caret" aria-hidden="true"></i><h2 class="lab-h">service health</h2><span class="fold__dots" data-fold-dots aria-hidden="true"></span><span class="fold__line" data-fold-line>loading service health…</span></summary>
+        <div class="fold__in">
+        <div class="look" data-look hidden id="look-back">
+          <div class="look__row">
+            <label class="look__k" for="look-range">look back</label>
+            <button type="button" class="look__b" data-look-prev aria-label="One day earlier">‹</button>
+            <input class="look__range" id="look-range" data-look-range type="range" min="0" max="89" value="89" step="1">
+            <button type="button" class="look__b" data-look-next aria-label="One day later">›</button>
+            <span class="look__day" data-look-day>NOW</span>
+          </div>
+          <p class="look__note"><span data-look-note aria-live="polite"></span>
+            <button type="button" class="look__now" data-look-now hidden>back to now</button></p>
+        </div>
+          <div class="health"><div class="vitals" data-vitals id="overview"></div><button type="button" class="all" data-all hidden>open all</button></div>
+          <div class="cats" data-cats><p class="skel">loading service health…</p></div>
+        </div>
+      </details>
     </div>
-  </header>
-
-  <div class="waiting" hidden>
-    <p class="waiting__line">the lab is not reachable from here.</p>
-    <p class="waiting__note">
-      Its doors only open on the private network. Connect Tailscale on this
-      machine and this page will notice and let you through.
-    </p>
-    <div class="waiting__acts">
-      <a class="waiting__ts" href="https://login.tailscale.com/" target="_blank" rel="noopener noreferrer">open tailscale ↗</a>
-      <button type="button" class="waiting__retry">retry</button>
-      <button type="button" class="waiting__dismiss">nevermind</button>
-    </div>
+    <aside class="side">
+      <section data-part><h2>about</h2><p>One tower running a rack of small services, measured every minute, and a Mac Mini beside it where my agents work. Categories, not endpoints — there is nothing addressable on this page.</p></section>
+      <section data-part id="architecture"><h2>architecture</h2><p><a class="plain" href="https://monk97.me/writing/architecture">one tower, fourteen guests, a Mac Mini, two ways in <span class="lav">the map ›</span></a></p></section>
+      <section data-inc data-part id="incidents" hidden><h2>incidents · last 90 days</h2><div data-inc-list></div></section>
+      <section><h2>how</h2><p>How, at the level that is safe to say: a collector inside the network pushes a sanitised summary out to the edge, and this page only ever reads what last landed. Every label is a constant from an allowlist; anything shaped like an address is refused twice, and the whole push fails closed. <a href="https://monk97.me/work/lab-status">The full write-up&nbsp;→</a></p><p>Uptime is measured, not asserted. Incidents are listed because a status page that has never had one is not a status page.</p><p class="cap3">no endpoints published</p></section>
+    </aside>
   </div>
-
-  <h1>A workshop that reports for duty.</h1>
-
-  <div class="body">
-    <p class="body--soft">
-      One tower running a rack of small services, measured every minute, and
-      a Mac Mini beside it where my agents work. Categories, not endpoints —
-      there is nothing addressable on this page.
-    </p>
-    <p class="body--soft">
-      How, at the level that is safe to say: a collector inside the network
-      pushes a sanitised summary out to the edge, and this page only ever
-      reads what last landed. Every label is a constant from an allowlist;
-      anything shaped like an address is refused twice, and the whole push
-      fails closed. <a class="body__link" href="https://monk97.me/work/lab-status">The full write-up&nbsp;→</a>
-    </p>
-  </div>
-
-  <div class="cats__head">
-    <span class="cats__live" data-stat>
-      <span class="beat" aria-hidden="true"></span>
-      <span data-stat-text>CONNECTING…</span>
-      <span class="rail__age" data-stat-age></span>
-    </span>
-  </div>
-
-  <div class="host spec" data-spec hidden id="spec" data-toc="SPEC"></div>
-
-  <div class="host" data-host hidden id="vitals" data-toc="VITALS"></div>
-
-  <div class="vitals" data-vitals id="overview" data-toc="OVERVIEW"></div>
-
-  <a class="fold fold__sum archlink" id="architecture" data-toc="ARCHITECTURE"
-     href="https://monk97.me/writing/architecture">
-    <span class="fold__head">
-      <span class="sec fold__title">ARCHITECTURE</span>
-      <span class="fold__line">one tower, fourteen guests, a Mac Mini, two ways in</span>
-    </span>
-    <span class="fold__cue archlink__cue">the map</span>
-  </a>
-
-  <div class="look" data-look hidden id="look-back" data-toc="LOOK BACK">
-    <div class="look__row">
-      <label class="look__k" for="look-range">LOOK BACK</label>
-      <button type="button" class="look__b" data-look-prev aria-label="One day earlier">‹</button>
-      <input class="look__range" id="look-range" data-look-range type="range" min="0" max="89" value="89" step="1">
-      <button type="button" class="look__b" data-look-next aria-label="One day later">›</button>
-      <span class="look__day" data-look-day>NOW</span>
-    </div>
-    <p class="look__note"><span data-look-note aria-live="polite"></span>
-      <button type="button" class="look__now" data-look-now hidden>back to now</button></p>
-  </div>
-
-  <details class="fold" id="services" data-toc="SERVICE HEALTH">
-    <summary class="fold__sum">
-      <span class="fold__head">
-        <span class="sec fold__title">SERVICE HEALTH</span>
-        <span class="fold__line" data-fold-line>loading service health…</span>
-      </span>
-      <span class="fold__dots" data-fold-dots aria-hidden="true"></span>
-      <span class="fold__cue" aria-hidden="true"><span class="fold__more">show</span><span class="fold__less">hide</span></span>
-    </summary>
-    <section class="cats" data-cats>
-      <p class="skel">loading service health…</p>
-    </section>
-  </details>
-
-  <section class="inc" data-inc hidden id="incidents" data-toc="INCIDENTS">
-    <h2 class="sec">INCIDENTS · LAST 90 DAYS</h2>
-    <div data-inc-list></div>
-  </section>
-
-
-  <p class="body--soft foot-note">
-    Uptime is measured, not asserted. Incidents are listed because a status
-    page that has never had one is not a status page.
-  </p>
-
-  <div class="rule rule--bottom">
-    <a class="backhome" href="https://monk97.me">← monk97.me</a>
-    <span>NO ENDPOINTS PUBLISHED</span>
-  </div>
-
 </main>
 
-<div class="console" aria-hidden="true">
-  <div class="console__inner">
-    <div class="console__out" role="log" aria-live="polite"></div>
-    <div class="console__line">
-      <span class="console__sigil" aria-hidden="true">$</span>
-      <input class="console__in" type="text" spellcheck="false" autocomplete="off"
-             autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close.">
-      <button type="button" class="console__esc" data-console-close>esc</button>
-    </div>
-  </div>
+<!-- frame:end -->
+<footer id="foot"><span class="keys"><span class="teal"><b>/</b> prompt</span><span class="lav"><b>h</b> help</span><span class="blue"><b>1-5</b> pages</span><span class="green"><b>a-d</b> view</span><span class="yellow"><b>o</b> open or close all</span><span class="mauve"><b>← →</b> look back</span></span><span class="est"><span>monk97.me</span> <span>EST. 2026</span></span></footer>
+<div class="console" aria-hidden="true" inert>
+<div class="console__inner"><span class="cap">prompt</span><button type="button" class="x console__esc" data-console-close>close ×</button>
+<div class="console__out" role="log" aria-live="polite"></div>
+<div class="console__line"><span class="console__sigil" aria-hidden="true">$</span><input class="console__in" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close."></div></div>
 </div>
+<dialog id="help" aria-labelledby="help-h"><button type="button" class="x" data-shut>close ×</button>
+<div class="cols"><div>
+<h2 id="help-h">the keys</h2><dl><dt class="teal">/</dt><dd>Opens the prompt. Esc closes it.</dd><dt class="lav">h</dt><dd>Opens and closes this help.</dd><dt class="blue">1 to 5</dt><dd>The five pages, from left to right.</dd><dt>↑ ↓</dt><dd>Move in a list, or scroll a page.</dd><dt>enter</dt><dd>Opens what is picked in the list.</dd><dt class="mauve">j k</dt><dd>Next and previous part of a long piece. In a list, down and up.</dd><dt class="mauve">g G</dt><dd>The top and the bottom.</dd><dt class="blue">← →</dt><dd>The piece before and the piece after.</dd><dt class="green">a to d</dt><dd>What stands beside the tabs: the résumé's parts, or the lab's four views.</dd><dt class="green">v</dt><dd>In the lab: the next view. ← → look back a day.</dd><dt class="yellow">o</dt><dd>In the lab: opens or closes service health.</dd><dt class="peach">esc</dt><dd>Closes what is open, or goes up one level.</dd></dl>
+</div><div>
+<h2>the prompt</h2><dl><dt class="teal">help</dt><dd>Lists every command. <code>man ls</code> explains one.</dd><dt class="teal">ls, cd</dt><dd>The pages, and going to one.</dd><dt class="teal">1 to 5</dt><dd>Then enter: opens that page, like the keys do.</dd><dt class="teal">tab</dt><dd>Completes a command.</dd><dt class="teal">↑ ↓</dt><dd>What you typed before.</dd></dl>
+<h2>at the top</h2><dl><dt>~</dt><dd>Where you are. Every part before the last one is a link.</dd><dt>theme=</dt><dd>Follows your system, or stays light or dark.</dd></dl>
+</div></div></dialog>
+<!-- /frame:end -->
 
-<script src="/assets/status.js?v=cca34b8d" defer></script>
+<script src="/assets/status.js?v=d49765e1" defer></script>
 <script src="/assets/sealed.js?v=29dae2f2" defer></script>
 <script src="/assets/lab.js?v=cd81cb22" defer></script>
-<script src="/assets/toc.js?v=2730e92a" defer></script>
-<script src="/assets/site.js?v=ff57d015" defer></script>
+<script src="/assets/doors.js?v=b94fe3ae" defer></script>
+<script src="/assets/site.js?v=8d209065" defer></script>
 </body>
 </html>

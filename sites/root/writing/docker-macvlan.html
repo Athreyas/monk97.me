@@ -6,9 +6,9 @@
 
 <title>One Ubuntu box and a macvlan network — Athreyas</title>
 <meta name="description" content="How the home lab started: one Ubuntu desktop running every service in Docker, with macvlan giving each container its own LAN address, and the shim, routes and DNS that took.">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#f4f5fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11111b" media="(prefers-color-scheme: dark)">
 
 <link rel="canonical" href="https://monk97.me/writing/docker-macvlan">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -16,30 +16,34 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=ef78b26b">
+<link rel="stylesheet" href="/assets/site.css?v=af7d01eb">
 
 <script src="/assets/theme.js?v=390ff9fc"></script>
 </head>
 
-<body class="is-doc">
+<body data-page="docker-macvlan" data-tab="writing" data-kind="piece">
 
-<main class="doc cs">
+<!-- frame:top -->
+<a class="skip" href="#mid">Skip to the page</a>
+<header id="head">
+  <a class="logo" href="/" aria-label="monk97.me, home"><svg viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><g class="logo__m"><path class="logo__t" d="M5 0h3v1h-3zM4 1h5v1h-5zM4 2h5v1h-5zM5 3h3v1h-3zM1 8h2v1h-2zM10 8h2v1h-2z"/><path class="logo__p" d="M3 4h7v1h-7zM2 5h9v1h-9zM2 6h2v1h-2zM5 6h3v1h-3zM9 6h2v1h-2zM2 7h2v1h-2zM5 7h3v1h-3zM9 7h2v1h-2zM5 8h3v1h-3zM1 9h11v1h-11zM0 10h13v1h-13z"/><rect class="logo__d" x="9.4" y="2.5" width="0.6" height="0.6"/><rect class="logo__d" x="10.4" y="1.3" width="0.85" height="0.85"/><rect class="logo__d" x="11.7" y="0" width="1.1" height="1.1"/></g><path class="logo__l" d="M2 12h9v1h-9z"/></svg></a>
+  <div class="frame"><nav class="path" aria-label="Where you are"><span class="lav" aria-hidden="true">~</span> <a href="/">monk97.me</a><span class="sep">/</span><a href="/writing/">writing</a><span class="sep">/</span><span class="here">docker-macvlan</span></nav>
+    <div class="ctl"><button type="button" class="theme"><span class="theme__k">theme=</span><span class="theme__val">auto</span></button><button type="button" class="pill teal" id="b-prompt"><span>/</span> prompt</button><button type="button" class="pill lavbg" id="b-help" aria-haspopup="dialog"><span>h</span> help</button></div></div>
+  <div class="bar"><nav class="tabs" aria-label="Pages">
+    <a href="/" aria-keyshortcuts="1">home <span class="key" aria-hidden="true">[1]</span></a>
+    <a href="/resume" aria-keyshortcuts="2">résumé <span class="key" aria-hidden="true">[2]</span></a>
+    <a href="https://lab.monk97.me/" aria-keyshortcuts="3">lab <span class="key" aria-hidden="true">[3]</span></a>
+    <a href="/writing/" aria-current="true" aria-keyshortcuts="4">writing <span class="key" aria-hidden="true">[4]</span></a>
+    <a href="/projects/" aria-keyshortcuts="5">projects <span class="key" aria-hidden="true">[5]</span></a>
+  </nav><div class="sub-nav"><a href="/writing/raspberry-pi" aria-keyshortcuts="ArrowLeft" title="It started with a Raspberry Pi"><span class="arrow">‹ </span>raspberry-pi <span class="key" aria-hidden="true">[←]</span></a><b>part 1 of 10</b><a href="/writing/proxmox" aria-keyshortcuts="ArrowRight" title="Moving to Proxmox, one service per container">proxmox <span class="key" aria-hidden="true">[→]</span><span class="arrow"> ›</span></a></div></div>
+</header>
+<!-- /frame:top -->
 
-  <header class="rail">
-    <div class="rail__inner">
-      <div class="rail__path"><span class="sigil" aria-hidden="true">~</span><a class="rail__up" href="/">monk97.me</a><span class="rail__sep" aria-hidden="true">/</span><a class="rail__up" href="/writing/">writing</a><span class="rail__sep" aria-hidden="true">/</span><span class="rail__seg">docker-macvlan</span></div>
-      <button type="button" class="theme">theme=<span class="theme__val">auto</span></button>
-    </div>
-  </header>
-
-  <h1 class="doc__name">One Ubuntu box and a macvlan network.</h1>
-  <p class="doc__role">Part 1 · the Docker era</p>
-  <div class="cs__meta">
-    <span>2026-05 → 2026-07</span>
-    <span>home lab series · part 1 of 10</span>
-  </div>
-
-  <p>
+<main id="mid" tabindex="-1">
+  <div class="page two piece">
+<div class="main"><p class="role">Part 1 · the Docker era</p><h1>One Ubuntu box and a macvlan network.</h1><div class="meta"><span>2026-05 → 2026-07</span>
+<span>home lab series · part 1 of 10</span></div>
+<article class="cs"><p>
     Before it was a hypervisor, the lab was a desktop. One Dell Precision
     tower ran Ubuntu Desktop, Docker ran everything else, and every container
     sat on the home network with an address of its own. It was quick to build
@@ -47,23 +51,21 @@
     twenty-five containers on a single disk with no backups. This post is how
     it was put together, with the commands, and what it cost.
   </p>
-
-  <h2 class="doc__h" id="machine" data-toc>THE MACHINE</h2>
-  <ul>
-    <li><strong>Dell Precision Tower 7810</strong>: dual-socket board, one socket filled with a 4-core, 8-thread Xeon E5-2623 v3. The other socket was empty.</li>
-    <li><strong>64 GB</strong> of DDR4 ECC as four 16 GB sticks.</li>
-    <li><strong>RTX 3060 Ti, 8 GB.</strong> The board has no integrated graphics, so the one GPU was also the display.</li>
-    <li><strong>1 TB NVMe</strong> for the operating system and everything else, plus a 512 GB SATA SSD for cold storage. No redundancy.</li>
-    <li><strong>Ubuntu 24.04 Desktop</strong>, Docker and Compose, and the NVIDIA driver for GPU work.</li>
-  </ul>
-  <p>
+<h2 class="doc__h" data-toc="" id="machine">the machine</h2>
+<ul>
+<li><strong>Dell Precision Tower 7810</strong>: dual-socket board, one socket filled with a 4-core, 8-thread Xeon E5-2623 v3. The other socket was empty.</li>
+<li><strong>64 GB</strong> of DDR4 ECC as four 16 GB sticks.</li>
+<li><strong>RTX 3060 Ti, 8 GB.</strong> The board has no integrated graphics, so the one GPU was also the display.</li>
+<li><strong>1 TB NVMe</strong> for the operating system and everything else, plus a 512 GB SATA SSD for cold storage. No redundancy.</li>
+<li><strong>Ubuntu 24.04 Desktop</strong>, Docker and Compose, and the NVIDIA driver for GPU work.</li>
+</ul>
+<p>
     A desktop OS on a server is convenient early on: when something breaks you
     plug in a monitor and open a browser. It is also a lot of moving parts for
     a machine whose only job is to keep running.
   </p>
-
-  <h2 class="doc__h" id="why-macvlan" data-toc>WHY MACVLAN</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="why-macvlan">why macvlan</h2>
+<p>
     Docker's default bridge network puts containers behind the host's address
     and publishes them on ports: <code>host:8080</code>,
     <code>host:8081</code>, and a growing list to remember. I wanted each
@@ -71,20 +73,19 @@
     on its normal ports, and addressable from a phone or another laptop with no
     port mapping at all.
   </p>
-  <p>
+<p>
     Docker's <strong>macvlan</strong> driver does exactly that. It gives every
     container its own MAC address on the physical interface, so the router and
     every other device see it as one more host on the network.
   </p>
-
-  <h2 class="doc__h" id="network" data-toc>THE NETWORK</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="network">the network</h2>
+<p>
     One Docker network, created once, with the LAN's own subnet and gateway and
     the host's physical interface as its parent. The addresses below are
     examples; substitute your own.
   </p>
-  <p class="cs__cap">CREATE THE MACVLAN NETWORK</p>
-  <pre class="cs__code"><span class="c"># find the physical interface the LAN is on (here: enp11s0)</span>
+<p class="cs__cap">create the macvlan network</p>
+<pre class="cs__code"><span class="c"># find the physical interface the LAN is on (here: enp11s0)</span>
 ip -br link
 
 <span class="c"># a LAN of 192.168.1.0/24 with the router at .1</span>
@@ -95,7 +96,7 @@ docker network create -d macvlan \
   lan-macvlan
 
 docker network inspect lan-macvlan</pre>
-  <p>
+<p>
     My notes record the network's settings rather than the command that made
     it, and no <code>--ip-range</code> among them: every container was given a
     fixed address by hand instead. If I did it again I would add
@@ -103,15 +104,14 @@ docker network inspect lan-macvlan</pre>
     out, because the day a laptop and a container claim the same address is
     not a fun day.
   </p>
-
-  <h2 class="doc__h" id="containers" data-toc>A CONTAINER ON IT</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="containers">a container on it</h2>
+<p>
     The reverse proxy, Nginx Proxy Manager, was the first container on the
     network and the one everything else went through. It ran from a plain
     <code>docker run</code>, pinned to a fixed address:
   </p>
-  <p class="cs__cap">THE REVERSE PROXY, PINNED TO ONE ADDRESS</p>
-  <pre class="cs__code">docker run -d \
+<p class="cs__cap">the reverse proxy, pinned to one address</p>
+<pre class="cs__code">docker run -d \
   --name=lab_proxy \
   --hostname=lab-proxy \
   --restart=always \
@@ -125,13 +125,13 @@ docker network inspect lan-macvlan</pre>
   -v ~/Docker/nginx-proxy-manager/letsencrypt:/etc/letsencrypt \
   --memory="512m" \
   jc21/nginx-proxy-manager:latest</pre>
-  <p>
+<p>
     Services with a Compose file joined the same network by declaring it
     <strong>external</strong>, so Compose uses the existing network instead of
     creating its own, and asking for an address on it:
   </p>
-  <p class="cs__cap">DOCKER-COMPOSE.YML: JOINING THE EXISTING NETWORK</p>
-  <pre class="cs__code">services:
+<p class="cs__cap">docker-compose.yml: joining the existing network</p>
+<pre class="cs__code">services:
   docs:
     image: squidfunk/mkdocs-material:9
     networks:
@@ -142,28 +142,27 @@ networks:
   lab:
     external: true
     name: lan-macvlan</pre>
-  <p>
+<p>
     Each service lived in its own folder under <code>~/Docker/&lt;name&gt;/</code>
     with its compose file and data beside it. Allocation was a convention, not
     a system: monitoring in one block of addresses, a side project's dev stack
     in another, one-offs wherever there was room.
   </p>
-
-  <h2 class="doc__h" id="shim" data-toc>THE SHIM</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="shim">the shim</h2>
+<p>
     Macvlan has one well-known catch: <strong>the host cannot talk to its own
     macvlan containers</strong>. The kernel deliberately keeps a parent
     interface and its macvlan children apart. Every other device on the LAN
     reaches the proxy fine; the machine it runs on cannot.
   </p>
-  <p>
+<p>
     The standard fix is a second macvlan interface on the host, a
     <em>shim</em>, with its own address and an explicit route through it for
     each container the host needs to reach. To survive reboots it lived in a
     systemd unit:
   </p>
-  <p class="cs__cap">/ETC/SYSTEMD/SYSTEM/MACVLAN-SHIM.SERVICE</p>
-  <pre class="cs__code">[Unit]
+<p class="cs__cap">/etc/systemd/system/macvlan-shim.service</p>
+<pre class="cs__code">[Unit]
 Description=Macvlan Shim for Host-to-Container Routing
 After=network-online.target
 Wants=network-online.target
@@ -182,66 +181,63 @@ ExecStop=/sbin/ip link del macvlan-shim
 
 [Install]
 WantedBy=multi-user.target</pre>
-  <p class="cs__cap">ENABLE IT AND CHECK THE ROUTES</p>
-  <pre class="cs__code">sudo systemctl daemon-reload
+<p class="cs__cap">enable it and check the routes</p>
+<pre class="cs__code">sudo systemctl daemon-reload
 sudo systemctl enable --now macvlan-shim.service
 ip route | grep macvlan-shim</pre>
-  <p>
+<p>
     It works. It is also bookkeeping: every new container the host needs to
     reach means another route line, and it is silently wrong the day you
     forget one.
   </p>
-
-  <h2 class="doc__h" id="dns" data-toc>NAMES INSTEAD OF NUMBERS</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="dns">names instead of numbers</h2>
+<p>
     Addresses are not something you want to type, so dnsmasq on the host
     answered for a private <code>.lab</code> domain, and a wildcard sent every
     <code>*.lab</code> name to the proxy, which routed by hostname to the right
     container. Adding a service meant adding one proxy host, with no DNS change.
   </p>
-  <p class="cs__cap">/ETC/DNSMASQ.D/LAB.CONF</p>
-  <pre class="cs__code">interface=tailscale0
+<p class="cs__cap">/etc/dnsmasq.d/lab.conf</p>
+<pre class="cs__code">interface=tailscale0
 interface=enp11s0
 bind-interfaces
 <span class="c"># the host itself</span>
 address=/tower.lab/192.168.1.10
 <span class="c"># everything else goes to the reverse proxy</span>
 address=/lab/192.168.1.200</pre>
-  <p class="cs__cap">ON EACH MAC: SEND .LAB QUERIES TO THE HOST</p>
-  <pre class="cs__code">sudo mkdir -p /etc/resolver
+<p class="cs__cap">on each Mac: send .lab queries to the host</p>
+<pre class="cs__code">sudo mkdir -p /etc/resolver
 echo "nameserver 192.168.1.10" | sudo tee /etc/resolver/lab</pre>
-  <p>
+<p>
     Listening on the Tailscale interface as well as the LAN meant the same
     names worked away from home.
   </p>
-
-  <h2 class="doc__h" id="cost" data-toc>WHAT IT COST</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="cost">what it cost</h2>
+<p>
     In July 2026 I had an AI agent audit the machine end to end before
     changing anything (more on that in <a href="/writing/with-claude">part 7</a>).
     What it found was the honest review of the Docker era:
   </p>
-  <ul>
-    <li><strong>No backups, ever.</strong> One disk held the OS, every container and all their data. The first backup the machine had ever had was taken during that audit.</li>
-    <li><strong>Failures nobody saw.</strong> Two API containers had been unhealthy for seven weeks, and an mDNS publisher had been dead for two months. Docker restarted what it could and nothing told anyone about the rest.</li>
-    <li><strong>One blast radius.</strong> A host update, a full disk or a driver change touched every service at once, and there was no snapshot to roll back to.</li>
-    <li><strong>Hand-kept state.</strong> The shim's routes, the address plan and the proxy's targets were three lists that had to agree, maintained by memory.</li>
-    <li><strong>A thin CPU.</strong> Four cores served twenty-five containers and a GPU workload.</li>
-  </ul>
-  <p>
+<ul>
+<li><strong>No backups, ever.</strong> One disk held the OS, every container and all their data. The first backup the machine had ever had was taken during that audit.</li>
+<li><strong>Failures nobody saw.</strong> Two API containers had been unhealthy for seven weeks, and an mDNS publisher had been dead for two months. Docker restarted what it could and nothing told anyone about the rest.</li>
+<li><strong>One blast radius.</strong> A host update, a full disk or a driver change touched every service at once, and there was no snapshot to roll back to.</li>
+<li><strong>Hand-kept state.</strong> The shim's routes, the address plan and the proxy's targets were three lists that had to agree, maintained by memory.</li>
+<li><strong>A thin CPU.</strong> Four cores served twenty-five containers and a GPU workload.</li>
+</ul>
+<p>
     The same audit cleared out 135 GB of image-generation tools that were no
     longer used. What it recommended next was not more containers but a
     different foundation: a hypervisor, where each service is its own guest
     with its own snapshots and backups. That is <a href="/writing/proxmox">part 2</a>.
   </p>
-
-  <h2 class="doc__h" id="ask" data-toc>ASK AN AGENT</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="ask">ask an agent</h2>
+<p>
     Before changing a host like this, have an agent tell you what is actually
     on it. This is close to the brief that produced the audit above:
   </p>
-  <p class="cs__cap">PROMPT: AUDIT A DOCKER HOST BEFORE TOUCHING IT</p>
-  <pre class="cs__prompt">Audit this Docker host end to end. Read only: change nothing, restart nothing.
+<p class="cs__cap">prompt: audit a Docker host before touching it</p>
+<pre class="cs__prompt">Audit this Docker host end to end. Read only: change nothing, restart nothing.
 
 - Hardware: CPU, memory, disks and their health, GPU and driver.
 - Every container: image and age, status and health, restart policy, network, fixed IP, volumes and how big they are.
@@ -249,43 +245,41 @@ echo "nameserver 192.168.1.10" | sudo tee /etc/resolver/lab</pre>
 - Anything unhealthy, exited, or restarting, and for how long.
 - What has no backup.
 Then write it up as a single document: what exists, what is broken, what is at risk, and what you would change first. Quote the commands you ran.</pre>
-
-  <h2 class="doc__h" id="series">THE SERIES</h2>
-  <ol class="series">
-    <li><a href="/writing/raspberry-pi">It started with a Raspberry Pi</a></li>
-    <li><span aria-current="page">One Ubuntu box and a macvlan network</span></li>
-    <li><a href="/writing/proxmox">Moving to Proxmox, one service per container</a></li>
-    <li><a href="/writing/cpu-upgrade">Four cores to sixteen</a></li>
-    <li><a href="/writing/backups">Sixteen days of backups that weren&#x27;t</a></li>
-    <li><a href="/writing/gpu">Choosing a 70-watt GPU</a></li>
-    <li><a href="/writing/ollama">Twelve cores and most of a GPU</a></li>
-    <li><a href="/writing/with-claude">Building the lab with an agent in the loop</a></li>
-    <li><a href="/writing/inference">One GPU, three containers, one owner</a></li>
-    <li><a href="/writing/tv-dashboard">From a browser kiosk to a 3 MB TUI</a></li>
-    <li><a href="/writing/tv-quick-start">A TV that took a minute and a half to turn on</a></li>
-  </ol>
-
-  <div class="doc__foot">
-    <a href="/writing/raspberry-pi">← It started with a Raspberry Pi</a>
-    <a href="/writing/proxmox">Moving to Proxmox, one service per container →</a>
-    <span class="foot__keys">press <kbd>/</kbd> for a prompt</span>
+<h2 class="doc__h" id="series">the series</h2>
+<ol class="series">
+<li><a href="/writing/raspberry-pi">It started with a Raspberry Pi</a></li>
+<li><span aria-current="page">One Ubuntu box and a macvlan network</span></li>
+<li><a href="/writing/proxmox">Moving to Proxmox, one service per container</a></li>
+<li><a href="/writing/cpu-upgrade">Four cores to sixteen</a></li>
+<li><a href="/writing/backups">Sixteen days of backups that weren't</a></li>
+<li><a href="/writing/gpu">Choosing a 70-watt GPU</a></li>
+<li><a href="/writing/ollama">Twelve cores and most of a GPU</a></li>
+<li><a href="/writing/with-claude">Building the lab with an agent in the loop</a></li>
+<li><a href="/writing/inference">One GPU, three containers, one owner</a></li>
+<li><a href="/writing/tv-dashboard">From a browser kiosk to a 3 MB TUI</a></li>
+<li><a href="/writing/tv-quick-start">A TV that took a minute and a half to turn on</a></li>
+</ol></article><nav class="around" aria-label="Before and after"><a class="prev" href="/writing/raspberry-pi">‹ <span>It started with a Raspberry Pi</span></a><a class="next" href="/writing/proxmox"><span>Moving to Proxmox, one service per container</span> ›</a></nav></div>
+<aside class="side"><div class="stay"><h2>on this page</h2><ol class="toc"><li><a href="#machine">the machine</a></li><li><a href="#why-macvlan">why macvlan</a></li><li><a href="#network">the network</a></li><li><a href="#containers">a container on it</a></li><li><a href="#shim">the shim</a></li><li><a href="#dns">names instead of numbers</a></li><li><a href="#cost">what it cost</a></li><li><a href="#ask">ask an agent</a></li></ol><div class="read" aria-hidden="true"><span>read</span><span class="track"><i></i></span><span class="pc">0%</span></div></div></aside>
   </div>
-
 </main>
 
-<div class="console" aria-hidden="true">
-  <div class="console__inner">
-    <div class="console__out" role="log" aria-live="polite"></div>
-    <div class="console__line">
-      <span class="console__sigil" aria-hidden="true">$</span>
-      <input class="console__in" type="text" spellcheck="false" autocomplete="off"
-             autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close.">
-      <button type="button" class="console__esc" data-console-close>esc</button>
-    </div>
-  </div>
+<!-- frame:end -->
+<footer id="foot"><span class="keys"><span class="teal"><b>/</b> prompt</span><span class="lav"><b>h</b> help</span><span class="mauve"><b>j k</b> next part</span><span class="blue"><b>← →</b> other pieces</span><span class="mauve"><b>g G</b> top, bottom</span><span class="peach"><b>esc</b> back</span></span><span class="est"><span>monk97.me</span> <span>EST. 2026</span></span></footer>
+<div class="console" aria-hidden="true" inert>
+<div class="console__inner"><span class="cap">prompt</span><button type="button" class="x console__esc" data-console-close>close ×</button>
+<div class="console__out" role="log" aria-live="polite"></div>
+<div class="console__line"><span class="console__sigil" aria-hidden="true">$</span><input class="console__in" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close."></div></div>
 </div>
+<dialog id="help" aria-labelledby="help-h"><button type="button" class="x" data-shut>close ×</button>
+<div class="cols"><div>
+<h2 id="help-h">the keys</h2><dl><dt class="teal">/</dt><dd>Opens the prompt. Esc closes it.</dd><dt class="lav">h</dt><dd>Opens and closes this help.</dd><dt class="blue">1 to 5</dt><dd>The five pages, from left to right.</dd><dt>↑ ↓</dt><dd>Move in a list, or scroll a page.</dd><dt>enter</dt><dd>Opens what is picked in the list.</dd><dt class="mauve">j k</dt><dd>Next and previous part of a long piece. In a list, down and up.</dd><dt class="mauve">g G</dt><dd>The top and the bottom.</dd><dt class="blue">← →</dt><dd>The piece before and the piece after.</dd><dt class="green">a to d</dt><dd>What stands beside the tabs: the résumé's parts, or the lab's four views.</dd><dt class="green">v</dt><dd>In the lab: the next view. ← → look back a day.</dd><dt class="yellow">o</dt><dd>In the lab: opens or closes service health.</dd><dt class="peach">esc</dt><dd>Closes what is open, or goes up one level.</dd></dl>
+</div><div>
+<h2>the prompt</h2><dl><dt class="teal">help</dt><dd>Lists every command. <code>man ls</code> explains one.</dd><dt class="teal">ls, cd</dt><dd>The pages, and going to one.</dd><dt class="teal">1 to 5</dt><dd>Then enter: opens that page, like the keys do.</dd><dt class="teal">tab</dt><dd>Completes a command.</dd><dt class="teal">↑ ↓</dt><dd>What you typed before.</dd></dl>
+<h2>at the top</h2><dl><dt>~</dt><dd>Where you are. Every part before the last one is a link.</dd><dt>theme=</dt><dd>Follows your system, or stays light or dark.</dd></dl>
+</div></div></dialog>
+<!-- /frame:end -->
 
-<script src="/assets/toc.js?v=2730e92a" defer></script>
-<script src="/assets/site.js?v=ff57d015" defer></script>
+<script src="/assets/doors.js?v=b94fe3ae" defer></script>
+<script src="/assets/site.js?v=8d209065" defer></script>
 </body>
 </html>

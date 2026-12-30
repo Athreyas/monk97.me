@@ -1,0 +1,16 @@
+/* The two other home pages. To use one, append this to sites/root/assets/site.css (see README.md). */
+.home-latest { display: grid; grid-template-columns: minmax(0, 72ch) minmax(0, 66ch); gap: 0 6ch; align-content: start; padding-top: 6vh; min-height: 0; }
+.home-latest .side { border-left: 1px solid var(--rule); padding-left: 4ch; }
+.airy a { padding-block: .32rem; }
+.airy + h2 { margin-top: 2rem !important; }
+.home-quiet { display: grid; align-content: safe center; justify-content: center; grid-template-columns: minmax(0, 68ch); }
+.quiet { display: flex; flex-wrap: wrap; gap: .3rem 1.2ch; margin-top: 2.2rem; color: var(--faint); }
+.quiet a { color: var(--sub); border-bottom: 1px solid var(--edge); }
+.quiet a:hover { color: var(--text); border-color: var(--lav); }
+@media (max-width: 1180px) { .home-latest { grid-template-columns: minmax(0, 1fr) minmax(0, 40ch); gap: 0 4ch; } }
+@media (max-width: 899px) {
+  .home-latest, .home-quiet { display: block; padding-top: 1.5rem; }
+  .home-latest .side { border: 0; border-top: 1px solid var(--rule); padding: 1.4rem 0 0; margin-top: 1.8rem; }
+  .airy .dia ~ span { white-space: normal; }
+  .airy .dia { align-self: start; margin-top: .5em; }
+}

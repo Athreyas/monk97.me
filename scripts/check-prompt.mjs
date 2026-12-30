@@ -40,7 +40,7 @@ chk(lab.run('definitelynotaword') === '$ definitelynotaword'.replace('$','<span 
 
 /* Every page runs the same engine; page-dependent commands must not depend
  * on the page. Boot it at each real path and compare against the front page. */
-const PATHS = ['/', '/work/', '/writing/', '/writing/gpu', '/projects/', '/resume', '/nope'];
+const PATHS = ['/', '/writing/', '/writing/gpu', '/projects/', '/resume', '/nope'];
 const SAME = ['github', 'linkedin', 'email', 'contact', 'source', 'tree', 'ls'];
 const at = PATHS.map(p => ({ p, b: boot('monk97.me', ['sites/root/assets/site.js'], p) }));
 const on = (p) => at.find(x => x.p === p).b;
@@ -57,5 +57,13 @@ chk(on('/resume').run('resume').includes('looking at it'), 'resume knows when it
 chk(on('/writing/gpu').run('writing').includes('opening writing'), 'a writing post can go to the writing index');
 chk(on('/').run('cd projects').includes('opening projects'), 'cd goes to a page');
 chk(on('/').run('cd nowhere').includes('no page named'), 'cd refuses an unknown page');
+chk(['home', 'resume', 'lab', 'writing', 'projects'].every((p, i) => p === 'home' ? on('/').run('1').includes('looking at it') : on('/').run(String(i + 1)).includes('opening ' + p)), '1 to 5 open the pages, in the order of the tabs');
+chk(on('/').run('cd 4').includes('opening writing') && on('/').run('work').includes('opening writing'), 'cd takes a number too, and work leads to writing');
+chk(lab.run('4').includes('opening writing'), 'the numbers work from the lab');
+/* a wrong word at a sealed door must read like any unknown command */
+{ const b = on('/'); b.run('pwd');
+  globalThis.window.__doors = JSON.parse(fs.readFileSync('sites/root/assets/doors.js', 'utf8').match(/\[.*\]/)[0]);
+  b.run('notaword'); await new Promise(r => setTimeout(r, 80)); last = b.out._h;
+  chk(last.includes('not found') && !last.includes('open.'), 'a word that opens nothing is just not found'); }
 chk(lab.run('resume').includes('opening resume'), 'the lab sends resume to monk97.me');
 process.exit(fail);

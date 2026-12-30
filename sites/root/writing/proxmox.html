@@ -6,9 +6,9 @@
 
 <title>Moving to Proxmox, one service per container — Athreyas</title>
 <meta name="description" content="Replacing a Docker host with Proxmox VE: LXC containers instead of macvlan, a bridge instead of a shim, and keeping the old install intact until the new one proved itself.">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#f4f5fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11111b" media="(prefers-color-scheme: dark)">
 
 <link rel="canonical" href="https://monk97.me/writing/proxmox">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -16,30 +16,34 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=ef78b26b">
+<link rel="stylesheet" href="/assets/site.css?v=af7d01eb">
 
 <script src="/assets/theme.js?v=390ff9fc"></script>
 </head>
 
-<body class="is-doc">
+<body data-page="proxmox" data-tab="writing" data-kind="piece">
 
-<main class="doc cs">
+<!-- frame:top -->
+<a class="skip" href="#mid">Skip to the page</a>
+<header id="head">
+  <a class="logo" href="/" aria-label="monk97.me, home"><svg viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><g class="logo__m"><path class="logo__t" d="M5 0h3v1h-3zM4 1h5v1h-5zM4 2h5v1h-5zM5 3h3v1h-3zM1 8h2v1h-2zM10 8h2v1h-2z"/><path class="logo__p" d="M3 4h7v1h-7zM2 5h9v1h-9zM2 6h2v1h-2zM5 6h3v1h-3zM9 6h2v1h-2zM2 7h2v1h-2zM5 7h3v1h-3zM9 7h2v1h-2zM5 8h3v1h-3zM1 9h11v1h-11zM0 10h13v1h-13z"/><rect class="logo__d" x="9.4" y="2.5" width="0.6" height="0.6"/><rect class="logo__d" x="10.4" y="1.3" width="0.85" height="0.85"/><rect class="logo__d" x="11.7" y="0" width="1.1" height="1.1"/></g><path class="logo__l" d="M2 12h9v1h-9z"/></svg></a>
+  <div class="frame"><nav class="path" aria-label="Where you are"><span class="lav" aria-hidden="true">~</span> <a href="/">monk97.me</a><span class="sep">/</span><a href="/writing/">writing</a><span class="sep">/</span><span class="here">proxmox</span></nav>
+    <div class="ctl"><button type="button" class="theme"><span class="theme__k">theme=</span><span class="theme__val">auto</span></button><button type="button" class="pill teal" id="b-prompt"><span>/</span> prompt</button><button type="button" class="pill lavbg" id="b-help" aria-haspopup="dialog"><span>h</span> help</button></div></div>
+  <div class="bar"><nav class="tabs" aria-label="Pages">
+    <a href="/" aria-keyshortcuts="1">home <span class="key" aria-hidden="true">[1]</span></a>
+    <a href="/resume" aria-keyshortcuts="2">résumé <span class="key" aria-hidden="true">[2]</span></a>
+    <a href="https://lab.monk97.me/" aria-keyshortcuts="3">lab <span class="key" aria-hidden="true">[3]</span></a>
+    <a href="/writing/" aria-current="true" aria-keyshortcuts="4">writing <span class="key" aria-hidden="true">[4]</span></a>
+    <a href="/projects/" aria-keyshortcuts="5">projects <span class="key" aria-hidden="true">[5]</span></a>
+  </nav><div class="sub-nav"><a href="/writing/docker-macvlan" aria-keyshortcuts="ArrowLeft" title="One Ubuntu box and a macvlan network"><span class="arrow">‹ </span>docker-macvlan <span class="key" aria-hidden="true">[←]</span></a><b>part 2 of 10</b><a href="/writing/cpu-upgrade" aria-keyshortcuts="ArrowRight" title="Four cores to sixteen">cpu-upgrade <span class="key" aria-hidden="true">[→]</span><span class="arrow"> ›</span></a></div></div>
+</header>
+<!-- /frame:top -->
 
-  <header class="rail">
-    <div class="rail__inner">
-      <div class="rail__path"><span class="sigil" aria-hidden="true">~</span><a class="rail__up" href="/">monk97.me</a><span class="rail__sep" aria-hidden="true">/</span><a class="rail__up" href="/writing/">writing</a><span class="rail__sep" aria-hidden="true">/</span><span class="rail__seg">proxmox</span></div>
-      <button type="button" class="theme">theme=<span class="theme__val">auto</span></button>
-    </div>
-  </header>
-
-  <h1 class="doc__name">Moving to Proxmox, one service per container.</h1>
-  <p class="doc__role">Part 2 · the hypervisor</p>
-  <div class="cs__meta">
-    <span>2026-09</span>
-    <span>home lab series · part 2 of 10</span>
-  </div>
-
-  <p>
+<main id="mid" tabindex="-1">
+  <div class="page two piece">
+<div class="main"><p class="role">Part 2 · the hypervisor</p><h1>Moving to Proxmox, one service per container.</h1><div class="meta"><span>2026-09</span>
+<span>home lab series · part 2 of 10</span></div>
+<article class="cs"><p>
     The audit at the end of <a href="/writing/docker-macvlan">part 1</a> came
     down to one recommendation: stop treating the machine as a desktop that
     happens to run containers, and make it a hypervisor. Each service becomes
@@ -47,9 +51,8 @@
     resource limits, and the host underneath gets boring. The tool for that is
     <strong>Proxmox VE</strong>.
   </p>
-
-  <h2 class="doc__h" id="why" data-toc>WHY PROXMOX, AND WHY LXC</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="why">why Proxmox, and why LXC</h2>
+<p>
     Proxmox runs two kinds of guest: full virtual machines under KVM, and LXC
     system containers that share the host's kernel. With four cores at the
     time, the choice was easy. <strong>LXC first</strong>: a container costs
@@ -58,27 +61,26 @@
     backups. A VM is kept for the one thing that genuinely needs its own
     kernel, a full Linux desktop.
   </p>
-  <p>
+<p>
     The GPU decision followed from the same reasoning. Passing a card through
     to a VM with VFIO hands the whole device to one guest. Sharing the host's
     driver into a container lets the host keep the card and any container use
     it. That is <a href="/writing/ollama">part 6</a>.
   </p>
-
-  <h2 class="doc__h" id="install" data-toc>INSTALLING IT</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="install">installing it</h2>
+<p>
     Proxmox VE installs from a USB stick. This machine has no remote
     management card, so the install needed a monitor and keyboard attached;
     after that, everything is done from a browser or SSH.
   </p>
-  <p class="cs__cap">ON A MAC: WRITE THE INSTALLER TO A USB STICK</p>
-  <pre class="cs__code"><span class="c"># find the stick (check the size; the wrong disk here is a bad day)</span>
+<p class="cs__cap">on a Mac: write the installer to a USB stick</p>
+<pre class="cs__code"><span class="c"># find the stick (check the size; the wrong disk here is a bad day)</span>
 diskutil list external
 
 diskutil unmountDisk /dev/diskN
 sudo dd if=proxmox-ve_9.x.iso of=/dev/rdiskN bs=4m status=progress
 diskutil eject /dev/diskN</pre>
-  <p>
+<p>
     In the installer: target the SATA SSD, ext4 (the installer then puts
     guests on LVM-thin), a static address, the gateway, and the management
     interface. On first boot, switch from the enterprise repository, which
@@ -86,56 +88,54 @@ diskutil eject /dev/diskN</pre>
     <strong>node → Updates → Repositories</strong>: disable the two
     enterprise entries and add <em>No-Subscription</em>. Then:
   </p>
-  <p class="cs__cap">ON THE NEW HOST: FIRST BOOT</p>
-  <pre class="cs__code">apt update &amp;&amp; apt full-upgrade -y
+<p class="cs__cap">on the new host: first boot</p>
+<pre class="cs__code">apt update &amp;&amp; apt full-upgrade -y
 pveversion                    # pve-manager/9.x
 
 <span class="c"># remote hands before anything else: Tailscale on the host</span>
 curl -fsSL https://tailscale.com/install.sh | sh
 tailscale up --ssh</pre>
-
-  <h2 class="doc__h" id="safe-move" data-toc>A MIGRATION THAT COULD BE UNDONE</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="safe-move">a migration that could be undone</h2>
+<p>
     The rule for the move was that nothing gets destroyed until its
     replacement has proved itself. The machine had two drives, so Proxmox went
     onto the 512 GB SATA SSD, and the 1 TB NVMe holding the whole Ubuntu
     install was left exactly as it was and mounted read-only:
   </p>
-  <p class="cs__cap">ON THE NEW PROXMOX HOST: KEEP THE OLD SYSTEM, READ-ONLY</p>
-  <pre class="cs__code">mkdir -p /mnt/oldroot
+<p class="cs__cap">on the new Proxmox host: keep the old system, read-only</p>
+<pre class="cs__code">mkdir -p /mnt/oldroot
 mount -o ro /dev/nvme0n1p2 /mnt/oldroot
 ls /mnt/oldroot/home/&lt;user&gt;/Docker      # every compose project, intact
 
 <span class="c"># survive reboots, and do not hang the boot if the disk is missing</span>
 echo '/dev/nvme0n1p2 /mnt/oldroot ext4 ro,nofail 0 2' &gt;&gt; /etc/fstab</pre>
-  <p>
+<p>
     At that point Proxmox was running and every byte of the old system was
     still on disk and readable, so services could move at whatever pace suited.
   </p>
-  <p>
+<p>
     The runbook's one red warning was for the installer itself: it lists both
     disks, so check the <em>model string</em> before confirming, not the device
     name. Choosing the wrong one of two disks is the one mistake in this whole
     project that could not have been undone.
   </p>
-
-  <h2 class="doc__h" id="network" data-toc>A BRIDGE INSTEAD OF A SHIM</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="network">a bridge instead of a shim</h2>
+<p>
     The single biggest simplification was the network. Proxmox puts a Linux
     bridge, <code>vmbr0</code>, on the physical interface, and every guest
     attaches to it as a full member of the LAN. Guests get real addresses, the
     host can talk to all of them, and the macvlan shim and its hand-kept
     routes from part 1 simply disappear.
   </p>
-  <p class="cs__cap">/ETC/NETWORK/INTERFACES ON THE HOST</p>
-  <pre class="cs__code">auto vmbr0
+<p class="cs__cap">/etc/network/interfaces on the host</p>
+<pre class="cs__code">auto vmbr0
 iface vmbr0 inet static
     address 192.168.1.10/24
     gateway 192.168.1.1
     bridge-ports nic1
     bridge-stp off
     bridge-fd 0</pre>
-  <p>
+<p>
     The interface is <code>nic1</code>, not the <code>enp11s0</code> of the
     Ubuntu days: on this host Proxmox names the ports <code>nic0</code> and
     <code>nic1</code>. That detail caused the lab's one real outage.
@@ -144,14 +144,13 @@ iface vmbr0 inet static
     <code>nic1</code>, had no link. Nothing was wrong with the configuration;
     the cable was in the wrong hole.
   </p>
-
-  <h2 class="doc__h" id="guests" data-toc>ONE SERVICE PER GUEST</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="guests">one service per guest</h2>
+<p>
     A container is one command. This is the real one used for the file browser
     that was added later, with the address changed:
   </p>
-  <p class="cs__cap">CREATE AN UNPRIVILEGED DEBIAN 13 CONTAINER</p>
-  <pre class="cs__code">pveam update
+<p class="cs__cap">create an unprivileged Debian 13 container</p>
+<pre class="cs__code">pveam update
 pveam download local debian-13-standard_13.6-1_amd64.tar.zst
 
 pct create 110 local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst \
@@ -166,66 +165,64 @@ pct create 110 local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst \
 
 pct start 110
 pct enter 110</pre>
-  <ul>
-    <li><strong><code>--unprivileged 1</code></strong>: root inside the container is an unprivileged user on the host. It is the default for a reason.</li>
-    <li><strong><code>nesting=1,keyctl=1</code></strong>: needed for Docker inside the container. The plan said no Docker in LXC; in practice three guests run Docker, because that is how those apps ship.</li>
-    <li><strong><code>--nameserver</code></strong>: set it explicitly. Without it, <code>pct create</code> copies the host's resolver, which on a host running Tailscale is Tailscale's resolver, and the guest inherits a DNS setup it should not have.</li>
-  </ul>
-  <p>Eleven containers and one VM run there now:</p>
-  <div class="cs__table">
-    <table>
-      <thead><tr><th>GUEST</th><th>KIND</th><th>ROLE</th></tr></thead>
-      <tbody>
-        <tr><td>tailscale-gw</td><td>LXC</td><td>remote access: a Tailscale subnet router for the LAN</td></tr>
-        <tr><td>dns</td><td>LXC</td><td>AdGuard Home, the network's DNS</td></tr>
-        <tr><td>edge-proxy</td><td>LXC</td><td>Nginx Proxy Manager, TLS and host routing</td></tr>
-        <tr><td>pbs</td><td>LXC</td><td>Proxmox Backup Server (<a href="/writing/backups">part 4</a>)</td></tr>
-        <tr><td>services</td><td>LXC</td><td>Uptime Kuma, log viewer, small tools, the app portal</td></tr>
-        <tr><td>homebridge</td><td>LXC</td><td>home automation bridge</td></tr>
-        <tr><td>labdocs</td><td>LXC</td><td>the lab's own documentation</td></tr>
-        <tr><td>gpu-workbench</td><td>LXC</td><td>the GPU, Ollama and notebooks (<a href="/writing/ollama">part 6</a>)</td></tr>
-        <tr><td>browser</td><td>LXC</td><td>a browser for automation</td></tr>
-        <tr><td>filestash</td><td>LXC</td><td>a read-only web file browser</td></tr>
-        <tr><td>authentik</td><td>LXC</td><td>single sign-on for the apps</td></tr>
-        <tr><td>omarchy-desktop</td><td>VM</td><td>a full Linux desktop, reachable remotely</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h2 class="doc__h" id="moving" data-toc>MOVING A SERVICE ACROSS</h2>
-  <p>
+<ul>
+<li><strong><code>--unprivileged 1</code></strong>: root inside the container is an unprivileged user on the host. It is the default for a reason.</li>
+<li><strong><code>nesting=1,keyctl=1</code></strong>: needed for Docker inside the container. The plan said no Docker in LXC; in practice three guests run Docker, because that is how those apps ship.</li>
+<li><strong><code>--nameserver</code></strong>: set it explicitly. Without it, <code>pct create</code> copies the host's resolver, which on a host running Tailscale is Tailscale's resolver, and the guest inherits a DNS setup it should not have.</li>
+</ul>
+<p>Eleven containers and one VM run there now:</p>
+<div class="cs__table">
+<table>
+<thead><tr><th>guest</th><th>kind</th><th>role</th></tr></thead>
+<tbody>
+<tr><td>tailscale-gw</td><td>LXC</td><td>remote access: a Tailscale subnet router for the LAN</td></tr>
+<tr><td>dns</td><td>LXC</td><td>AdGuard Home, the network's DNS</td></tr>
+<tr><td>edge-proxy</td><td>LXC</td><td>Nginx Proxy Manager, TLS and host routing</td></tr>
+<tr><td>pbs</td><td>LXC</td><td>Proxmox Backup Server (<a href="/writing/backups">part 4</a>)</td></tr>
+<tr><td>services</td><td>LXC</td><td>Uptime Kuma, log viewer, small tools, the app portal</td></tr>
+<tr><td>homebridge</td><td>LXC</td><td>home automation bridge</td></tr>
+<tr><td>labdocs</td><td>LXC</td><td>the lab's own documentation</td></tr>
+<tr><td>gpu-workbench</td><td>LXC</td><td>the GPU, Ollama and notebooks (<a href="/writing/ollama">part 6</a>)</td></tr>
+<tr><td>browser</td><td>LXC</td><td>a browser for automation</td></tr>
+<tr><td>filestash</td><td>LXC</td><td>a read-only web file browser</td></tr>
+<tr><td>authentik</td><td>LXC</td><td>single sign-on for the apps</td></tr>
+<tr><td>omarchy-desktop</td><td>VM</td><td>a full Linux desktop, reachable remotely</td></tr>
+</tbody>
+</table>
+</div>
+<h2 class="doc__h" data-toc="" id="moving">moving a service across</h2>
+<p>
     Because the old disk was mounted on the new host, moving a Docker service
     was a copy, not a download. The pattern, for any compose project:
   </p>
-  <p class="cs__cap">ON THE HOST: COPY A COMPOSE PROJECT INTO A CONTAINER</p>
-  <pre class="cs__code"><span class="c"># stream the project folder from the old disk straight into container 104</span>
+<p class="cs__cap">on the host: copy a compose project into a container</p>
+<pre class="cs__code"><span class="c"># stream the project folder from the old disk straight into container 104</span>
 tar -C /mnt/oldroot/home/&lt;user&gt;/Docker -cf - uptime-kuma \
   | pct exec 104 -- tar -C /opt -xf -
 
 <span class="c"># Docker inside the container (it was created with nesting=1,keyctl=1)</span>
 pct exec 104 -- bash -c 'apt update &amp;&amp; apt install -y docker.io docker-compose-plugin'
 pct exec 104 -- bash -c 'cd /opt/uptime-kuma &amp;&amp; docker compose up -d'</pre>
-  <p>
+<p>
     The compose file keeps working as it was with one change: its macvlan
     network block goes. Inside the container, Docker's ordinary bridge
     network is fine, because the <em>container</em> now has the LAN address.
   </p>
-  <p>
+<p>
     Data that should stay on the host rather than inside a guest is shared
     in with a bind mount. The file browser, for example, sees a folder on the
     host's data disk, read-only:
   </p>
-  <p class="cs__cap">ON THE HOST: SHARE A HOST FOLDER INTO A CONTAINER, READ-ONLY</p>
-  <pre class="cs__code">pct set 110 -mp0 /mnt/data/shared,mp=/data,ro=1
+<p class="cs__cap">on the host: share a host folder into a container, read-only</p>
+<pre class="cs__code">pct set 110 -mp0 /mnt/data/shared,mp=/data,ro=1
 pct reboot 110</pre>
-
-  <h2 class="doc__h" id="snapshots" data-toc>THE PAYOFF: SNAPSHOTS</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="snapshots">the payoff: snapshots</h2>
+<p>
     The reason for all of this, in two commands. Before any risky change to a
     guest, a snapshot; if the change goes wrong, roll back to it in seconds.
   </p>
-  <p class="cs__cap">ON THE HOST</p>
-  <pre class="cs__code">pct snapshot 104 before-upgrade --description "before the Kuma upgrade"
+<p class="cs__cap">on the host</p>
+<pre class="cs__code">pct snapshot 104 before-upgrade --description "before the Kuma upgrade"
 pct listsnapshot 104
 
 <span class="c"># it went wrong</span>
@@ -233,31 +230,29 @@ pct rollback 104 before-upgrade
 
 <span class="c"># it went fine</span>
 pct delsnapshot 104 before-upgrade</pre>
-  <p>
+<p>
     Snapshots are not backups: they live on the same disk as the guest.
     Backups are <a href="/writing/backups">part 4</a>.
   </p>
-
-  <h2 class="doc__h" id="remote" data-toc>REMOTE ACCESS, AS A GUEST</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="remote">remote access, as a guest</h2>
+<p>
     Tailscale on the host is the way in if something breaks. Day to day, one
     small container is a Tailscale <strong>subnet router</strong>: any device
     on my tailnet reaches the whole LAN through it, with nothing exposed to
     the internet. An unprivileged container needs the TUN device passed in:
   </p>
-  <p class="cs__cap">/ETC/PVE/LXC/100.CONF (ADDED LINES)</p>
-  <pre class="cs__code">lxc.cgroup2.devices.allow: c 10:200 rwm
+<p class="cs__cap">/etc/pve/LXC/100.conf (added lines)</p>
+<pre class="cs__code">lxc.cgroup2.devices.allow: c 10:200 rwm
 lxc.mount.entry: /dev/net/tun dev/net/tun none bind,create=file</pre>
-  <p class="cs__cap">INSIDE THE CONTAINER</p>
-  <pre class="cs__code">echo 'net.ipv4.ip_forward = 1' &gt; /etc/sysctl.d/99-tailscale.conf
+<p class="cs__cap">inside the container</p>
+<pre class="cs__code">echo 'net.ipv4.ip_forward = 1' &gt; /etc/sysctl.d/99-tailscale.conf
 sysctl -p /etc/sysctl.d/99-tailscale.conf
 
 curl -fsSL https://tailscale.com/install.sh | sh
 tailscale up --advertise-routes=192.168.1.0/24
 <span class="c"># then approve the route in the Tailscale admin console</span></pre>
-
-  <h2 class="doc__h" id="dns" data-toc>DNS, MOVED TWICE</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="dns">DNS, moved twice</h2>
+<p>
     DNS left the host along with everything else: AdGuard Home in its own
     container answers for the network, and the reverse proxy is its own
     container behind it. The private <code>.lab</code> domain from part 1 was
@@ -268,29 +263,27 @@ tailscale up --advertise-routes=192.168.1.0/24
     challenge means every service gets real TLS with no per-device resolver
     files.
   </p>
-
-  <h2 class="doc__h" id="vs-plan" data-toc>PLAN VERSUS WHAT WAS BUILT</h2>
-  <ul>
-    <li><strong>Storage:</strong> the plan said ZFS. Guests actually live on LVM-thin on the SATA SSD, which is the installer's default and was enough for a single disk.</li>
-    <li><strong>Docker in LXC:</strong> planned out, used anyway where it was the sane way to run an app.</li>
-    <li><strong>A dev-stack VM:</strong> planned, never built. The side project it was for did not need to come along.</li>
-    <li><strong>Addresses:</strong> the plan's address map changed once in contact with reality, when a container landed on an address another project had already claimed.</li>
-  </ul>
-  <p>
+<h2 class="doc__h" data-toc="" id="vs-plan">plan versus what was built</h2>
+<ul>
+<li><strong>Storage:</strong> the plan said ZFS. Guests actually live on LVM-thin on the SATA SSD, which is the installer's default and was enough for a single disk.</li>
+<li><strong>Docker in LXC:</strong> planned out, used anyway where it was the sane way to run an app.</li>
+<li><strong>A dev-stack VM:</strong> planned, never built. The side project it was for did not need to come along.</li>
+<li><strong>Addresses:</strong> the plan's address map changed once in contact with reality, when a container landed on an address another project had already claimed.</li>
+</ul>
+<p>
     Proxmox went on in September 2026 and, apart from that misplaced cable, has stayed up since. The old Ubuntu disk, still mounted, ended up
     earning its keep as fast storage for model files. The whole result is drawn
     on one page in <a href="/writing/architecture">the lab, as built</a>. The next limit was not
     isolation but compute: twelve guests on four cores. That is
     <a href="/writing/cpu-upgrade">part 3</a>.
   </p>
-
-  <h2 class="doc__h" id="ask" data-toc>ASK AN AGENT</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="ask">ask an agent</h2>
+<p>
     The migration plan came out of a conversation like this one. Point an
     agent with shell access at your own Docker host and give it:
   </p>
-  <p class="cs__cap">PROMPT: PLAN A DOCKER-TO-PROXMOX MIGRATION</p>
-  <pre class="cs__prompt">I want to move this Docker host to Proxmox VE, one service per LXC container. Do not change anything yet.
+<p class="cs__cap">prompt: plan a docker-to-proxmox migration</p>
+<pre class="cs__prompt">I want to move this Docker host to Proxmox VE, one service per LXC container. Do not change anything yet.
 
 1. Inventory the host: hardware (dmidecode, lspci, lsblk), every container with its image, volumes, networks, fixed IPs and restart policy, and every compose project on disk.
 2. For each service, say whether it should be an LXC container, a VM, or retired, and why.
@@ -298,43 +291,41 @@ tailscale up --advertise-routes=192.168.1.0/24
 4. Propose an IP plan, and list every place an old address is referenced: proxy targets, DNS records, app configs and app databases.
 5. Write a phased runbook with a rollback for every phase, and the backup to take before phase one.
 Show me the commands you ran and their output, not just conclusions.</pre>
-
-  <h2 class="doc__h" id="series">THE SERIES</h2>
-  <ol class="series">
-    <li><a href="/writing/raspberry-pi">It started with a Raspberry Pi</a></li>
-    <li><a href="/writing/docker-macvlan">One Ubuntu box and a macvlan network</a></li>
-    <li><span aria-current="page">Moving to Proxmox, one service per container</span></li>
-    <li><a href="/writing/cpu-upgrade">Four cores to sixteen</a></li>
-    <li><a href="/writing/backups">Sixteen days of backups that weren&#x27;t</a></li>
-    <li><a href="/writing/gpu">Choosing a 70-watt GPU</a></li>
-    <li><a href="/writing/ollama">Twelve cores and most of a GPU</a></li>
-    <li><a href="/writing/with-claude">Building the lab with an agent in the loop</a></li>
-    <li><a href="/writing/inference">One GPU, three containers, one owner</a></li>
-    <li><a href="/writing/tv-dashboard">From a browser kiosk to a 3 MB TUI</a></li>
-    <li><a href="/writing/tv-quick-start">A TV that took a minute and a half to turn on</a></li>
-  </ol>
-
-  <div class="doc__foot">
-    <a href="/writing/docker-macvlan">← One Ubuntu box and a macvlan network</a>
-    <a href="/writing/cpu-upgrade">Four cores to sixteen →</a>
-    <span class="foot__keys">press <kbd>/</kbd> for a prompt</span>
+<h2 class="doc__h" id="series">the series</h2>
+<ol class="series">
+<li><a href="/writing/raspberry-pi">It started with a Raspberry Pi</a></li>
+<li><a href="/writing/docker-macvlan">One Ubuntu box and a macvlan network</a></li>
+<li><span aria-current="page">Moving to Proxmox, one service per container</span></li>
+<li><a href="/writing/cpu-upgrade">Four cores to sixteen</a></li>
+<li><a href="/writing/backups">Sixteen days of backups that weren't</a></li>
+<li><a href="/writing/gpu">Choosing a 70-watt GPU</a></li>
+<li><a href="/writing/ollama">Twelve cores and most of a GPU</a></li>
+<li><a href="/writing/with-claude">Building the lab with an agent in the loop</a></li>
+<li><a href="/writing/inference">One GPU, three containers, one owner</a></li>
+<li><a href="/writing/tv-dashboard">From a browser kiosk to a 3 MB TUI</a></li>
+<li><a href="/writing/tv-quick-start">A TV that took a minute and a half to turn on</a></li>
+</ol></article><nav class="around" aria-label="Before and after"><a class="prev" href="/writing/docker-macvlan">‹ <span>One Ubuntu box and a macvlan network</span></a><a class="next" href="/writing/cpu-upgrade"><span>Four cores to sixteen</span> ›</a></nav></div>
+<aside class="side"><div class="stay"><h2>on this page</h2><ol class="toc"><li><a href="#why">why Proxmox, and why LXC</a></li><li><a href="#install">installing it</a></li><li><a href="#safe-move">a migration that could be undone</a></li><li><a href="#network">a bridge instead of a shim</a></li><li><a href="#guests">one service per guest</a></li><li><a href="#moving">moving a service across</a></li><li><a href="#snapshots">the payoff: snapshots</a></li><li><a href="#remote">remote access, as a guest</a></li><li><a href="#dns">DNS, moved twice</a></li><li><a href="#vs-plan">plan versus what was built</a></li><li><a href="#ask">ask an agent</a></li></ol><div class="read" aria-hidden="true"><span>read</span><span class="track"><i></i></span><span class="pc">0%</span></div></div></aside>
   </div>
-
 </main>
 
-<div class="console" aria-hidden="true">
-  <div class="console__inner">
-    <div class="console__out" role="log" aria-live="polite"></div>
-    <div class="console__line">
-      <span class="console__sigil" aria-hidden="true">$</span>
-      <input class="console__in" type="text" spellcheck="false" autocomplete="off"
-             autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close.">
-      <button type="button" class="console__esc" data-console-close>esc</button>
-    </div>
-  </div>
+<!-- frame:end -->
+<footer id="foot"><span class="keys"><span class="teal"><b>/</b> prompt</span><span class="lav"><b>h</b> help</span><span class="mauve"><b>j k</b> next part</span><span class="blue"><b>← →</b> other pieces</span><span class="mauve"><b>g G</b> top, bottom</span><span class="peach"><b>esc</b> back</span></span><span class="est"><span>monk97.me</span> <span>EST. 2026</span></span></footer>
+<div class="console" aria-hidden="true" inert>
+<div class="console__inner"><span class="cap">prompt</span><button type="button" class="x console__esc" data-console-close>close ×</button>
+<div class="console__out" role="log" aria-live="polite"></div>
+<div class="console__line"><span class="console__sigil" aria-hidden="true">$</span><input class="console__in" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close."></div></div>
 </div>
+<dialog id="help" aria-labelledby="help-h"><button type="button" class="x" data-shut>close ×</button>
+<div class="cols"><div>
+<h2 id="help-h">the keys</h2><dl><dt class="teal">/</dt><dd>Opens the prompt. Esc closes it.</dd><dt class="lav">h</dt><dd>Opens and closes this help.</dd><dt class="blue">1 to 5</dt><dd>The five pages, from left to right.</dd><dt>↑ ↓</dt><dd>Move in a list, or scroll a page.</dd><dt>enter</dt><dd>Opens what is picked in the list.</dd><dt class="mauve">j k</dt><dd>Next and previous part of a long piece. In a list, down and up.</dd><dt class="mauve">g G</dt><dd>The top and the bottom.</dd><dt class="blue">← →</dt><dd>The piece before and the piece after.</dd><dt class="green">a to d</dt><dd>What stands beside the tabs: the résumé's parts, or the lab's four views.</dd><dt class="green">v</dt><dd>In the lab: the next view. ← → look back a day.</dd><dt class="yellow">o</dt><dd>In the lab: opens or closes service health.</dd><dt class="peach">esc</dt><dd>Closes what is open, or goes up one level.</dd></dl>
+</div><div>
+<h2>the prompt</h2><dl><dt class="teal">help</dt><dd>Lists every command. <code>man ls</code> explains one.</dd><dt class="teal">ls, cd</dt><dd>The pages, and going to one.</dd><dt class="teal">1 to 5</dt><dd>Then enter: opens that page, like the keys do.</dd><dt class="teal">tab</dt><dd>Completes a command.</dd><dt class="teal">↑ ↓</dt><dd>What you typed before.</dd></dl>
+<h2>at the top</h2><dl><dt>~</dt><dd>Where you are. Every part before the last one is a link.</dd><dt>theme=</dt><dd>Follows your system, or stays light or dark.</dd></dl>
+</div></div></dialog>
+<!-- /frame:end -->
 
-<script src="/assets/toc.js?v=2730e92a" defer></script>
-<script src="/assets/site.js?v=ff57d015" defer></script>
+<script src="/assets/doors.js?v=b94fe3ae" defer></script>
+<script src="/assets/site.js?v=8d209065" defer></script>
 </body>
 </html>
