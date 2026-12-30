@@ -1,0 +1,14 @@
+# The short names. Deployed on its own, apart from the two Pages projects:
+#   (cd deploy/names && npx wrangler deploy)
+# A custom domain gets its DNS record and certificate from Cloudflare by itself.
+# To take the names away again: (cd deploy/names && npx wrangler delete)
+name = "monk97-names"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = false
+preview_urls = false
+routes = [
+  { pattern = "resume.monk97.me", custom_domain = true },
+  { pattern = "writing.monk97.me", custom_domain = true },
+  { pattern = "projects.monk97.me", custom_domain = true }
+]

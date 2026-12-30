@@ -71,6 +71,8 @@
   if (themeBtn && window.__theme) {
     renderTheme();
     themeBtn.addEventListener('click', function () { window.__theme.next(); renderTheme(); });
+    /* going back shows the page as it was left, and the theme may have been changed since */
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { window.__theme.apply(); renderTheme(); } });
   }
 
   /* ── the typed line ────────────────────────────────────────────── */
@@ -698,7 +700,7 @@
       go.appendChild(make('b', '', 'enter')); go.appendChild(document.createTextNode(' reads it'));
       peek.className = 'peek ' + rows[i].closest('.group').className.replace('group', '').trim();
       peek.textContent = '';
-      [make('div', 'cap2', t('.lead') + ' · ' + t('.rest')), make('h3', '', t('.t')), make('span', 'when', t('.when')), make('p', '', t('.line')), go]
+      [make('div', 'cap2', t('.lead') + ' · ' + t('.rest')), make('h3', '', t('.t')), make('span', 'when', t('.when') + ' · ' + t('.mins') + ' read'), make('p', '', t('.line')), go]
         .forEach(function (e) { peek.appendChild(e); });
       if (!first) move(peek, [{ transform: 'translateY(6px)', opacity: .2 }, { transform: 'none', opacity: 1 }], 160);
     }

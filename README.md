@@ -12,6 +12,7 @@ Live: **[monk97.me](https://monk97.me)** · **[lab.monk97.me](https://lab.monk97
     collector/       labpush — runs inside the network, pushes out
     scripts/         local preview, fixture generator, pre-deploy checks
     deploy/lab/      wrangler config for the lab Pages project
+    deploy/names/    resume, writing and projects.monk97.me: short names that lead to the pages
 
 ## How a page is made
 
@@ -25,7 +26,8 @@ between markers, so there is still nothing to build:
   `scripts/sync-frame.py`. Change them there and run it.
 - A new post: copy a recent one in `sites/root/writing/`, change its head, the
   attributes on `<body>`, the words and the `sub-nav`, add its row to
-  `writing/index.html`, then run the scripts below.
+  `writing/index.html`, then run the scripts below. `scripts/reading-time.py`
+  writes how long it takes to read, there and in the list.
 - The security policy in `_headers` refuses inline styles, so bars and small
   charts are SVG with percentages.
 
@@ -81,6 +83,11 @@ pages.
 ## Deploy
 
     (cd deploy/lab && npx wrangler pages deploy --branch=production)
+
+The short names are a small Worker of their own, deployed only when they change
+(`node scripts/check-names.mjs` first):
+
+    (cd deploy/names && npx wrangler deploy)
 
 Run `stamp-assets.py` first — Pages caches assets for four hours, so an
 unstamped deploy serves new markup against stale CSS.
