@@ -52,6 +52,10 @@
 .talk__line {
   animation: said 12s var(--ease) 4;
 }
+/* left out without a word, so it never lights up */
+.talk__line--silent {
+  animation: none;
+}
 .t2 {
   animation-delay: 3s;
 }
