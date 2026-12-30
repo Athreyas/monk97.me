@@ -429,7 +429,9 @@
     if (!h) { box.hidden = true; return; }
     box.textContent = '';
     var tiles = el('div', 'tiles');
-    var used = function (a, z) { return a.toFixed(0) + ' / ' + z.toFixed(0) + ' GB'; };
+    var used = function (a, z) {
+      return z < 1000 ? a.toFixed(0) + ' / ' + z.toFixed(0) + ' GB' : (a / 1000).toFixed(1) + ' / ' + (z / 1000).toFixed(1) + ' TB';
+    };
     var tile = function (k, n, about, hot) {
       var t = el('div', 'tile' + (hot || n >= 90 ? ' hot' : ''));
       var bar = el('span', 'track'), fill = el('i');
@@ -443,7 +445,7 @@
     tile('cpu', h.cpu_pct, 'load ' + h.load1.toFixed(2) + ' on ' + h.cores + ' cores');
     if (h.gpu) tile('gpu', h.gpu.util_pct, h.gpu.temp_c + '\u00b0C \u00b7 ' + h.gpu.mem_pct.toFixed(0) + '% vram');
     tile('memory', h.mem_pct, used(h.mem_used_gb, h.mem_total_gb));
-    tile('disk', h.disk_pct, h.disk_total_gb ? (h.disk_used_gb / 1000).toFixed(1) + ' / ' + (h.disk_total_gb / 1000).toFixed(1) + ' TB' : 'in use');
+    tile('disk', h.disk_pct, h.disk_total_gb ? used(h.disk_used_gb, h.disk_total_gb) : 'in use');
     /* the backup store: red from 80%, before a full quota fails the nightly job */
     var b = h.backup;
     if (b) tile('backup', b.used_pct, used(b.used_gb, b.total_gb), b.warn);

@@ -2044,3 +2044,21 @@ dialog h2:not(:first-child) {
     display: none;
   }
 }
+
+/* nothing beside the tabs may be squeezed, and a highlight needs a little room on its left */
+.sub-nav {
+  padding-left: 1ch;
+}
+.lbl,
+.chip {
+  flex: none;
+}
+@media (max-width: 899px) {
+  .sub-nav {
+    padding-inline: 1ch;
+    margin-inline: -1ch;
+  }
+  .ls em {
+    white-space: normal;
+  }
+}
