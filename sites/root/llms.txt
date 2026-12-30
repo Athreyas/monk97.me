@@ -32,8 +32,8 @@ private home lab he writes about.
   dashboard for Linux.
 - [Squirreel](https://github.com/Athreyas/Squirreel) — saves Apple TV
   purchases to your own storage, from a Mac.
-- [Claudible](https://github.com/Athreyas/claudible) — reads Claude Code's
-  replies aloud on a Mac, in Rust.
+- [Sezit](https://github.com/Athreyas/sezit), formerly Claudible — reads Claude
+  Code's replies aloud on a Mac.
 - [Home GPU server](https://monk97.me/writing/inference) — local AI models on
   one 16 GB card.
 - [lab.monk97.me](https://lab.monk97.me) — status page for the home lab.
@@ -52,7 +52,8 @@ private home lab he writes about.
   address-shaped is refused twice and fails closed. Written from public code.
 - [Writing](https://monk97.me/writing/) — the [home lab story](https://monk97.me/writing/home-lab)
   and its eleven-post series (Proxmox, backups, hardware, models, TV);
-  one sign-in for the lab; Lanterm, a lab dashboard; Vault HQ, a notes app;
+  one sign-in for the lab; Lanterm, a lab dashboard; [Sezit](https://monk97.me/writing/sezit),
+  replies read aloud; Vault HQ, a notes app;
   AI courses by level.
 
 ## Contact

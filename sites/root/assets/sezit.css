@@ -1,0 +1,106 @@
+/* Only for /writing/sezit: a reply on the left, what is heard on the right.
+ *
+ * A light passes over each part of the reply and over the words it becomes, together.
+ * It goes round four times and then rests; everything stays readable the whole time. */
+.talk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.talk > div {
+  padding: 0.9em 2ch 1.1em;
+}
+.talk > div + div {
+  border-left: 1px solid var(--rule);
+}
+.talk__cap {
+  display: flex;
+  align-items: center;
+  gap: 1ch;
+  height: 2em;
+  margin-bottom: 0.4em;
+  color: var(--sub);
+}
+.talk__icon {
+  width: 1.7em;
+  height: 1.7em;
+  stroke: var(--lav);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.talk__icon .point {
+  stroke-width: 2.6;
+}
+.talk__line {
+  display: block;
+  color: var(--text);
+  border-radius: var(--radius-chip);
+  margin-inline: -1ch;
+  padding: 0.15em 1ch;
+  overflow-wrap: anywhere;
+}
+.talk__line + .talk__line {
+  margin-top: 0.55em;
+}
+.talk__line--skip {
+  color: var(--faint);
+}
+.talk__line {
+  animation: said 12s var(--ease) 4;
+}
+/* left out without a word, so it never lights up */
+.talk__line--silent {
+  animation: none;
+}
+.t2 {
+  animation-delay: 3s;
+}
+.t3 {
+  animation-delay: 6s;
+}
+.t4 {
+  animation-delay: 9s;
+}
+.talk__icon line:not(.point) {
+  animation: ray 1.5s ease-in-out 34;
+}
+.talk__icon .far {
+  animation-delay: 0.2s;
+}
+@keyframes said {
+  0%,
+  28%,
+  100% {
+    background-color: transparent;
+  }
+  5%,
+  21% {
+    background-color: color-mix(in srgb, var(--lav) 18%, transparent);
+  }
+}
+@keyframes ray {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+/* a picture of one window, about as large as the window is */
+.cs__photo--window {
+  max-width: 600px;
+}
+@media (max-width: 899px) {
+  .talk {
+    grid-template-columns: 1fr;
+  }
+  .talk > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+}

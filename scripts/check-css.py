@@ -62,5 +62,5 @@ def check(site_dir, *css_names):
 
 print("css sanity")
 check('sites/lab', 'site.css', 'lab.css')
-check('sites/root', 'site.css')
+check('sites/root', 'site.css', 'sezit.css')
 sys.exit(FAIL)
