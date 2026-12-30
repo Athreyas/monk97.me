@@ -2045,9 +2045,10 @@ dialog h2:not(:first-child) {
   }
 }
 
-/* nothing beside the tabs may be squeezed, and a highlight needs a little room on its left */
+/* nothing beside the tabs may be squeezed, and a highlight needs a little room on each side */
 .sub-nav {
-  padding-left: 1ch;
+  padding-inline: 1ch;
+  margin-right: -1ch;
 }
 .lbl,
 .chip {
