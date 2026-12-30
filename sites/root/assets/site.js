@@ -39,7 +39,24 @@
     ['projects', '/projects/', 'things built on the side']
   ];
   var HOME = function () { return (window.__site && window.__site.home) || ''; };   /* another host, or this one */
-  var address = function (p) { return /^https:/.test(p[1]) ? p[1] : HOME() + p[1]; };
+  var address = function (p) { return stay(/^https:/.test(p[1]) ? p[1] : HOME() + p[1]); };
+
+  /* A preview is two addresses too, named after its branch. Links between the
+   * site and the lab lead to the live ones, so on a preview they are turned to
+   * its other half. Anywhere else this does nothing. */
+  var preview = /^(.+)\.monk97-(?:root|lab)\.pages\.dev$/.exec(location.hostname);
+  if (preview && /^[0-9a-f]{8}$/.test(preview[1])) preview = null;      /* one upload, not a branch */
+  var stay = function (url) {
+    return !preview ? url : url.replace(/^https:\/\/(lab\.)?monk97\.me(?=\/|$)/, function (_, lab) {
+      return 'https://' + preview[1] + '.monk97-' + (lab ? 'lab' : 'root') + '.pages.dev';
+    });
+  };
+  if (preview) ['click', 'auxclick'].forEach(function (t) {
+    document.addEventListener(t, function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (a && stay(a.href) !== a.href) a.href = stay(a.href);
+    }, true);
+  });
 
   /* ── theme ─────────────────────────────────────────────────────── */
 
@@ -628,7 +645,7 @@
   };
   var topOf = function (e) { return e.getBoundingClientRect().top - mid.getBoundingClientRect().top + mid.scrollTop; };
   var jump = function (e) { mid.scrollTo({ top: Math.max(0, topOf(e) - 14), behavior: calm() ? 'auto' : 'smooth' }); };
-  var read = $('.read'), asked = 0;
+  var read = $('.read'), asked = 0, chosen = -1;
   var spy = function () {
     asked = 0;
     var end = mid.scrollHeight - mid.clientHeight, at = -1, line = mid.scrollTop + mid.clientHeight * .3;
@@ -638,6 +655,7 @@
       /* on a wide screen the résumé's skills and education sit beside its jobs */
       if (here === 'resume' && wide.matches && at > 1) at = topOf(s[1]) <= line ? 1 : 0;
       else if (here !== 'resume' && end > 0 && mid.scrollTop >= end - 4) at = marks.length - 1;
+      if (chosen > -1) at = chosen;
       marks.forEach(function (a, i) { if (i === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     }
     if (read) {
@@ -648,6 +666,11 @@
   if (marks.length || read) {
     mid.addEventListener('scroll', function () { if (!asked) asked = requestAnimationFrame(spy); }, { passive: true });
     window.addEventListener('resize', spy, { passive: true });
+    /* The one you pick stays lit, even if the page is too short to bring it to the top, until you move on. */
+    marks.forEach(function (a, i) { a.addEventListener('click', function () { chosen = i; spy(); }); });
+    var moved = function () { chosen = -1; };
+    ['wheel', 'touchmove', 'pointerdown'].forEach(function (t) { mid.addEventListener(t, moved, { passive: true }); });
+    window.addEventListener('keydown', moved, true);
     spy();
   }
 
