@@ -32,8 +32,8 @@ private home lab he writes about.
   dashboard for Linux.
 - [Squirreel](https://github.com/Athreyas/Squirreel) — saves Apple TV
   purchases to your own storage, from a Mac.
-- [Claudible](https://github.com/Athreyas/claudible) — reads Claude Code's
-  replies aloud on a Mac, in Rust.
+- [Sezit](https://github.com/Athreyas/sezit), formerly Claudible — reads Claude
+  Code's replies aloud on a Mac.
 - [Home GPU server](https://monk97.me/writing/inference) — local AI models on
   one 16 GB card.
 - [lab.monk97.me](https://lab.monk97.me) — status page for the home lab.
