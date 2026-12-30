@@ -12,6 +12,7 @@ Live: **[monk97.me](https://monk97.me)** · **[lab.monk97.me](https://lab.monk97
     collector/       labpush — runs inside the network, pushes out
     scripts/         local preview, fixture generator, pre-deploy checks
     deploy/lab/      wrangler config for the lab Pages project
+    deploy/names/    resume, writing and projects.monk97.me: short names that lead to the pages
 
 ## How a page is made
 
@@ -81,6 +82,11 @@ pages.
 ## Deploy
 
     (cd deploy/lab && npx wrangler pages deploy --branch=production)
+
+The short names are a small Worker of their own, deployed only when they change
+(`node scripts/check-names.mjs` first):
+
+    (cd deploy/names && npx wrangler deploy)
 
 Run `stamp-assets.py` first — Pages caches assets for four hours, so an
 unstamped deploy serves new markup against stale CSS.
