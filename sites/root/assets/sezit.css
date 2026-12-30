@@ -93,7 +93,7 @@
 }
 /* a picture of one window, about as large as the window is */
 .cs__photo--window {
-  max-width: 640px;
+  max-width: 600px;
 }
 @media (max-width: 899px) {
   .talk {
