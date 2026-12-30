@@ -577,6 +577,16 @@ dialog h2,
 .top p {
   color: var(--sub);
 }
+.total {
+  flex: none;
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--sub);
+}
+.total b {
+  color: var(--text);
+  font-weight: 400;
+}
 .mini a {
   display: flex;
   gap: 1ch;
@@ -812,7 +822,7 @@ html:not(.js) .console {
 }
 .group h2 {
   display: grid;
-  grid-template-columns: 1fr 24ch 7ch;
+  grid-template-columns: 1fr 24ch 6ch 7ch;
   gap: 2ch;
   color: var(--c);
   align-items: end;
@@ -833,7 +843,7 @@ html:not(.js) .console {
   width: calc(100% + 1.2ch);
 }
 .group .row {
-  grid-template-columns: 15ch minmax(0, 1fr) 24ch 7ch;
+  grid-template-columns: 15ch minmax(0, 1fr) 24ch 6ch 7ch;
 }
 .lead {
   color: var(--c);
@@ -846,7 +856,8 @@ html:not(.js) .console {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.row time {
+.row time,
+.group .mins {
   color: var(--sub);
   text-align: right;
   white-space: nowrap;
@@ -1663,7 +1674,7 @@ dialog h2:not(:first-child) {
     display: none;
   }
   .group .row {
-    grid-template-columns: 15ch minmax(0, 1fr) 7ch;
+    grid-template-columns: 15ch minmax(0, 1fr) 6ch 7ch;
   }
   .names .row {
     grid-template-columns: auto minmax(0, 1fr);
@@ -1797,7 +1808,8 @@ dialog h2:not(:first-child) {
   .group .row .lead {
     flex: 1 1 20ch;
   }
-  .group .row time {
+  .group .row time,
+  .group .mins {
     order: 1;
   }
   .group .row .t {

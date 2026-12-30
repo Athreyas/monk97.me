@@ -26,7 +26,8 @@ between markers, so there is still nothing to build:
   `scripts/sync-frame.py`. Change them there and run it.
 - A new post: copy a recent one in `sites/root/writing/`, change its head, the
   attributes on `<body>`, the words and the `sub-nav`, add its row to
-  `writing/index.html`, then run the scripts below.
+  `writing/index.html`, then run the scripts below. `scripts/reading-time.py`
+  writes how long it takes to read, there and in the list.
 - The security policy in `_headers` refuses inline styles, so bars and small
   charts are SVG with percentages.
 
