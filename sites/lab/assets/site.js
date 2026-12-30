@@ -84,9 +84,18 @@
 
   /* ── the home page: lines come in, and push the rest up ────────── */
 
-  var lines = $('[data-lines]'), tall = 0;
+  /* On a phone they don't all fit, so there the page opens at the name, and
+   * follows the prompt down only once it has answered something. */
+  var lines = $('[data-lines]'), tall = 0, high = 0, asked = false;
+  var small = window.matchMedia ? window.matchMedia('(max-width: 899px)') : { matches: false };
   var rise = function () {
     if (!lines) return;
+    if (small.matches && !asked) {
+      var up = high - lines.offsetTop;
+      if (tall && up > 0) move(lines, [{ transform: 'translateY(' + up + 'px)' }, { transform: 'none' }], 200);
+      tall = lines.offsetHeight; high = lines.offsetTop;
+      return;
+    }
     var h = lines.offsetHeight, by = Math.min(h - tall, mid.clientHeight);
     if (tall && by > 0) move(lines, [{ transform: 'translateY(' + by + 'px)' }, { transform: 'none' }], 200);
     tall = h;
@@ -110,7 +119,9 @@
       };
       setTimeout(next, 420, 1);
     }
-    window.addEventListener('resize', rise, { passive: true });
+    window.addEventListener('resize', function () {
+      if (!small.matches || !asked || document.activeElement === input) rise();
+    }, { passive: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(rise);
   }
 
@@ -147,7 +158,7 @@
   var print = function (html) {
     out.innerHTML += (out.innerHTML ? '\n' : '') + html;
     out.scrollTop = out.scrollHeight;
-    if (atHome) rise();
+    if (atHome) { asked = true; rise(); }
   };
   var esc = function (s) {
     return String(s).replace(/[<>&]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]; });
