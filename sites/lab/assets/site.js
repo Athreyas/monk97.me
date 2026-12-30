@@ -709,6 +709,10 @@
     if (k === 'g') { stop(); if (list) pick(0, true); return toTop(); }
     if (k === 'G') { stop(); if (list) pick(rows.length - 1, true); return mid.scrollTo({ top: mid.scrollHeight, behavior: smooth }); }
 
+    /* a to d are what stands beside the tabs: the résumé's parts, the lab's views */
+    var sub = 'abcd'.indexOf(k), subs = kind === 'lab' || here === 'resume' ? $$('.sub-nav a, .sub-nav button') : [];
+    if (k.length === 1 && sub > -1 && subs[sub]) { stop(); return subs[sub].click(); }
+
     /* the lab adds its own: view, open or close all, look back */
     if (window.__labKeys && window.__labKeys(k)) return stop();
 

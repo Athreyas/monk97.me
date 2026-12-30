@@ -2028,3 +2028,19 @@ dialog h2:not(:first-child) {
     overflow: visible;
   }
 }
+
+/* the keys beside the tabs: shown where there is a keyboard and room */
+.sub-nav a:hover .key,
+.sub-nav .chip:hover .key {
+  color: var(--blue);
+}
+.sub-nav [aria-current] .key,
+.sub-nav [aria-pressed="true"] .key {
+  color: inherit;
+  opacity: 0.75;
+}
+@media (max-width: 899px) {
+  .sub-nav .key {
+    display: none;
+  }
+}

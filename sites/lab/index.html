@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
 <script src="/assets/theme.js?v=390ff9fc"></script>
-<link rel="stylesheet" href="/assets/site.css?v=e9e761e7">
-<link rel="stylesheet" href="/assets/lab.css?v=4ddf7535">
+<link rel="stylesheet" href="/assets/site.css?v=2bd3856f">
+<link rel="stylesheet" href="/assets/lab.css?v=bb0468ec">
 </head>
 
 <body data-page="lab" data-tab="lab" data-kind="lab">
@@ -53,6 +53,7 @@
       </div>
       <p class="cats__live" data-stat><span class="beat" aria-hidden="true"></span> <span data-stat-text>CONNECTING…</span> <span class="sub" data-stat-age></span></p>
       <h1>A workshop that reports for duty.</h1>
+      <section data-part data-box id="spec" hidden><h2 class="lab-h">the box</h2><div data-spec hidden></div></section>
       <section data-part data-vit id="vitals"><h2 class="lab-h">vitals <span class="sub" data-up></span></h2><div data-host hidden></div></section>
       <details class="fold" data-part id="services" open>
         <summary><i class="caret" aria-hidden="true"></i><h2 class="lab-h">service health</h2><span class="fold__dots" data-fold-dots aria-hidden="true"></span><span class="fold__line" data-fold-line>loading service health…</span></summary>
@@ -75,7 +76,6 @@
     </div>
     <aside class="side">
       <section data-part><h2>about</h2><p>One tower running a rack of small services, measured every minute, and a Mac Mini beside it where my agents work. Categories, not endpoints — there is nothing addressable on this page.</p></section>
-      <section data-part data-box id="spec" hidden><h2>the box</h2><div data-spec hidden></div></section>
       <section data-part id="architecture"><h2>architecture</h2><p><a class="plain" href="https://monk97.me/writing/architecture">one tower, fourteen guests, a Mac Mini, two ways in <span class="lav">the map ›</span></a></p></section>
       <section data-inc data-part id="incidents" hidden><h2>incidents · last 90 days</h2><div data-inc-list></div></section>
       <section><h2>how</h2><p>How, at the level that is safe to say: a collector inside the network pushes a sanitised summary out to the edge, and this page only ever reads what last landed. Every label is a constant from an allowlist; anything shaped like an address is refused twice, and the whole push fails closed. <a href="https://monk97.me/work/lab-status">The full write-up&nbsp;→</a></p><p>Uptime is measured, not asserted. Incidents are listed because a status page that has never had one is not a status page.</p><p class="cap3">no endpoints published</p></section>
@@ -84,7 +84,7 @@
 </main>
 
 <!-- frame:end -->
-<footer id="foot"><span class="keys"><span class="teal"><b>/</b> prompt</span><span class="lav"><b>h</b> help</span><span class="blue"><b>1-5</b> pages</span><span class="green"><b>v</b> view</span><span class="yellow"><b>o</b> open or close all</span><span class="mauve"><b>← →</b> look back</span></span><span class="est"><span>monk97.me</span> <span>EST. 2026</span></span></footer>
+<footer id="foot"><span class="keys"><span class="teal"><b>/</b> prompt</span><span class="lav"><b>h</b> help</span><span class="blue"><b>1-5</b> pages</span><span class="green"><b>a-d</b> view</span><span class="yellow"><b>o</b> open or close all</span><span class="mauve"><b>← →</b> look back</span></span><span class="est"><span>monk97.me</span> <span>EST. 2026</span></span></footer>
 <div class="console" aria-hidden="true" inert>
 <div class="console__inner"><span class="cap">prompt</span><button type="button" class="x console__esc" data-console-close>close ×</button>
 <div class="console__out" role="log" aria-live="polite"></div>
@@ -92,17 +92,17 @@
 </div>
 <dialog id="help" aria-labelledby="help-h"><button type="button" class="x" data-shut>close ×</button>
 <div class="cols"><div>
-<h2 id="help-h">the keys</h2><dl><dt class="teal">/</dt><dd>Opens the prompt. Esc closes it.</dd><dt class="lav">h</dt><dd>Opens and closes this help.</dd><dt class="blue">1 to 5</dt><dd>The five pages, from left to right.</dd><dt>↑ ↓</dt><dd>Move in a list, or scroll a page.</dd><dt>enter</dt><dd>Opens what is picked in the list.</dd><dt class="mauve">j k</dt><dd>Next and previous part of a long piece. In a list, down and up.</dd><dt class="mauve">g G</dt><dd>The top and the bottom.</dd><dt class="blue">← →</dt><dd>The piece before and the piece after.</dd><dt class="green">v</dt><dd>In the lab: the next way to show the services. ← → look back a day.</dd><dt class="yellow">o</dt><dd>In the lab: opens or closes service health.</dd><dt class="peach">esc</dt><dd>Closes what is open, or goes up one level.</dd></dl>
+<h2 id="help-h">the keys</h2><dl><dt class="teal">/</dt><dd>Opens the prompt. Esc closes it.</dd><dt class="lav">h</dt><dd>Opens and closes this help.</dd><dt class="blue">1 to 5</dt><dd>The five pages, from left to right.</dd><dt>↑ ↓</dt><dd>Move in a list, or scroll a page.</dd><dt>enter</dt><dd>Opens what is picked in the list.</dd><dt class="mauve">j k</dt><dd>Next and previous part of a long piece. In a list, down and up.</dd><dt class="mauve">g G</dt><dd>The top and the bottom.</dd><dt class="blue">← →</dt><dd>The piece before and the piece after.</dd><dt class="green">a to d</dt><dd>What stands beside the tabs: the résumé's parts, or the lab's four views.</dd><dt class="green">v</dt><dd>In the lab: the next view. ← → look back a day.</dd><dt class="yellow">o</dt><dd>In the lab: opens or closes service health.</dd><dt class="peach">esc</dt><dd>Closes what is open, or goes up one level.</dd></dl>
 </div><div>
 <h2>the prompt</h2><dl><dt class="teal">help</dt><dd>Lists every command. <code>man ls</code> explains one.</dd><dt class="teal">ls, cd</dt><dd>The pages, and going to one.</dd><dt class="teal">1 to 5</dt><dd>Then enter: opens that page, like the keys do.</dd><dt class="teal">tab</dt><dd>Completes a command.</dd><dt class="teal">↑ ↓</dt><dd>What you typed before.</dd></dl>
 <h2>at the top</h2><dl><dt>~</dt><dd>Where you are. Every part before the last one is a link.</dd><dt>theme=</dt><dd>Follows your system, or stays light or dark.</dd></dl>
 </div></div></dialog>
 <!-- /frame:end -->
 
-<script src="/assets/status.js?v=68b5adb8" defer></script>
+<script src="/assets/status.js?v=e26ea485" defer></script>
 <script src="/assets/sealed.js?v=29dae2f2" defer></script>
 <script src="/assets/lab.js?v=cd81cb22" defer></script>
 <script src="/assets/doors.js?v=b94fe3ae" defer></script>
-<script src="/assets/site.js?v=db1bef66" defer></script>
+<script src="/assets/site.js?v=e9e2ef5b" defer></script>
 </body>
 </html>

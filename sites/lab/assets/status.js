@@ -450,7 +450,7 @@
     box.appendChild(tiles);
     if (b && b.warn) box.appendChild(el('p', 'red', 'backup store ' + b.used_pct.toFixed(0) + '% full: prune before the nightly job fails'));
     var up = $('[data-up]');
-    if (up) up.textContent = 'up ' + h.uptime_days + ' days' + (h.gpu && h.gpu.model ? ' \u00b7 ' + h.gpu.model : '');
+    if (up) up.textContent = 'up ' + h.uptime_days + ' days';
     box.hidden = false;
   }
 
@@ -581,15 +581,16 @@
     if (!chips) return;
     if (!chips.firstChild) {
       chips.appendChild(el('span', 'lbl', 'view'));
-      VIEWS.forEach(function (v) {
-        var b = el('button', 'chip', v);
-        b.type = 'button';
+      VIEWS.forEach(function (v, i) {
+        var b = el('button', 'chip', v + ' '), k = 'abcd'[i], s = el('span', 'key', '[' + k + ']');
+        s.setAttribute('aria-hidden', 'true'); b.appendChild(s);
+        b.type = 'button'; b.setAttribute('data-v', v); b.setAttribute('aria-keyshortcuts', k);
         b.addEventListener('click', function () { viewSet(v); });
         chips.appendChild(b);
       });
     }
     Array.prototype.forEach.call(chips.children, function (b) {
-      if (b.className !== 'lbl') b.setAttribute('aria-pressed', String(b.textContent === viewGet()));
+      if (b.className !== 'lbl') b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === viewGet()));
     });
   }
   viewChips();

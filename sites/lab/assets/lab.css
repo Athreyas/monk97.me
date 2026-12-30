@@ -602,3 +602,15 @@
 .red {
   color: var(--red);
 }
+
+/* the box: what the machine is, in two short columns above what it is doing */
+.lab .main .spec__grid {
+  grid-template-columns: 9ch minmax(0, 1fr) 9ch minmax(0, 1fr);
+  gap: 0 2ch;
+  margin: 0.3rem 0 1.5rem;
+}
+@media (max-width: 1180px) {
+  .lab .main .spec__grid {
+    grid-template-columns: 9ch minmax(0, 1fr);
+  }
+}
