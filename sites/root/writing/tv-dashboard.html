@@ -6,9 +6,9 @@
 
 <title>From a browser kiosk to a 3 MB TUI — Athreyas</title>
 <meta name="description" content="Putting the home lab's status on the living-room TV: a GPU that would not drive the screen, a status page that had been wrong for ten days, a browser kiosk that kept losing the signal, and the Rust TUI that replaced it.">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#f4f5fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11111b" media="(prefers-color-scheme: dark)">
 
 <link rel="canonical" href="https://monk97.me/writing/tv-dashboard">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -16,30 +16,34 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=ef78b26b">
+<link rel="stylesheet" href="/assets/site.css?v=e9e761e7">
 
 <script src="/assets/theme.js?v=390ff9fc"></script>
 </head>
 
-<body class="is-doc">
+<body data-page="tv-dashboard" data-tab="writing" data-kind="piece">
 
-<main class="doc cs">
+<!-- frame:top -->
+<a class="skip" href="#mid">Skip to the page</a>
+<header id="head">
+  <a class="logo" href="/" aria-label="monk97.me, home"><svg viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><g class="logo__m"><path class="logo__t" d="M5 0h3v1h-3zM4 1h5v1h-5zM4 2h5v1h-5zM5 3h3v1h-3zM1 8h2v1h-2zM10 8h2v1h-2z"/><path class="logo__p" d="M3 4h7v1h-7zM2 5h9v1h-9zM2 6h2v1h-2zM5 6h3v1h-3zM9 6h2v1h-2zM2 7h2v1h-2zM5 7h3v1h-3zM9 7h2v1h-2zM5 8h3v1h-3zM1 9h11v1h-11zM0 10h13v1h-13z"/><rect class="logo__d" x="9.4" y="2.5" width="0.6" height="0.6"/><rect class="logo__d" x="10.4" y="1.3" width="0.85" height="0.85"/><rect class="logo__d" x="11.7" y="0" width="1.1" height="1.1"/></g><path class="logo__l" d="M2 12h9v1h-9z"/></svg></a>
+  <div class="frame"><nav class="path" aria-label="Where you are"><span class="lav" aria-hidden="true">~</span> <a href="/">monk97.me</a><span class="sep">/</span><a href="/writing/">writing</a><span class="sep">/</span><span class="here">tv-dashboard</span></nav>
+    <div class="ctl"><button type="button" class="theme"><span class="theme__k">theme=</span><span class="theme__val">auto</span></button><button type="button" class="pill teal" id="b-prompt"><span>/</span> prompt</button><button type="button" class="pill lavbg" id="b-help" aria-haspopup="dialog"><span>h</span> help</button></div></div>
+  <div class="bar"><nav class="tabs" aria-label="Pages">
+    <a href="/" aria-keyshortcuts="1">home <span class="key" aria-hidden="true">[1]</span></a>
+    <a href="/resume" aria-keyshortcuts="2">résumé <span class="key" aria-hidden="true">[2]</span></a>
+    <a href="https://lab.monk97.me/" aria-keyshortcuts="3">lab <span class="key" aria-hidden="true">[3]</span></a>
+    <a href="/writing/" aria-current="true" aria-keyshortcuts="4">writing <span class="key" aria-hidden="true">[4]</span></a>
+    <a href="/projects/" aria-keyshortcuts="5">projects <span class="key" aria-hidden="true">[5]</span></a>
+  </nav><div class="sub-nav"><a href="/writing/inference" title="One GPU, three containers, one owner"><span class="arrow">‹ </span>inference</a><b>part 9 of 10</b><a href="/writing/tv-quick-start" title="A TV that took a minute and a half to turn on">tv-quick-start<span class="arrow"> ›</span></a></div></div>
+</header>
+<!-- /frame:top -->
 
-  <header class="rail">
-    <div class="rail__inner">
-      <div class="rail__path"><span class="sigil" aria-hidden="true">~</span><a class="rail__up" href="/">monk97.me</a><span class="rail__sep" aria-hidden="true">/</span><a class="rail__up" href="/writing/">writing</a><span class="rail__sep" aria-hidden="true">/</span><span class="rail__seg">tv-dashboard</span></div>
-      <button type="button" class="theme">theme=<span class="theme__val">auto</span></button>
-    </div>
-  </header>
-
-  <h1 class="doc__name">From a browser kiosk to a 3 MB TUI.</h1>
-  <p class="doc__role">Part 9 · the living-room screen</p>
-  <div class="cs__meta">
-    <span>2026-10-25</span>
-    <span>home lab series · part 9 of 10</span>
-  </div>
-
-  <p>
+<main id="mid" tabindex="-1">
+  <div class="page two piece">
+<div class="main"><p class="role">Part 9 · the living-room screen</p><h1>From a browser kiosk to a 3 MB TUI.</h1><div class="meta"><span>2026-10-25</span>
+<span>home lab series · part 9 of 10</span></div>
+<article class="cs"><p>
     The lab machine moved next to the living-room TV, which already had an
     Apple TV on one input. The idea was simple: switch to the other input and
     see, at a glance, whether everything in the lab is up. Getting there took
@@ -48,32 +52,31 @@
     was a terminal UI written in Rust, which uses 3 MB of memory and has not
     dropped the picture so far.
   </p>
-
-  <h2 class="doc__h" id="signal" data-toc>NO SIGNAL</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="signal">no signal</h2>
+<p>
     The card is the slot-powered RTX PRO 2000 from <a href="/writing/gpu">part 5</a>.
     It has only mini-DisplayPort outputs, so the TV is on the end of a passive
     mini-DP (Thunderbolt) to HDMI cable. That cable had worked on a monitor.
     On the TV: nothing.
   </p>
-  <p>
+<p>
     Two separate problems turned up. The first was software. Since the
     Proxmox install (<a href="/writing/proxmox">part 2</a>), the NVIDIA
     driver's display module had been blacklisted, so the only picture the
     host could ever make was the motherboard firmware's boot framebuffer:
-    1024&times;768, lit once at power-on, and blind to anything plugged in
-    later. Many TVs refuse 1024&times;768 over HDMI outright.
+    1024×768, lit once at power-on, and blind to anything plugged in
+    later. Many TVs refuse 1024×768 over HDMI outright.
   </p>
-  <p class="cs__cap">ON THE HOST: CHECK WHAT IS DRIVING THE SCREEN</p>
-  <pre class="cs__code">cat /etc/modprobe.d/*nvidia*            <span class="c"># blacklist nvidia_drm   &lt;- there it is</span>
+<p class="cs__cap">on the host: check what is driving the screen</p>
+<pre class="cs__code">cat /etc/modprobe.d/*nvidia*            <span class="c"># blacklist nvidia_drm   &lt;- there it is</span>
 cat /proc/fb                            <span class="c"># 0 simpledrmdrmfb     &lt;- the firmware's framebuffer</span>
 for c in /sys/class/drm/card*-*; do echo "$(basename $c) $(cat $c/status)"; done</pre>
-  <p class="cs__cap">ON THE HOST: LET THE DRIVER OWN THE CONSOLE</p>
-  <pre class="cs__code">echo 'options nvidia-drm modeset=1 fbdev=1' &gt; /etc/modprobe.d/nvidia-drm.conf
+<p class="cs__cap">on the host: let the driver own the console</p>
+<pre class="cs__code">echo 'options nvidia-drm modeset=1 fbdev=1' &gt; /etc/modprobe.d/nvidia-drm.conf
 echo nvidia_drm &gt; /etc/modules-load.d/nvidia-drm.conf
 mv /etc/modprobe.d/blacklist-nvidia-drm.conf /root/      <span class="c"># keep it, just in case</span>
 update-initramfs -u</pre>
-  <p>
+<p>
     With mode-setting on, the driver owns the text console and follows
     displays as they come and go. The second problem was physical. Through a
     passive adapter, this TV's "I'm here" signal (hot-plug detect) flickers.
@@ -81,25 +84,24 @@ update-initramfs -u</pre>
     on the right input, then <code>connected</code> a few minutes later.
     Asking the GPU to look again usually found it:
   </p>
-  <pre class="cs__code">echo detect &gt; /sys/class/drm/card1-DP-3/status
+<pre class="cs__code">echo detect &gt; /sys/class/drm/card1-DP-3/status
 cat /sys/class/drm/card1-DP-3/status     <span class="c"># connected</span></pre>
-  <p>
+<p>
     That became a small timer that probes again every 20 seconds whenever
     nothing reads connected. The proper fix is an active adapter, which
     makes its own signal instead of passing the TV's through. It is on the
     shopping list.
   </p>
-
-  <h2 class="doc__h" id="lied" data-toc>THE STATUS PAGE THAT LIED</h2>
-  <p>
-    While checking the public <a href="https://lab.monk97.me">status page</a>,
+<h2 class="doc__h" data-toc="" id="lied">the status page that lied</h2>
+<p>
+    While checking the public <a href="https://lab.monk97.me/">status page</a>,
     the GPU services showed as down, and had for ten days. Nothing was
     broken. In <a href="/writing/inference">part 8</a> the model server and
     the chat front end moved to new containers, but two monitors still
     pointed at the old addresses. They had been faithfully reporting an empty
     container ever since.
   </p>
-  <p>
+<p>
     The fix kept the monitor names, so the public page and the history
     stayed intact, and changed only the targets. It also added pings for the
     new containers. The red stretch stays in the 90-day bars: it is what was
@@ -107,9 +109,8 @@ cat /sys/class/drm/card1-DP-3/status     <span class="c"># connected</span></pre
     nothing to learn: when a service moves, its monitor moves in the same
     change.
   </p>
-
-  <h2 class="doc__h" id="kiosk" data-toc>FIRST TRY: A WEB PAGE IN A KIOSK</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="kiosk">first try: a web page in a kiosk</h2>
+<p>
     The obvious build was a full-screen browser on the host's console:
     <code>cage</code>, a compositor that runs exactly one window, around
     Firefox in kiosk mode. It started on the TV whenever a screen was
@@ -117,17 +118,17 @@ cat /sys/class/drm/card1-DP-3/status     <span class="c"># connected</span></pre
     needed scrolling, so I wrote a single-screen page against the same
     status-page API: every service as a tile with a status dot, its 24-hour
     uptime and its last 40 checks, plus a "needs attention" panel. It fitted
-    1920&times;1080 exactly and looked good.
+    1920×1080 exactly and looked good.
   </p>
-  <p>
+<p>
     It also failed in three ways that turned out to share one cause:
   </p>
-  <ul>
-    <li><strong>The TV went blank after a while</strong>, every time right after the kiosk restarted.</li>
-    <li><strong>Ctrl+Alt+F2 did nothing.</strong> The console switched underneath, but the screen kept showing the page.</li>
-    <li><strong>A workaround made it worse.</strong> A hotkey daemon that stopped the kiosk for a login prompt and started it again lost the TV completely after a few round trips.</li>
-  </ul>
-  <p>
+<ul>
+<li><strong>The TV went blank after a while</strong>, every time right after the kiosk restarted.</li>
+<li><strong>Ctrl+Alt+F2 did nothing.</strong> The console switched underneath, but the screen kept showing the page.</li>
+<li><strong>A workaround made it worse.</strong> A hotkey daemon that stopped the kiosk for a login prompt and started it again lost the TV completely after a few round trips.</li>
+</ul>
+<p>
     Every hand-off between the compositor and the text console makes the
     GPU re-train the link to the display, and this TV, behind a passive
     adapter, often does not lock back on. Forcing the port "on" was worse:
@@ -135,17 +136,16 @@ cat /sys/class/drm/card1-DP-3/status     <span class="c"># connected</span></pre
     passive adapter cannot turn into HDMI. The kiosk also cost about 1.6 GB
     of RAM and 300 MB of graphics memory to draw a status page.
   </p>
-
-  <h2 class="doc__h" id="tui" data-toc>SECOND TRY: TOWERVIEW</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="tui">second try: towerview</h2>
+<p>
     The text console itself had been reliable all along. When nothing takes
     the display away, nothing re-trains. So the dashboard moved onto the
     console: <strong>towerview</strong>, a terminal UI in Rust built on
     <code>ratatui</code>. It logs in automatically on the first console as a
     locked-down user and draws one screen:
   </p>
-  <p class="cs__cap">TOWERVIEW, ONE FRAME (THE COMPACT 120&times;33 LAYOUT)</p>
-  <pre class="cs__code">╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+<p class="cs__cap">towerview, one frame (the compact 120×33 layout)</p>
+<pre class="cs__code">╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ arttower  ·  lab   ALL 24 UP                  ● 24 up   ● 0 down   ● 0 pending              Sun 25 Oct  15:19   ↻ 0s │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ╭ ● host ───────── up 2h 49m ╮╭ ● gpu ─────── RTX PRO 2000 ╮╭ ● storage · network ───────╮╭ ● guests ─── 14/14 running ╮
@@ -178,7 +178,7 @@ cat /sys/class/drm/card1-DP-3/status     <span class="c"># connected</span></pre
 │ ● 13:58 started omarchy-desktop (108)    ● 12:31 started open-webui (113)    ● 12:31 started inference (112)         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
   s root shell     r redraw     ctrl+alt+f2 root login     ctrl+alt+f1 back to towerview                                </pre>
-  <p>
+<p>
     It shows the same Uptime Kuma data as the web page, plus what a browser
     page could not easily see. Host CPU, memory, load and temperature come
     straight from <code>/proc</code>. GPU load, memory, temperature and
@@ -187,8 +187,8 @@ cat /sys/class/drm/card1-DP-3/status     <span class="c"># connected</span></pre
     guest list, and a bottom strip of recent activity: backups and guest
     starts from the Proxmox task log, and pushes to this site's repository.
   </p>
-  <p class="cs__cap">ON THE HOST: THE FIRST CONSOLE LOGS STRAIGHT INTO IT</p>
-  <pre class="cs__code"><span class="c"># /etc/systemd/system/getty@tty1.service.d/autologin.conf</span>
+<p class="cs__cap">on the host: the first console logs straight into it</p>
+<pre class="cs__code"><span class="c"># /etc/systemd/system/getty@tty1.service.d/autologin.conf</span>
 [Service]
 ExecStart=
 ExecStart=-/sbin/agetty --autologin kiosk --noclear --noissue %I $TERM
@@ -199,7 +199,7 @@ usermod -s /usr/local/bin/towerview kiosk
 <span class="c"># /etc/sudoers.d/towerview: guest lists and the task log, nothing more</span>
 kiosk ALL=(root) NOPASSWD: /usr/sbin/pct list, /usr/sbin/qm list, \
     /usr/bin/pvesh get /nodes/arttower/tasks --limit 50 --output-format json</pre>
-  <p>
+<p>
     The host has no Rust toolchain and does not need one. The binary is built
     in a throwaway <code>rust:alpine</code> container on the inference box,
     which already runs Docker, as a single static file. A
@@ -207,27 +207,27 @@ kiosk ALL=(root) NOPASSWD: /usr/sbin/pct list, /usr/sbin/qm list, \
     which is how the layout was checked at the TV's exact size before each
     deploy (and how the frame above was made).
   </p>
-  <p>
-    Two console details mattered. Terminus Bold at 12&times;24 gives a
-    160&times;45 grid at 1080p, readable from the sofa and roomy enough to
+<p>
+    Two console details mattered. Terminus Bold at 12×24 gives a
+    160×45 grid at 1080p, readable from the sofa and roomy enough to
     breathe. And the Linux console draws bold text in the <em>bright</em>
     palette slot, so the first version's bold headings came out in colours
     I never chose. Now nothing is bold (the font already is), and the
     program paints the console's sixteen colours itself.
   </p>
-  <div class="cs__table">
-    <table>
-      <thead><tr><th>MEASURED</th><th>BROWSER KIOSK</th><th>TOWERVIEW</th></tr></thead>
-      <tbody>
-        <tr class="is-pick"><td>memory</td><td>~1.6 GB</td><td>3.0 MB</td></tr>
-        <tr><td>graphics memory</td><td>~300 MB</td><td>none</td></tr>
-        <tr><td>on disk</td><td>Firefox, cage and 72 dependency packages</td><td>one 2.2 MB file</td></tr>
-        <tr><td>switch to a root login</td><td>did not work</td><td>Ctrl+Alt+F2, instant</td></tr>
-        <tr><td>signal drops</td><td>after every restart</td><td>none so far</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p>
+<div class="cs__table">
+<table>
+<thead><tr><th>measured</th><th>browser kiosk</th><th>towerview</th></tr></thead>
+<tbody>
+<tr class="is-pick"><td>memory</td><td>~1.6 GB</td><td>3.0 MB</td></tr>
+<tr><td>graphics memory</td><td>~300 MB</td><td>none</td></tr>
+<tr><td>on disk</td><td>Firefox, cage and 72 dependency packages</td><td>one 2.2 MB file</td></tr>
+<tr><td>switch to a root login</td><td>did not work</td><td>Ctrl+Alt+F2, instant</td></tr>
+<tr><td>signal drops</td><td>after every restart</td><td>none so far</td></tr>
+</tbody>
+</table>
+</div>
+<p>
     Ctrl+Alt+F2 now gives a normal root login and Ctrl+Alt+F1 comes back.
     Both are switches between two text consoles, which the kernel does
     without touching the link. Pressing <code>s</code> inside towerview opens
@@ -236,62 +236,58 @@ kiosk ALL=(root) NOPASSWD: /usr/sbin/pct list, /usr/sbin/qm list, \
     The web page still exists for any browser at home; it is just not what
     the TV shows.
   </p>
-
-  <h2 class="doc__h" id="next" data-toc>WHAT IS LEFT</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="next">what is left</h2>
+<p>
     An active mini-DP to HDMI adapter, so the TV stops dropping its signal at
     all and gains 4K and sound. Beyond that, why a terminal UI beat a web page
     here is a bigger question than one TV, and it gets its own post:
     <a href="/writing/lanterm">towerview became Lanterm</a>, which anyone can
     install.
   </p>
-
-  <h2 class="doc__h" id="ask" data-toc>ASK AN AGENT</h2>
-  <p class="cs__cap">PROMPT: MY SERVER WILL NOT DRIVE THE TV</p>
-  <pre class="cs__prompt">My home server (Proxmox, NVIDIA GPU) shows no picture on a TV connected through a mini-DisplayPort to HDMI cable. Find out why with read-only checks first, and change nothing until I agree.
+<h2 class="doc__h" data-toc="" id="ask">ask an agent</h2>
+<p class="cs__cap">prompt: my server will not drive the TV</p>
+<pre class="cs__prompt">My home server (Proxmox, NVIDIA GPU) shows no picture on a TV connected through a mini-DisplayPort to HDMI cable. Find out why with read-only checks first, and change nothing until I agree.
 
 - Which kernel driver owns the console (/proc/fb, lsmod), and whether nvidia_drm is blacklisted or loaded without modeset.
 - What each GPU output reports (/sys/class/drm/card*-*/status), and whether a re-probe (echo detect) changes it.
 - Whether the cable is a passive or an active adapter, and what that means if I force the output on.
 - What resolution the console uses, and whether a TV would accept it.
 Then propose the smallest fix, and how to make it survive a reboot.</pre>
-
-  <h2 class="doc__h" id="series">THE SERIES</h2>
-  <ol class="series">
-    <li><a href="/writing/raspberry-pi">It started with a Raspberry Pi</a></li>
-    <li><a href="/writing/docker-macvlan">One Ubuntu box and a macvlan network</a></li>
-    <li><a href="/writing/proxmox">Moving to Proxmox, one service per container</a></li>
-    <li><a href="/writing/cpu-upgrade">Four cores to sixteen</a></li>
-    <li><a href="/writing/backups">Sixteen days of backups that weren&#x27;t</a></li>
-    <li><a href="/writing/gpu">Choosing a 70-watt GPU</a></li>
-    <li><a href="/writing/ollama">Twelve cores and most of a GPU</a></li>
-    <li><a href="/writing/with-claude">Building the lab with an agent in the loop</a></li>
-    <li><a href="/writing/inference">One GPU, three containers, one owner</a></li>
-    <li><span aria-current="page">From a browser kiosk to a 3 MB TUI</span></li>
-    <li><a href="/writing/tv-quick-start">A TV that took a minute and a half to turn on</a></li>
-  </ol>
-
-  <div class="doc__foot">
-    <a href="/writing/inference">← One GPU, three containers, one owner</a>
-    <a href="/writing/tv-quick-start">A TV that took a minute and a half to turn on →</a>
-    <span class="foot__keys">press <kbd>/</kbd> for a prompt</span>
+<h2 class="doc__h" id="series">the series</h2>
+<ol class="series">
+<li><a href="/writing/raspberry-pi">It started with a Raspberry Pi</a></li>
+<li><a href="/writing/docker-macvlan">One Ubuntu box and a macvlan network</a></li>
+<li><a href="/writing/proxmox">Moving to Proxmox, one service per container</a></li>
+<li><a href="/writing/cpu-upgrade">Four cores to sixteen</a></li>
+<li><a href="/writing/backups">Sixteen days of backups that weren't</a></li>
+<li><a href="/writing/gpu">Choosing a 70-watt GPU</a></li>
+<li><a href="/writing/ollama">Twelve cores and most of a GPU</a></li>
+<li><a href="/writing/with-claude">Building the lab with an agent in the loop</a></li>
+<li><a href="/writing/inference">One GPU, three containers, one owner</a></li>
+<li><span aria-current="page">From a browser kiosk to a 3 MB TUI</span></li>
+<li><a href="/writing/tv-quick-start">A TV that took a minute and a half to turn on</a></li>
+</ol></article><nav class="around" aria-label="Before and after"><a class="prev" href="/writing/inference">‹ <span>One GPU, three containers, one owner</span></a><a class="next" href="/writing/tv-quick-start"><span>A TV that took a minute and a half to turn on</span> ›</a></nav></div>
+<aside class="side"><div class="stay"><h2>on this page</h2><ol class="toc"><li><a href="#signal">no signal</a></li><li><a href="#lied">the status page that lied</a></li><li><a href="#kiosk">first try: a web page in a kiosk</a></li><li><a href="#tui">second try: towerview</a></li><li><a href="#next">what is left</a></li><li><a href="#ask">ask an agent</a></li></ol><div class="read" aria-hidden="true"><span>read</span><span class="track"><i></i></span><span class="pc">0%</span></div></div></aside>
   </div>
-
 </main>
 
-<div class="console" aria-hidden="true">
-  <div class="console__inner">
-    <div class="console__out" role="log" aria-live="polite"></div>
-    <div class="console__line">
-      <span class="console__sigil" aria-hidden="true">$</span>
-      <input class="console__in" type="text" spellcheck="false" autocomplete="off"
-             autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close.">
-      <button type="button" class="console__esc" data-console-close>esc</button>
-    </div>
-  </div>
+<!-- frame:end -->
+<footer id="foot"><span class="keys"><span class="teal"><b>/</b> prompt</span><span class="lav"><b>h</b> help</span><span class="mauve"><b>j k</b> next part</span><span class="blue"><b>← →</b> other pieces</span><span class="mauve"><b>g G</b> top, bottom</span><span class="peach"><b>esc</b> back</span></span><span class="est"><span>monk97.me</span> <span>EST. 2026</span></span></footer>
+<div class="console" aria-hidden="true" inert>
+<div class="console__inner"><span class="cap">prompt</span><button type="button" class="x console__esc" data-console-close>close ×</button>
+<div class="console__out" role="log" aria-live="polite"></div>
+<div class="console__line"><span class="console__sigil" aria-hidden="true">$</span><input class="console__in" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close."></div></div>
 </div>
+<dialog id="help" aria-labelledby="help-h"><button type="button" class="x" data-shut>close ×</button>
+<div class="cols"><div>
+<h2 id="help-h">the keys</h2><dl><dt class="teal">/</dt><dd>Opens the prompt. Esc closes it.</dd><dt class="lav">h</dt><dd>Opens and closes this help.</dd><dt class="blue">1 to 5</dt><dd>The five pages, from left to right.</dd><dt>↑ ↓</dt><dd>Move in a list, or scroll a page.</dd><dt>enter</dt><dd>Opens what is picked in the list.</dd><dt class="mauve">j k</dt><dd>Next and previous part of a long piece. In a list, down and up.</dd><dt class="mauve">g G</dt><dd>The top and the bottom.</dd><dt class="blue">← →</dt><dd>The piece before and the piece after.</dd><dt class="green">v</dt><dd>In the lab: the next way to show the services. ← → look back a day.</dd><dt class="yellow">o</dt><dd>In the lab: opens or closes service health.</dd><dt class="peach">esc</dt><dd>Closes what is open, or goes up one level.</dd></dl>
+</div><div>
+<h2>the prompt</h2><dl><dt class="teal">help</dt><dd>Lists every command. <code>man ls</code> explains one.</dd><dt class="teal">ls, cd</dt><dd>The pages, and going to one.</dd><dt class="teal">1 to 5</dt><dd>Then enter: opens that page, like the keys do.</dd><dt class="teal">tab</dt><dd>Completes a command.</dd><dt class="teal">↑ ↓</dt><dd>What you typed before.</dd></dl>
+<h2>at the top</h2><dl><dt>~</dt><dd>Where you are. Every part before the last one is a link.</dd><dt>theme=</dt><dd>Follows your system, or stays light or dark.</dd></dl>
+</div></div></dialog>
+<!-- /frame:end -->
 
-<script src="/assets/toc.js?v=2730e92a" defer></script>
-<script src="/assets/site.js?v=ff57d015" defer></script>
+<script src="/assets/doors.js?v=d547d20e" defer></script>
+<script src="/assets/site.js?v=63acc996" defer></script>
 </body>
 </html>

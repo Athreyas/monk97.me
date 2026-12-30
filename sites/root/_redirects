@@ -2,6 +2,10 @@
 /lab   https://lab.monk97.me/  302
 /lab/  https://lab.monk97.me/  302
 
+# selected work is the first group in writing; the case study keeps its address
+/work   /writing/  302
+/work/  /writing/  302
+
 # short enough that LinkedIn shows them as they are (it swaps longer links for lnkd.in)
 /lanterm   /writing/lanterm  302
 /lanterm/  /writing/lanterm  302

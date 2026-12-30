@@ -6,9 +6,9 @@
 
 <title>Building the lab with an agent in the loop — Athreyas</title>
 <meta name="description" content="How an AI coding agent was used across the lab&#x27;s rebuild: audits, runbooks and diagnosis it did well, the wrong assumptions it made, and the steps that stayed with a human.">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#f4f5fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11111b" media="(prefers-color-scheme: dark)">
 
 <link rel="canonical" href="https://monk97.me/writing/with-claude">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -16,48 +16,50 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=ef78b26b">
+<link rel="stylesheet" href="/assets/site.css?v=e9e761e7">
 
 <script src="/assets/theme.js?v=390ff9fc"></script>
 </head>
 
-<body class="is-doc">
+<body data-page="with-claude" data-tab="writing" data-kind="piece">
 
-<main class="doc cs">
+<!-- frame:top -->
+<a class="skip" href="#mid">Skip to the page</a>
+<header id="head">
+  <a class="logo" href="/" aria-label="monk97.me, home"><svg viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><g class="logo__m"><path class="logo__t" d="M5 0h3v1h-3zM4 1h5v1h-5zM4 2h5v1h-5zM5 3h3v1h-3zM1 8h2v1h-2zM10 8h2v1h-2z"/><path class="logo__p" d="M3 4h7v1h-7zM2 5h9v1h-9zM2 6h2v1h-2zM5 6h3v1h-3zM9 6h2v1h-2zM2 7h2v1h-2zM5 7h3v1h-3zM9 7h2v1h-2zM5 8h3v1h-3zM1 9h11v1h-11zM0 10h13v1h-13z"/><rect class="logo__d" x="9.4" y="2.5" width="0.6" height="0.6"/><rect class="logo__d" x="10.4" y="1.3" width="0.85" height="0.85"/><rect class="logo__d" x="11.7" y="0" width="1.1" height="1.1"/></g><path class="logo__l" d="M2 12h9v1h-9z"/></svg></a>
+  <div class="frame"><nav class="path" aria-label="Where you are"><span class="lav" aria-hidden="true">~</span> <a href="/">monk97.me</a><span class="sep">/</span><a href="/writing/">writing</a><span class="sep">/</span><span class="here">with-claude</span></nav>
+    <div class="ctl"><button type="button" class="theme"><span class="theme__k">theme=</span><span class="theme__val">auto</span></button><button type="button" class="pill teal" id="b-prompt"><span>/</span> prompt</button><button type="button" class="pill lavbg" id="b-help" aria-haspopup="dialog"><span>h</span> help</button></div></div>
+  <div class="bar"><nav class="tabs" aria-label="Pages">
+    <a href="/" aria-keyshortcuts="1">home <span class="key" aria-hidden="true">[1]</span></a>
+    <a href="/resume" aria-keyshortcuts="2">résumé <span class="key" aria-hidden="true">[2]</span></a>
+    <a href="https://lab.monk97.me/" aria-keyshortcuts="3">lab <span class="key" aria-hidden="true">[3]</span></a>
+    <a href="/writing/" aria-current="true" aria-keyshortcuts="4">writing <span class="key" aria-hidden="true">[4]</span></a>
+    <a href="/projects/" aria-keyshortcuts="5">projects <span class="key" aria-hidden="true">[5]</span></a>
+  </nav><div class="sub-nav"><a href="/writing/ollama" title="Twelve cores and most of a GPU"><span class="arrow">‹ </span>ollama</a><b>part 7 of 10</b><a href="/writing/inference" title="One GPU, three containers, one owner">inference<span class="arrow"> ›</span></a></div></div>
+</header>
+<!-- /frame:top -->
 
-  <header class="rail">
-    <div class="rail__inner">
-      <div class="rail__path"><span class="sigil" aria-hidden="true">~</span><a class="rail__up" href="/">monk97.me</a><span class="rail__sep" aria-hidden="true">/</span><a class="rail__up" href="/writing/">writing</a><span class="rail__sep" aria-hidden="true">/</span><span class="rail__seg">with-claude</span></div>
-      <button type="button" class="theme">theme=<span class="theme__val">auto</span></button>
-    </div>
-  </header>
-
-  <h1 class="doc__name">Building the lab with an agent in the loop.</h1>
-  <p class="doc__role">Part 7 · how it was done</p>
-  <div class="cs__meta">
-    <span>2026-07 → 2026-10</span>
-    <span>home lab series · part 7 of 10</span>
-  </div>
-
-  <p>
+<main id="mid" tabindex="-1">
+  <div class="page two piece">
+<div class="main"><p class="role">Part 7 · how it was done</p><h1>Building the lab with an agent in the loop.</h1><div class="meta"><span>2026-07 → 2026-10</span>
+<span>home lab series · part 7 of 10</span></div>
+<article class="cs"><p>
     Most of this series was done with Claude Code, Anthropic's coding agent,
     running in a terminal with SSH access to the lab. Not as an oracle, but as
     a fast, tireless pair who reads every log, writes every runbook, and is
     occasionally, confidently wrong. This is how it was used, what it was good
     at, and the mistakes worth knowing about before you try the same.
   </p>
-
-  <h2 class="doc__h" id="loop" data-toc>THE WORKING LOOP</h2>
-  <ul>
-    <li><strong>Read before acting.</strong> The rule is that the agent measures the current state rather than trusting what it was told: <code>pct list</code>, <code>pvesm status</code>, the config files themselves.</li>
-    <li><strong>Plan, then a human says go.</strong> Anything that changes the lab is proposed first, with the commands.</li>
-    <li><strong>Privileged steps stay with a human.</strong> Creating accounts, enabling services, changing user-ID mappings: the agent's own guardrails stop it doing these unattended, so it writes the script and I run it. That turned out to be the right split, not a limitation.</li>
-    <li><strong>Write it down where the next session will find it.</strong> Outcomes go into a runbook in a notes vault synced between machines, so an agent on one laptop picks up exactly where one on another left off.</li>
-  </ul>
-
-  <h2 class="doc__h" id="good-at" data-toc>WHERE IT EARNED ITS KEEP</h2>
-  <p>
-    <strong>The audit.</strong> Before anything moved, the agent inventoried
+<h2 class="doc__h" data-toc="" id="loop">the working loop</h2>
+<ul>
+<li><strong>Read before acting.</strong> The rule is that the agent measures the current state rather than trusting what it was told: <code>pct list</code>, <code>pvesm status</code>, the config files themselves.</li>
+<li><strong>Plan, then a human says go.</strong> Anything that changes the lab is proposed first, with the commands.</li>
+<li><strong>Privileged steps stay with a human.</strong> Creating accounts, enabling services, changing user-ID mappings: the agent's own guardrails stop it doing these unattended, so it writes the script and I run it. That turned out to be the right split, not a limitation.</li>
+<li><strong>Write it down where the next session will find it.</strong> Outcomes go into a runbook in a notes vault synced between machines, so an agent on one laptop picks up exactly where one on another left off.</li>
+</ul>
+<h2 class="doc__h" data-toc="" id="good-at">where it earned its keep</h2>
+<p>
+<strong>The audit.</strong> Before anything moved, the agent inventoried
     the Docker-era machine end to end: hardware from <code>dmidecode</code>
     and <code>lspci</code>, every container, every network, every port. It
     wrote the decision records and the phased migration runbook that
@@ -67,45 +69,43 @@
     20-byte file. <em>Verify the contents, never just the exit code</em> is in
     the runbook because of it.
   </p>
-  <p>
-    <strong>Finding the real error.</strong> When backups had failed for
+<p>
+<strong>Finding the real error.</strong> When backups had failed for
     sixteen days (<a href="/writing/backups">part 4</a>), PBS said only
     "connection error". The agent went to the Proxmox-side task logs, found
     <code>Disk quota exceeded</code>, traced the space to one container's
     re-downloadable files, and proposed the prune, garbage collection and
     alert that fixed it.
   </p>
-  <p>
-    <strong>Diagnosis by measurement.</strong> "Small models feel slow" became,
+<p>
+<strong>Diagnosis by measurement.</strong> "Small models feel slow" became,
     within one conversation, two concrete causes, persistence mode and a
     thread count larger than the core count, each with a before and after
     number (<a href="/writing/ollama">part 6</a>).
   </p>
-  <p>
-    <strong>The boring 80%.</strong> Container creation commands, systemd
+<p>
+<strong>The boring 80%.</strong> Container creation commands, systemd
     units, reverse-proxy entries, DNS records, the generated config that keeps
     the public status page from leaking an address: work that is easy to get
     slightly wrong by hand.
   </p>
-
-  <h2 class="doc__h" id="wrong" data-toc>WHERE IT WAS WRONG</h2>
-  <p>Every one of these was caught, and each one is a pattern worth expecting.</p>
-  <ul>
-    <li><strong>Stale context, trusted.</strong> The agent's standing notes still described the machine as an Ubuntu Docker box weeks after it became a Proxmox host. A separate plan assumed dnsmasq was the DNS server when it had long been replaced by AdGuard Home. Instructions age; the fix is to make the agent measure, not remember.</li>
-    <li><strong>A failed lookup read as an answer.</strong> A certificate-transparency search returned nothing, which was reported as "no certificate exists". The service had returned an HTTP 502. The certificate did exist, and the conclusion drawn from it was wrong.</li>
-    <li><strong>A label believed over the evidence.</strong> A port on the NAS labelled as one media app was serving a different one.</li>
-    <li><strong>Migrations that missed a consumer, twice.</strong> Moving a service to a new address updated the obvious places and missed the proxy's targets one time, and an app's own database, whose saved setting overrides its environment variables, another.</li>
-    <li><strong>Shell quoting.</strong> A password hash containing <code>$</code> signs, written through an unquoted heredoc, was silently mangled by the shell. Use <code>&lt;&lt;'EOF'</code>.</li>
-  </ul>
-
-  <h2 class="doc__h" id="standing" data-toc>STANDING INSTRUCTIONS</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="wrong">where it was wrong</h2>
+<p>Every one of these was caught, and each one is a pattern worth expecting.</p>
+<ul>
+<li><strong>Stale context, trusted.</strong> The agent's standing notes still described the machine as an Ubuntu Docker box weeks after it became a Proxmox host. A separate plan assumed dnsmasq was the DNS server when it had long been replaced by AdGuard Home. Instructions age; the fix is to make the agent measure, not remember.</li>
+<li><strong>A failed lookup read as an answer.</strong> A certificate-transparency search returned nothing, which was reported as "no certificate exists". The service had returned an HTTP 502. The certificate did exist, and the conclusion drawn from it was wrong.</li>
+<li><strong>A label believed over the evidence.</strong> A port on the NAS labelled as one media app was serving a different one.</li>
+<li><strong>Migrations that missed a consumer, twice.</strong> Moving a service to a new address updated the obvious places and missed the proxy's targets one time, and an app's own database, whose saved setting overrides its environment variables, another.</li>
+<li><strong>Shell quoting.</strong> A password hash containing <code>$</code> signs, written through an unquoted heredoc, was silently mangled by the shell. Use <code>&lt;&lt;'EOF'</code>.</li>
+</ul>
+<h2 class="doc__h" data-toc="" id="standing">standing instructions</h2>
+<p>
     Claude Code reads a <code>CLAUDE.md</code> file at the start of every
     session; other agents have their own equivalent. Most of the lessons above
     ended up as a line in one. A version you can adapt for your own lab:
   </p>
-  <p class="cs__cap">CLAUDE.MD FOR A HOME LAB</p>
-  <pre class="cs__prompt"># Home lab: standing instructions
+<p class="cs__cap">CLAUDE.md for a home lab</p>
+<pre class="cs__prompt"># Home lab: standing instructions
 
 ## Where the truth is
 - The runbook at docs/runbook.md describes the lab as it is. Read it first; update it at the end of any session that changed something.
@@ -122,57 +122,54 @@
 - When an address changes, list every consumer first: proxy targets, DNS, app configs, and app databases (saved settings can override env vars).
 - Quote heredocs (&lt;&lt;'EOF') when the content has $ in it.
 - "Up" is not "working": a backup server can answer while every backup fails.</pre>
-
-  <h2 class="doc__h" id="takeaways" data-toc>WHAT I WOULD TELL SOMEONE STARTING</h2>
-  <ul>
-    <li><strong>Give it a runbook to keep.</strong> The agent is only as good as what the next session can read. A living document of the lab's real state beats any amount of conversation history.</li>
-    <li><strong>Make it show the evidence.</strong> "It's fixed" is not an answer; the command and its output are.</li>
-    <li><strong>Treat an empty result as a question.</strong> No output, a 200 with an empty body, a 502: none of them mean "there is nothing there".</li>
-    <li><strong>Keep the dangerous steps human.</strong> Not because the agent is reckless, but because a person running the command reads it.</li>
-  </ul>
-  <p>
+<h2 class="doc__h" data-toc="" id="takeaways">what I would tell someone starting</h2>
+<ul>
+<li><strong>Give it a runbook to keep.</strong> The agent is only as good as what the next session can read. A living document of the lab's real state beats any amount of conversation history.</li>
+<li><strong>Make it show the evidence.</strong> "It's fixed" is not an answer; the command and its output are.</li>
+<li><strong>Treat an empty result as a question.</strong> No output, a 200 with an empty body, a 502: none of them mean "there is nothing there".</li>
+<li><strong>Keep the dangerous steps human.</strong> Not because the agent is reckless, but because a person running the command reads it.</li>
+</ul>
+<p>
     It did not make the lab smarter than I could have; it made it faster to
     get to the same place, and better documented than I would have bothered
     with alone. This series is part of that documentation. It starts at
     <a href="/writing/docker-macvlan">part 1</a>.
   </p>
-
-  <h2 class="doc__h" id="series">THE SERIES</h2>
-  <ol class="series">
-    <li><a href="/writing/raspberry-pi">It started with a Raspberry Pi</a></li>
-    <li><a href="/writing/docker-macvlan">One Ubuntu box and a macvlan network</a></li>
-    <li><a href="/writing/proxmox">Moving to Proxmox, one service per container</a></li>
-    <li><a href="/writing/cpu-upgrade">Four cores to sixteen</a></li>
-    <li><a href="/writing/backups">Sixteen days of backups that weren&#x27;t</a></li>
-    <li><a href="/writing/gpu">Choosing a 70-watt GPU</a></li>
-    <li><a href="/writing/ollama">Twelve cores and most of a GPU</a></li>
-    <li><span aria-current="page">Building the lab with an agent in the loop</span></li>
-    <li><a href="/writing/inference">One GPU, three containers, one owner</a></li>
-    <li><a href="/writing/tv-dashboard">From a browser kiosk to a 3 MB TUI</a></li>
-    <li><a href="/writing/tv-quick-start">A TV that took a minute and a half to turn on</a></li>
-  </ol>
-
-  <div class="doc__foot">
-    <a href="/writing/ollama">← Twelve cores and most of a GPU</a>
-    <a href="/writing/inference">One GPU, three containers, one owner →</a>
-    <span class="foot__keys">press <kbd>/</kbd> for a prompt</span>
+<h2 class="doc__h" id="series">the series</h2>
+<ol class="series">
+<li><a href="/writing/raspberry-pi">It started with a Raspberry Pi</a></li>
+<li><a href="/writing/docker-macvlan">One Ubuntu box and a macvlan network</a></li>
+<li><a href="/writing/proxmox">Moving to Proxmox, one service per container</a></li>
+<li><a href="/writing/cpu-upgrade">Four cores to sixteen</a></li>
+<li><a href="/writing/backups">Sixteen days of backups that weren't</a></li>
+<li><a href="/writing/gpu">Choosing a 70-watt GPU</a></li>
+<li><a href="/writing/ollama">Twelve cores and most of a GPU</a></li>
+<li><span aria-current="page">Building the lab with an agent in the loop</span></li>
+<li><a href="/writing/inference">One GPU, three containers, one owner</a></li>
+<li><a href="/writing/tv-dashboard">From a browser kiosk to a 3 MB TUI</a></li>
+<li><a href="/writing/tv-quick-start">A TV that took a minute and a half to turn on</a></li>
+</ol></article><nav class="around" aria-label="Before and after"><a class="prev" href="/writing/ollama">‹ <span>Twelve cores and most of a GPU</span></a><a class="next" href="/writing/inference"><span>One GPU, three containers, one owner</span> ›</a></nav></div>
+<aside class="side"><div class="stay"><h2>on this page</h2><ol class="toc"><li><a href="#loop">the working loop</a></li><li><a href="#good-at">where it earned its keep</a></li><li><a href="#wrong">where it was wrong</a></li><li><a href="#standing">standing instructions</a></li><li><a href="#takeaways">what I would tell someone starting</a></li></ol><div class="read" aria-hidden="true"><span>read</span><span class="track"><i></i></span><span class="pc">0%</span></div></div></aside>
   </div>
-
 </main>
 
-<div class="console" aria-hidden="true">
-  <div class="console__inner">
-    <div class="console__out" role="log" aria-live="polite"></div>
-    <div class="console__line">
-      <span class="console__sigil" aria-hidden="true">$</span>
-      <input class="console__in" type="text" spellcheck="false" autocomplete="off"
-             autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close.">
-      <button type="button" class="console__esc" data-console-close>esc</button>
-    </div>
-  </div>
+<!-- frame:end -->
+<footer id="foot"><span class="keys"><span class="teal"><b>/</b> prompt</span><span class="lav"><b>h</b> help</span><span class="mauve"><b>j k</b> next part</span><span class="blue"><b>← →</b> other pieces</span><span class="mauve"><b>g G</b> top, bottom</span><span class="peach"><b>esc</b> back</span></span><span class="est"><span>monk97.me</span> <span>EST. 2026</span></span></footer>
+<div class="console" aria-hidden="true" inert>
+<div class="console__inner"><span class="cap">prompt</span><button type="button" class="x console__esc" data-console-close>close ×</button>
+<div class="console__out" role="log" aria-live="polite"></div>
+<div class="console__line"><span class="console__sigil" aria-hidden="true">$</span><input class="console__in" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close."></div></div>
 </div>
+<dialog id="help" aria-labelledby="help-h"><button type="button" class="x" data-shut>close ×</button>
+<div class="cols"><div>
+<h2 id="help-h">the keys</h2><dl><dt class="teal">/</dt><dd>Opens the prompt. Esc closes it.</dd><dt class="lav">h</dt><dd>Opens and closes this help.</dd><dt class="blue">1 to 5</dt><dd>The five pages, from left to right.</dd><dt>↑ ↓</dt><dd>Move in a list, or scroll a page.</dd><dt>enter</dt><dd>Opens what is picked in the list.</dd><dt class="mauve">j k</dt><dd>Next and previous part of a long piece. In a list, down and up.</dd><dt class="mauve">g G</dt><dd>The top and the bottom.</dd><dt class="blue">← →</dt><dd>The piece before and the piece after.</dd><dt class="green">v</dt><dd>In the lab: the next way to show the services. ← → look back a day.</dd><dt class="yellow">o</dt><dd>In the lab: opens or closes service health.</dd><dt class="peach">esc</dt><dd>Closes what is open, or goes up one level.</dd></dl>
+</div><div>
+<h2>the prompt</h2><dl><dt class="teal">help</dt><dd>Lists every command. <code>man ls</code> explains one.</dd><dt class="teal">ls, cd</dt><dd>The pages, and going to one.</dd><dt class="teal">1 to 5</dt><dd>Then enter: opens that page, like the keys do.</dd><dt class="teal">tab</dt><dd>Completes a command.</dd><dt class="teal">↑ ↓</dt><dd>What you typed before.</dd></dl>
+<h2>at the top</h2><dl><dt>~</dt><dd>Where you are. Every part before the last one is a link.</dd><dt>theme=</dt><dd>Follows your system, or stays light or dark.</dd></dl>
+</div></div></dialog>
+<!-- /frame:end -->
 
-<script src="/assets/toc.js?v=2730e92a" defer></script>
-<script src="/assets/site.js?v=ff57d015" defer></script>
+<script src="/assets/doors.js?v=d547d20e" defer></script>
+<script src="/assets/site.js?v=63acc996" defer></script>
 </body>
 </html>

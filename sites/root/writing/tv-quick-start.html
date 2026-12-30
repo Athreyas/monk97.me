@@ -6,9 +6,9 @@
 
 <title>A TV that took a minute and a half to turn on — Athreyas</title>
 <meta name="description" content="A 2017 Vizio smart TV that took up to a minute and a half to turn on. There is no custom firmware to flash, so the fix was one setting found through the TV's local API, plus two keys on the lab dashboard that switch its inputs.">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#f4f5fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11111b" media="(prefers-color-scheme: dark)">
 
 <link rel="canonical" href="https://monk97.me/writing/tv-quick-start">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -16,31 +16,35 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=ef78b26b">
+<link rel="stylesheet" href="/assets/site.css?v=e9e761e7">
 
 <script src="/assets/theme.js?v=390ff9fc"></script>
 </head>
 
-<body class="is-doc">
+<body data-page="tv-quick-start" data-tab="writing" data-kind="piece">
 
-<main class="doc cs">
+<!-- frame:top -->
+<a class="skip" href="#mid">Skip to the page</a>
+<header id="head">
+  <a class="logo" href="/" aria-label="monk97.me, home"><svg viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><g class="logo__m"><path class="logo__t" d="M5 0h3v1h-3zM4 1h5v1h-5zM4 2h5v1h-5zM5 3h3v1h-3zM1 8h2v1h-2zM10 8h2v1h-2z"/><path class="logo__p" d="M3 4h7v1h-7zM2 5h9v1h-9zM2 6h2v1h-2zM5 6h3v1h-3zM9 6h2v1h-2zM2 7h2v1h-2zM5 7h3v1h-3zM9 7h2v1h-2zM5 8h3v1h-3zM1 9h11v1h-11zM0 10h13v1h-13z"/><rect class="logo__d" x="9.4" y="2.5" width="0.6" height="0.6"/><rect class="logo__d" x="10.4" y="1.3" width="0.85" height="0.85"/><rect class="logo__d" x="11.7" y="0" width="1.1" height="1.1"/></g><path class="logo__l" d="M2 12h9v1h-9z"/></svg></a>
+  <div class="frame"><nav class="path" aria-label="Where you are"><span class="lav" aria-hidden="true">~</span> <a href="/">monk97.me</a><span class="sep">/</span><a href="/writing/">writing</a><span class="sep">/</span><span class="here">tv-quick-start</span></nav>
+    <div class="ctl"><button type="button" class="theme"><span class="theme__k">theme=</span><span class="theme__val">auto</span></button><button type="button" class="pill teal" id="b-prompt"><span>/</span> prompt</button><button type="button" class="pill lavbg" id="b-help" aria-haspopup="dialog"><span>h</span> help</button></div></div>
+  <div class="bar"><nav class="tabs" aria-label="Pages">
+    <a href="/" aria-keyshortcuts="1">home <span class="key" aria-hidden="true">[1]</span></a>
+    <a href="/resume" aria-keyshortcuts="2">résumé <span class="key" aria-hidden="true">[2]</span></a>
+    <a href="https://lab.monk97.me/" aria-keyshortcuts="3">lab <span class="key" aria-hidden="true">[3]</span></a>
+    <a href="/writing/" aria-current="true" aria-keyshortcuts="4">writing <span class="key" aria-hidden="true">[4]</span></a>
+    <a href="/projects/" aria-keyshortcuts="5">projects <span class="key" aria-hidden="true">[5]</span></a>
+  </nav><div class="sub-nav"><a href="/writing/tv-dashboard" title="From a browser kiosk to a 3 MB TUI"><span class="arrow">‹ </span>tv-dashboard</a><b>part 10 of 10</b></div></div>
+</header>
+<!-- /frame:top -->
 
-  <header class="rail">
-    <div class="rail__inner">
-      <div class="rail__path"><span class="sigil" aria-hidden="true">~</span><a class="rail__up" href="/">monk97.me</a><span class="rail__sep" aria-hidden="true">/</span><a class="rail__up" href="/writing/">writing</a><span class="rail__sep" aria-hidden="true">/</span><span class="rail__seg">tv-quick-start</span></div>
-      <button type="button" class="theme">theme=<span class="theme__val">auto</span></button>
-    </div>
-  </header>
-
-  <h1 class="doc__name">A TV that took a minute and a half to turn on.</h1>
-  <p class="doc__role">Part 10 · the screen itself</p>
-  <div class="cs__meta">
-    <span>2026-11-09</span>
-    <span>home lab series · part 10 of 10</span>
-  </div>
-
-  <p>
-    <a href="/writing/tv-dashboard">Part 9</a> put the lab's status on the
+<main id="mid" tabindex="-1">
+  <div class="page two piece">
+<div class="main"><p class="role">Part 10 · the screen itself</p><h1>A TV that took a minute and a half to turn on.</h1><div class="meta"><span>2026-11-09</span>
+<span>home lab series · part 10 of 10</span></div>
+<article class="cs"><p>
+<a href="/writing/tv-dashboard">Part 9</a> put the lab's status on the
     living-room TV. The TV itself was the slow part. It is a 2017 Vizio
     M-Series (M50-E1) running Vizio's SmartCast software. Turning it on took
     between one and one and a half minutes, and switching between the Apple TV
@@ -48,14 +52,13 @@
     The TV had been factory-reset recently, so years of leftover apps were not
     the cause.
   </p>
-  <p>
+<p>
     I had seen videos of people wiping a smart TV and flashing a lighter
     system onto it, and that was the first idea. It ended as one setting
     changed through the TV's own API, plus two new keys on the dashboard.
   </p>
-
-  <h2 class="doc__h" id="flash" data-toc>NO FIRMWARE TO FLASH</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="flash">no firmware to flash</h2>
+<p>
     The flashing videos are mostly about LG's webOS, which has an active
     rooting community, or about plugging a small computer into a spare HDMI
     port. For Vizio's SmartCast I found nothing comparable: no custom
@@ -64,63 +67,61 @@
     something else onto the TV risks a dead TV, with nothing better to run
     on it anyway.
   </p>
-  <p>
+<p>
     It does not need a new system, though. The Apple TV and the lab machine
     already do the "smart" part. The goal shifted to making the TV behave
     like a screen: come on fast, go to the right input, and do nothing else
     in the background.
   </p>
-
-  <h2 class="doc__h" id="api" data-toc>THE TV HAS AN API</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="api">the TV has an API</h2>
+<p>
     SmartCast TVs answer HTTPS on port 7345: the API that Vizio's phone app
     uses. It has a self-signed certificate, hence <code>-k</code>. One
     endpoint needs no login and reports the model and firmware. That is how
     this turned out to be an M-Series, not the P-Series I had assumed:
   </p>
-  <p class="cs__cap">FROM A LAPTOP ON THE LAN: WHAT IS THIS TV?</p>
-  <pre class="cs__code">dns-sd -B _viziocast._tcp local                 <span class="c"># find it (macOS); avahi-browse on Linux</span>
+<p class="cs__cap">from a laptop on the LAN: what is this TV?</p>
+<pre class="cs__code">dns-sd -B _viziocast._tcp local                 <span class="c"># find it (macOS); avahi-browse on Linux</span>
 curl -sk https://192.168.1.50:7345/state/device/deviceinfo \
   | jq '.ITEMS[0].VALUE | {MODEL_NAME, SERIES: .SYSTEM_INFO.SERIES, VERSION: .SYSTEM_INFO.VERSION}'</pre>
-  <p>
+<p>
     Settings need a token. You get one by pairing, the same way the phone app
     does: ask to pair, the TV shows a four-digit PIN, and you send the PIN
     back.
   </p>
-  <p class="cs__cap">PAIR ONCE: THE PIN APPEARS ON THE TV</p>
-  <pre class="cs__code">curl -sk -X PUT -H 'Content-Type: application/json' \
+<p class="cs__cap">pair once: the pin appears on the TV</p>
+<pre class="cs__code">curl -sk -X PUT -H 'Content-Type: application/json' \
   -d '{"DEVICE_ID":"lab-ctl-01","DEVICE_NAME":"Lab Controller"}' \
   https://192.168.1.50:7345/pairing/start          <span class="c"># returns PAIRING_REQ_TOKEN</span>
 
 curl -sk --max-time 90 -X PUT -H 'Content-Type: application/json' \
   -d '{"DEVICE_ID":"lab-ctl-01","CHALLENGE_TYPE":1,"RESPONSE_VALUE":"&lt;PIN&gt;","PAIRING_REQ_TOKEN":&lt;n&gt;}' \
   https://192.168.1.50:7345/pairing/pair           <span class="c"># returns AUTH_TOKEN; keep it out of any repo</span></pre>
-  <p>
+<p>
     The <code>--max-time 90</code> is there because the first attempt used
     20 seconds. The TV accepted the PIN after curl had given up, so the token
     never arrived. A retry with the same PIN was rejected, because the PIN
     was already used, and the pairing had to start over with a new one.
   </p>
-
-  <h2 class="doc__h" id="eco" data-toc>WHERE THE MINUTE WENT</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="eco">where the minute went</h2>
+<p>
     The whole settings menu is a tree under
     <code>/menu_native/dynamic/tv_settings</code>. A small script that walks
     it with GET requests only printed every setting. Changing nothing was
     deliberate, because I wanted the full picture first. One line explained
     the wait:
   </p>
-  <pre class="cs__code">/system/power_mode            Power Mode            Eco Mode
+<pre class="cs__code">/system/power_mode            Power Mode            Eco Mode
 /timers/auto_power_off_timer  Auto Power Off        10 minutes
 /system/reset_and_admin/smart_interactivity  Viewing Data   On
 /system/reset_and_admin/advertising/ad_replacement  Ad Replacement  On</pre>
-  <p>
+<p>
     In Eco Mode, "off" really is off, so every power-on is a full boot of the
     TV's Linux system and its app stack. Auto Power Off makes it worse: ten
     minutes without a signal, say after the Apple TV goes to sleep, and the
     TV shuts down completely again.
   </p>
-  <p>
+<p>
     The probing caught the TV in a bad state too. At one point its API
     accepted connections, completed the TLS handshake and then never
     answered, for minutes. A soft power cycle (System → Reset &amp; Admin)
@@ -130,15 +131,14 @@ curl -sk --max-time 90 -X PUT -H 'Content-Type: application/json' \
     Replacement. That is background work on a 2017 chip, for features nobody
     in the house wanted.
   </p>
-
-  <h2 class="doc__h" id="fix" data-toc>THE FIX</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="fix">the fix</h2>
+<p>
     Every setting carries a <code>HASHVAL</code>. To change one, you read it
     and send the hash back with the new value; the allowed values are under
     the <code>static</code> half of the same tree:
   </p>
-  <p class="cs__cap">READ THE OPTIONS, THEN CHANGE ONE</p>
-  <pre class="cs__code">TV=https://192.168.1.50:7345/menu_native
+<p class="cs__cap">read the options, then change one</p>
+<pre class="cs__code">TV=https://192.168.1.50:7345/menu_native
 curl -sk -H "AUTH: $TOKEN" $TV/static/tv_settings/system/power_mode | jq -c '.ITEMS[0].ELEMENTS'
 <span class="c"># ["Eco Mode","Quick Start"]</span>
 
@@ -146,37 +146,36 @@ HASH=$(curl -sk -H "AUTH: $TOKEN" $TV/dynamic/tv_settings/system/power_mode | jq
 curl -sk -X PUT -H "AUTH: $TOKEN" -H 'Content-Type: application/json' \
   -d "{\"REQUEST\":\"MODIFY\",\"HASHVAL\":$HASH,\"VALUE\":\"Quick Start\"}" \
   $TV/dynamic/tv_settings/system/power_mode       <span class="c"># {"STATUS":{"RESULT":"SUCCESS"}}</span></pre>
-  <p>
+<p>
     Four changes, each read back afterwards:
   </p>
-  <div class="cs__table">
-    <table>
-      <thead><tr><th>SETTING</th><th>BEFORE</th><th>AFTER</th></tr></thead>
-      <tbody>
-        <tr class="is-pick"><td>Power Mode</td><td>Eco Mode</td><td>Quick Start</td></tr>
-        <tr><td>Viewing Data</td><td>On</td><td>Off</td></tr>
-        <tr><td>Ad Replacement</td><td>On</td><td>Off</td></tr>
-        <tr><td>Limited Ad Tracking</td><td>Off</td><td>On</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p>
+<div class="cs__table">
+<table>
+<thead><tr><th>setting</th><th>before</th><th>after</th></tr></thead>
+<tbody>
+<tr class="is-pick"><td>Power Mode</td><td>Eco Mode</td><td>Quick Start</td></tr>
+<tr><td>Viewing Data</td><td>On</td><td>Off</td></tr>
+<tr><td>Ad Replacement</td><td>On</td><td>Off</td></tr>
+<tr><td>Limited Ad Tracking</td><td>Off</td><td>On</td></tr>
+</tbody>
+</table>
+</div>
+<p>
     Auto Power Off stayed at ten minutes. Under Quick Start the TV drops into
     a warm standby instead of shutting down, so waking from it is fast. The
     trade is a little more power drawn while the TV looks off.
   </p>
-  <div class="cs__table">
-    <table>
-      <thead><tr><th>MEASURED</th><th>BEFORE</th><th>AFTER</th></tr></thead>
-      <tbody>
-        <tr class="is-pick"><td>remote power button to picture</td><td>60–90 s</td><td>under 5 s</td></tr>
-        <tr><td>API answering after power-on</td><td>about 30 s after the logo, or hung</td><td>under a second</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h2 class="doc__h" id="keys" data-toc>TWO KEYS ON THE DASHBOARD</h2>
-  <p>
+<div class="cs__table">
+<table>
+<thead><tr><th>measured</th><th>before</th><th>after</th></tr></thead>
+<tbody>
+<tr class="is-pick"><td>remote power button to picture</td><td>60–90 s</td><td>under 5 s</td></tr>
+<tr><td>API answering after power-on</td><td>about 30 s after the logo, or hung</td><td>under a second</td></tr>
+</tbody>
+</table>
+</div>
+<h2 class="doc__h" data-toc="" id="keys">two keys on the dashboard</h2>
+<p>
     With a token in hand, switching inputs is the same read-then-write on
     <code>devices/current_input</code>. towerview, the dashboard from part 9,
     now has two keys: <code>a</code> puts the TV on the Apple TV and
@@ -184,8 +183,8 @@ curl -sk -X PUT -H "AUTH: $TOKEN" -H 'Content-Type: application/json' \
     machine or from a laptop over SSH. The footer shows which input the TV
     is on, and for a few seconds after a key press, whether it worked:
   </p>
-  <pre class="cs__code">  s root shell     r redraw     a tv: apple tv     p tv: arttower     ctrl+alt+f2 root login       tv on apple tv</pre>
-  <p>
+<pre class="cs__code">  s root shell     r redraw     a tv: apple tv     p tv: arttower     ctrl+alt+f2 root login       tv on apple tv</pre>
+<p>
     Three details. The call runs on its own thread, so a slow TV cannot
     freeze the screen. The TV's certificate is self-signed, which the Rust
     HTTP client refuses without a custom verifier, so towerview calls
@@ -194,60 +193,56 @@ curl -sk -X PUT -H "AUTH: $TOKEN" -H 'Content-Type: application/json' \
     the host could read it in <code>ps</code>. The token itself lives in a
     root-owned file that only the dashboard's user can read.
   </p>
-
-  <h2 class="doc__h" id="next" data-toc>WHAT IS LEFT</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="next">what is left</h2>
+<p>
     A fixed address for the TV on the router, so the keys keep working if
     it ever gets a new one. Beyond that, the TV is now what it was always
     meant to be here: a screen that comes on when asked.
   </p>
-
-  <h2 class="doc__h" id="ask" data-toc>ASK AN AGENT</h2>
-  <p class="cs__cap">PROMPT: MY SMART TV IS SLOW TO TURN ON</p>
-  <pre class="cs__prompt">My smart TV takes over a minute to turn on and is slow to switch inputs. It is on my home network. Find out why with read-only checks first, and change nothing until I agree.
+<h2 class="doc__h" data-toc="" id="ask">ask an agent</h2>
+<p class="cs__cap">prompt: my SMART TV is slow to turn on</p>
+<pre class="cs__prompt">My smart TV takes over a minute to turn on and is slow to switch inputs. It is on my home network. Find out why with read-only checks first, and change nothing until I agree.
 
 - Find the TV on the network (mDNS, the router's client list) and identify the exact model and firmware.
 - Check whether it has a local API (Vizio SmartCast on 7345, LG, Samsung, Roku and Android TV all have one) and what it needs to pair.
 - Read the power mode, auto power-off, input-on-power-up, CEC and viewing-data or ad settings.
 - Tell me honestly whether custom firmware exists for this model, and what flashing would risk.
 Then propose the smallest changes, with how to undo each one.</pre>
-
-  <h2 class="doc__h" id="series">THE SERIES</h2>
-  <ol class="series">
-    <li><a href="/writing/raspberry-pi">It started with a Raspberry Pi</a></li>
-    <li><a href="/writing/docker-macvlan">One Ubuntu box and a macvlan network</a></li>
-    <li><a href="/writing/proxmox">Moving to Proxmox, one service per container</a></li>
-    <li><a href="/writing/cpu-upgrade">Four cores to sixteen</a></li>
-    <li><a href="/writing/backups">Sixteen days of backups that weren&#x27;t</a></li>
-    <li><a href="/writing/gpu">Choosing a 70-watt GPU</a></li>
-    <li><a href="/writing/ollama">Twelve cores and most of a GPU</a></li>
-    <li><a href="/writing/with-claude">Building the lab with an agent in the loop</a></li>
-    <li><a href="/writing/inference">One GPU, three containers, one owner</a></li>
-    <li><a href="/writing/tv-dashboard">From a browser kiosk to a 3 MB TUI</a></li>
-    <li><span aria-current="page">A TV that took a minute and a half to turn on</span></li>
-  </ol>
-
-  <div class="doc__foot">
-    <a href="/writing/tv-dashboard">← From a browser kiosk to a 3 MB TUI</a>
-    <a href="/writing/">writing →</a>
-    <span class="foot__keys">press <kbd>/</kbd> for a prompt</span>
+<h2 class="doc__h" id="series">the series</h2>
+<ol class="series">
+<li><a href="/writing/raspberry-pi">It started with a Raspberry Pi</a></li>
+<li><a href="/writing/docker-macvlan">One Ubuntu box and a macvlan network</a></li>
+<li><a href="/writing/proxmox">Moving to Proxmox, one service per container</a></li>
+<li><a href="/writing/cpu-upgrade">Four cores to sixteen</a></li>
+<li><a href="/writing/backups">Sixteen days of backups that weren't</a></li>
+<li><a href="/writing/gpu">Choosing a 70-watt GPU</a></li>
+<li><a href="/writing/ollama">Twelve cores and most of a GPU</a></li>
+<li><a href="/writing/with-claude">Building the lab with an agent in the loop</a></li>
+<li><a href="/writing/inference">One GPU, three containers, one owner</a></li>
+<li><a href="/writing/tv-dashboard">From a browser kiosk to a 3 MB TUI</a></li>
+<li><span aria-current="page">A TV that took a minute and a half to turn on</span></li>
+</ol></article><nav class="around" aria-label="Before and after"><a class="prev" href="/writing/tv-dashboard">‹ <span>From a browser kiosk to a 3 MB TUI</span></a></nav></div>
+<aside class="side"><div class="stay"><h2>on this page</h2><ol class="toc"><li><a href="#flash">no firmware to flash</a></li><li><a href="#api">the TV has an API</a></li><li><a href="#eco">where the minute went</a></li><li><a href="#fix">the fix</a></li><li><a href="#keys">two keys on the dashboard</a></li><li><a href="#next">what is left</a></li><li><a href="#ask">ask an agent</a></li></ol><div class="read" aria-hidden="true"><span>read</span><span class="track"><i></i></span><span class="pc">0%</span></div></div></aside>
   </div>
-
 </main>
 
-<div class="console" aria-hidden="true">
-  <div class="console__inner">
-    <div class="console__out" role="log" aria-live="polite"></div>
-    <div class="console__line">
-      <span class="console__sigil" aria-hidden="true">$</span>
-      <input class="console__in" type="text" spellcheck="false" autocomplete="off"
-             autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close.">
-      <button type="button" class="console__esc" data-console-close>esc</button>
-    </div>
-  </div>
+<!-- frame:end -->
+<footer id="foot"><span class="keys"><span class="teal"><b>/</b> prompt</span><span class="lav"><b>h</b> help</span><span class="mauve"><b>j k</b> next part</span><span class="blue"><b>← →</b> other pieces</span><span class="mauve"><b>g G</b> top, bottom</span><span class="peach"><b>esc</b> back</span></span><span class="est"><span>monk97.me</span> <span>EST. 2026</span></span></footer>
+<div class="console" aria-hidden="true" inert>
+<div class="console__inner"><span class="cap">prompt</span><button type="button" class="x console__esc" data-console-close>close ×</button>
+<div class="console__out" role="log" aria-live="polite"></div>
+<div class="console__line"><span class="console__sigil" aria-hidden="true">$</span><input class="console__in" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close."></div></div>
 </div>
+<dialog id="help" aria-labelledby="help-h"><button type="button" class="x" data-shut>close ×</button>
+<div class="cols"><div>
+<h2 id="help-h">the keys</h2><dl><dt class="teal">/</dt><dd>Opens the prompt. Esc closes it.</dd><dt class="lav">h</dt><dd>Opens and closes this help.</dd><dt class="blue">1 to 5</dt><dd>The five pages, from left to right.</dd><dt>↑ ↓</dt><dd>Move in a list, or scroll a page.</dd><dt>enter</dt><dd>Opens what is picked in the list.</dd><dt class="mauve">j k</dt><dd>Next and previous part of a long piece. In a list, down and up.</dd><dt class="mauve">g G</dt><dd>The top and the bottom.</dd><dt class="blue">← →</dt><dd>The piece before and the piece after.</dd><dt class="green">v</dt><dd>In the lab: the next way to show the services. ← → look back a day.</dd><dt class="yellow">o</dt><dd>In the lab: opens or closes service health.</dd><dt class="peach">esc</dt><dd>Closes what is open, or goes up one level.</dd></dl>
+</div><div>
+<h2>the prompt</h2><dl><dt class="teal">help</dt><dd>Lists every command. <code>man ls</code> explains one.</dd><dt class="teal">ls, cd</dt><dd>The pages, and going to one.</dd><dt class="teal">1 to 5</dt><dd>Then enter: opens that page, like the keys do.</dd><dt class="teal">tab</dt><dd>Completes a command.</dd><dt class="teal">↑ ↓</dt><dd>What you typed before.</dd></dl>
+<h2>at the top</h2><dl><dt>~</dt><dd>Where you are. Every part before the last one is a link.</dd><dt>theme=</dt><dd>Follows your system, or stays light or dark.</dd></dl>
+</div></div></dialog>
+<!-- /frame:end -->
 
-<script src="/assets/toc.js?v=2730e92a" defer></script>
-<script src="/assets/site.js?v=ff57d015" defer></script>
+<script src="/assets/doors.js?v=d547d20e" defer></script>
+<script src="/assets/site.js?v=63acc996" defer></script>
 </body>
 </html>

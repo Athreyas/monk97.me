@@ -9,11 +9,11 @@ import re, sys, pathlib
 
 FAIL = 0
 
-def check(site_dir, css_name):
+def check(site_dir, *css_names):
     global FAIL
     d = pathlib.Path(site_dir)
-    css = (d / 'assets' / css_name).read_text()
-    html = "\n".join(p.read_text() for p in d.glob('*.html'))
+    css = "\n".join((d / 'assets' / n).read_text() for n in css_names)   # in the order the pages load them
+    html = "\n".join(p.read_text() for p in d.rglob('*.html'))
     js = "\n".join(p.read_text() for p in (d / 'assets').glob('*.js'))
     name = d.name
 
@@ -43,7 +43,12 @@ def check(site_dir, css_name):
           + (f" — undefined: {', '.join(missing)}" if missing else ""))
     if missing: FAIL = 1
 
-    # 3. classes referenced by markup or scripts but never styled
+    # 3. inline styles: the security policy in _headers refuses them, silently
+    inline = sorted({p.name for p in d.rglob('*.html') if re.search(r'\sstyle="|<style', p.read_text())})
+    print(f"  [{name}] {'FAIL' if inline else 'ok  '} no inline styles" + (f" — {', '.join(inline)}" if inline else ""))
+    if inline: FAIL = 1
+
+    # 4. classes referenced by markup or scripts but never styled
     cls = set()
     for m in re.findall(r'class="([^"]+)"', html): cls |= set(m.split())
     for m in re.findall(r"el\('[a-z]+',\s*'([^']+)'", js): cls |= set(m.split())
@@ -56,6 +61,6 @@ def check(site_dir, css_name):
              else f" ({len(cls)} checked)"))
 
 print("css sanity")
-check('sites/lab', 'lab.css')
+check('sites/lab', 'site.css', 'lab.css')
 check('sites/root', 'site.css')
 sys.exit(FAIL)

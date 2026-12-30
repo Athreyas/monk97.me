@@ -6,9 +6,9 @@
 
 <title>Projects — Athreyas</title>
 <meta name="description" content="Projects by Athreyas Yelishetti — things built, shipped and running, each with its source or write-up.">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#f4f5fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11111b" media="(prefers-color-scheme: dark)">
 
 <link rel="canonical" href="https://monk97.me/projects/">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -16,169 +16,53 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=ef78b26b">
+<link rel="stylesheet" href="/assets/site.css?v=e9e761e7">
 
 <script src="/assets/theme.js?v=390ff9fc"></script>
 </head>
 
-<body class="is-doc">
+<body data-page="projects" data-tab="projects" data-kind="list">
 
-<main class="doc cs">
+<!-- frame:top -->
+<a class="skip" href="#mid">Skip to the page</a>
+<header id="head">
+  <a class="logo" href="/" aria-label="monk97.me, home"><svg viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><g class="logo__m"><path class="logo__t" d="M5 0h3v1h-3zM4 1h5v1h-5zM4 2h5v1h-5zM5 3h3v1h-3zM1 8h2v1h-2zM10 8h2v1h-2z"/><path class="logo__p" d="M3 4h7v1h-7zM2 5h9v1h-9zM2 6h2v1h-2zM5 6h3v1h-3zM9 6h2v1h-2zM2 7h2v1h-2zM5 7h3v1h-3zM9 7h2v1h-2zM5 8h3v1h-3zM1 9h11v1h-11zM0 10h13v1h-13z"/><rect class="logo__d" x="9.4" y="2.5" width="0.6" height="0.6"/><rect class="logo__d" x="10.4" y="1.3" width="0.85" height="0.85"/><rect class="logo__d" x="11.7" y="0" width="1.1" height="1.1"/></g><path class="logo__l" d="M2 12h9v1h-9z"/></svg></a>
+  <div class="frame"><nav class="path" aria-label="Where you are"><span class="lav" aria-hidden="true">~</span> <a href="/">monk97.me</a><span class="sep">/</span><span class="here">projects</span></nav>
+    <div class="ctl"><button type="button" class="theme"><span class="theme__k">theme=</span><span class="theme__val">auto</span></button><button type="button" class="pill teal" id="b-prompt"><span>/</span> prompt</button><button type="button" class="pill lavbg" id="b-help" aria-haspopup="dialog"><span>h</span> help</button></div></div>
+  <div class="bar"><nav class="tabs" aria-label="Pages">
+    <a href="/" aria-keyshortcuts="1">home <span class="key" aria-hidden="true">[1]</span></a>
+    <a href="/resume" aria-keyshortcuts="2">résumé <span class="key" aria-hidden="true">[2]</span></a>
+    <a href="https://lab.monk97.me/" aria-keyshortcuts="3">lab <span class="key" aria-hidden="true">[3]</span></a>
+    <a href="/writing/" aria-keyshortcuts="4">writing <span class="key" aria-hidden="true">[4]</span></a>
+    <a href="/projects/" aria-current="page" aria-keyshortcuts="5">projects <span class="key" aria-hidden="true">[5]</span></a>
+  </nav><div class="sub-nav"></div></div>
+</header>
+<!-- /frame:top -->
 
-  <header class="rail">
-    <div class="rail__inner">
-      <div class="rail__path"><span class="sigil" aria-hidden="true">~</span><a class="rail__up" href="/">monk97.me</a><span class="rail__sep" aria-hidden="true">/</span><span class="rail__seg">projects</span></div>
-      <button type="button" class="theme">theme=<span class="theme__val">auto</span></button>
-    </div>
-  </header>
-
-  <h1 class="doc__name">Projects.</h1>
-  <p class="doc__role">Things built, shipped and running. Each one links to its source or its write-up.</p>
-
-  <!-- Only what is public and verifiable is listed. An entry is added when
-       there is something to link to, not before. -->
-
-  <h2 class="doc__h">RUNNING</h2>
-
-  <div class="svc">
-    <div class="svc__top">
-      <span class="svc__dot" aria-hidden="true"></span>
-      <span class="svc__org">LANTERM</span>
-      <span class="svc__when">2026 · MIT / APACHE-2.0</span>
-    </div>
-    <div class="svc__title"><a href="https://github.com/Athreyas/lanterm" target="_blank" rel="noopener noreferrer">A terminal dashboard for a Linux host</a></div>
-    <ul class="svc__body">
-      <li>Finds the containers, services, Proxmox guests, disks and GPUs on a machine by itself, and shows them on a TV, a monitor or over SSH.</li>
-      <li>One small Rust program. On my lab's TV it uses about 4 MB of memory, where the web page it replaced needed about 1.6 GB.</li>
-      <li>Names, sections, order and colours are set in a file, not in code. It runs as an ordinary user, and says so when it is not allowed to see something.</li>
-      <li><kbd>cargo install lanterm</kbd> · <a href="/writing/lanterm">Write-up</a> · <a href="https://github.com/Athreyas/lanterm" target="_blank" rel="noopener noreferrer">source ↗</a></li>
-    </ul>
+<main id="mid" tabindex="-1">
+  <div class="page pick">
+<div class="top"><h1>Projects.</h1><p>Things built, shipped and running. Each one links to its source or its write-up.</p></div>
+<div class="split"><div class="names"><h2>running</h2><ul class="rows"><li><button type="button" class="row blue" data-i="0"><i class="dot"></i><span class="t">Lanterm</span><span class="rest">A terminal dashboard for a Linux host</span></button></li><li><button type="button" class="row peach" data-i="1"><i class="dot"></i><span class="t">Squirreel</span><span class="rest">Apple TV purchases, stashed on your own storage</span></button></li><li><button type="button" class="row mauve" data-i="2"><i class="dot"></i><span class="t">Claudible</span><span class="rest">A voice for Claude Code</span></button></li><li><button type="button" class="row teal" data-i="3"><i class="dot"></i><span class="t">home GPU server</span><span class="rest">Local AI models on one 16 GB card</span></button></li><li><button type="button" class="row green" data-i="4"><i class="dot"></i><span class="t">lab status pipeline</span><span class="rest">lab.monk97.me</span></button></li><li><button type="button" class="row lav" data-i="5"><i class="dot"></i><span class="t">Vault HQ + Kraken</span><span class="rest">A local front end for a markdown second brain</span></button></li><li><button type="button" class="row yellow" data-i="6"><i class="dot"></i><span class="t">Splitsheet</span><span class="rest">Splitwise, but it&#x27;s a Google Sheet</span></button></li><li><button type="button" class="row sky" data-i="7"><i class="dot"></i><span class="t">monk97.me</span><span class="rest">This site</span></button></li></ul></div><div class="cards"><article class="card blue"><header><span class="cap">Lanterm</span><span class="capr">2026 · MIT / Apache-2.0</span></header><h2><a href="https://github.com/Athreyas/lanterm" target="_blank" rel="noopener noreferrer">A terminal dashboard for a Linux host ↗</a></h2><div class="bars"><span>Web page</span><svg class="track" aria-hidden="true"><rect class="sub" width="100%" height="100%"/></svg><span>1.6 GB</span><span>Lanterm</span><svg class="track" aria-hidden="true"><rect class="blue" width="1%" height="100%"/></svg><span>4 MB</span></div><ul><li>Finds the containers, services, Proxmox guests, disks and GPUs on a machine by itself, and shows them on a TV, a monitor or over SSH.</li><li>One small Rust program. On my lab's TV it uses about 4 MB of memory, where the web page it replaced needed about 1.6 GB.</li><li>Names, sections, order and colours are set in a file, not in code. It runs as an ordinary user, and says so when it is not allowed to see something.</li><li><kbd>cargo install lanterm</kbd> · <a href="/writing/lanterm">Write-up</a> · <a href="https://github.com/Athreyas/lanterm" rel="noopener noreferrer" target="_blank">source ↗</a></li></ul></article><article class="card peach"><header><span class="cap">Squirreel</span><span class="capr">2026 · MIT</span></header><h2><a href="https://github.com/Athreyas/Squirreel" target="_blank" rel="noopener noreferrer">Apple TV purchases, stashed on your own storage ↗</a></h2><ul><li>Runs on a Mac and asks Apple's own TV app to download the movies and shows you bought to a NAS or a drive, unattended, with a web page to watch and control it.</li><li>Checks that each file arrives at its full size, retries the ones that fail, and after a restart picks up from what is already on disk.</li><li>It saved 1,500 titles of mine, about 2.1 TB, in under two days.</li><li>Never touches Apple's copy protection: the files play only in the TV app.</li><li><kbd>cargo install squirreel</kbd> · <a href="/writing/squirreel">Write-up</a> · <a href="https://github.com/Athreyas/Squirreel" rel="noopener noreferrer" target="_blank">source ↗</a></li></ul></article><article class="card mauve"><header><span class="cap">Claudible</span><span class="capr">2026 · MIT / Apache-2.0</span></header><h2><a href="https://github.com/Athreyas/claudible" target="_blank" rel="noopener noreferrer">A voice for Claude Code ↗</a></h2><ul><li>Reads Claude Code's finished replies aloud on an Apple Silicon Mac, and skips code, commands, file paths and tables.</li><li>Lives in the menu bar, to mute, stop or repeat a reply.</li><li>A small Rust program, now a release candidate. <a href="https://github.com/Athreyas/claudible" rel="noopener noreferrer" target="_blank">source ↗</a></li></ul></article><article class="card teal"><header><span class="cap">home GPU server</span><span class="capr">2026 · home lab</span></header><h2><a href="/writing/inference">Local AI models on one 16 GB card</a></h2><div class="bars"><span>Ollama</span><svg class="track" aria-hidden="true"><rect class="sub" width="75%" height="100%"/></svg><span>60 tok/s</span><span>llama.cpp</span><svg class="track" aria-hidden="true"><rect class="teal" width="100%" height="100%"/></svg><span>80 tok/s</span></div><ul><li>Chat models, speech and image generation share one RTX PRO 2000 in my lab. One container owns the card and decides what is loaded.</li><li>Moving the everyday model, gpt-oss 20B, from Ollama to llama.cpp took it from 60 to 80 tokens per second on the same card.</li><li><a href="/writing/inference">Write-up, with the tests and the setup</a></li></ul></article><article class="card green"><header><span class="cap">lab status pipeline</span><span class="capr">2026 · live</span></header><h2><a href="https://lab.monk97.me/" target="_blank" rel="noopener noreferrer">lab.monk97.me ↗</a></h2><ul><li>A public, measured status page for a private home lab, with no hostname, IP or port in the page, the feed, or the repository.</li><li>A collector inside the network pushes a sanitised summary to a Worker at the Cloudflare edge; labels are an explicit allowlist, and anything shaped like an address is refused twice.</li><li>Uptime is counted — one sample per service per minute — and captioned with the date counting began.</li><li><a href="/work/lab-status">Case study</a> · <a href="https://github.com/Athreyas/monk97.me" rel="noopener noreferrer" target="_blank">source ↗</a></li></ul></article><article class="card lav"><header><span class="cap">Vault HQ + Kraken</span><span class="capr">2026</span></header><h2><a href="https://github.com/Athreyas/vault-hq" target="_blank" rel="noopener noreferrer">A local front end for a markdown second brain ↗</a></h2><ul><li>Keeps a folder of plain markdown notes, which I, my editors and AI agents all write to, and replaces the window onto it: what needs a decision today, days at a glance, tasks, and notes to read and edit.</li><li>The decision queue is built by fixed rules, with no model ranking what matters. A save is refused if anything else changed the note since it was opened.</li><li>Questions are answered by a model running on the Mac, citing the notes they came from. Nothing leaves the machine.</li><li>Ships with a fictional demo vault, so it can be tried without anyone's notes. 1.0 is released; 2.0, one self-contained Rust app, is in development.</li><li>Kraken is a similar tool of mine, written in Go: a shared, searchable memory for AI coding agents.</li><li>Vault HQ is open source, under MIT. <a href="/writing/vault-hq">Write-up</a> · <a href="https://github.com/Athreyas/vault-hq" rel="noopener noreferrer" target="_blank">source ↗</a></li></ul></article><article class="card yellow"><header><span class="cap">Splitsheet</span><span class="capr">2026 · MIT</span></header><h2><a href="https://github.com/Athreyas/splitsheet" target="_blank" rel="noopener noreferrer">Splitwise, but it&#x27;s a Google Sheet ↗</a></h2><ul><li>A shared-expense tracker built in Google Sheets with Apps Script: equal, exact, percentage and share splits, recurring monthly expenses, and a single net balance per person.</li><li>One rule holds it together: the Expenses tab is the only source of truth. The ledger is rebuilt from it and every balance is a live formula, so one refresh recomputes the whole system and nothing can drift.</li><li>Suggests the smallest set of payments that settles everyone up.</li><li>Runs on infrastructure people already have, instead of a new stack to host. Built with Claude. <a href="https://github.com/Athreyas/splitsheet" rel="noopener noreferrer" target="_blank">source ↗</a></li></ul></article><article class="card sky"><header><span class="cap">monk97.me</span><span class="capr">2026 · live</span></header><h2><a href="/">This site</a></h2><ul><li>Hand-written static HTML on Cloudflare Pages. No framework, no build step.</li><li>A keyboard-driven command prompt on every page (press <kbd>/</kbd>), a three-state theme, and a page navigator on the long ones.</li><li><a href="https://github.com/Athreyas/monk97.me" rel="noopener noreferrer" target="_blank">source ↗</a></li></ul></article></div></div>
   </div>
-
-  <div class="svc">
-    <div class="svc__top">
-      <span class="svc__dot" aria-hidden="true"></span>
-      <span class="svc__org">SQUIRREEL</span>
-      <span class="svc__when">2026 · MIT</span>
-    </div>
-    <div class="svc__title"><a href="https://github.com/Athreyas/Squirreel" target="_blank" rel="noopener noreferrer">Apple TV purchases, stashed on your own storage</a></div>
-    <ul class="svc__body">
-      <li>Runs on a Mac and asks Apple's own TV app to download the movies and shows you bought to a NAS or a drive, unattended, with a web page to watch and control it.</li>
-      <li>Checks that each file arrives at its full size, retries the ones that fail, and after a restart picks up from what is already on disk.</li>
-      <li>It saved 1,500 titles of mine, about 2.1 TB, in under two days.</li>
-      <li>Never touches Apple's copy protection: the files play only in the TV app.</li>
-      <li><kbd>cargo install squirreel</kbd> · <a href="/writing/squirreel">Write-up</a> · <a href="https://github.com/Athreyas/Squirreel" target="_blank" rel="noopener noreferrer">source ↗</a></li>
-    </ul>
-  </div>
-
-  <div class="svc">
-    <div class="svc__top">
-      <span class="svc__dot" aria-hidden="true"></span>
-      <span class="svc__org">CLAUDIBLE</span>
-      <span class="svc__when">2026 · MIT / APACHE-2.0</span>
-    </div>
-    <div class="svc__title"><a href="https://github.com/Athreyas/claudible" target="_blank" rel="noopener noreferrer">A voice for Claude Code</a></div>
-    <ul class="svc__body">
-      <li>Reads Claude Code's finished replies aloud on an Apple Silicon Mac, and skips code, commands, file paths and tables.</li>
-      <li>Lives in the menu bar, to mute, stop or repeat a reply.</li>
-      <li>A small Rust program, now a release candidate. <a href="https://github.com/Athreyas/claudible" target="_blank" rel="noopener noreferrer">source ↗</a></li>
-    </ul>
-  </div>
-
-  <div class="svc">
-    <div class="svc__top">
-      <span class="svc__dot" aria-hidden="true"></span>
-      <span class="svc__org">HOME GPU SERVER</span>
-      <span class="svc__when">2026 · HOME LAB</span>
-    </div>
-    <div class="svc__title"><a href="/writing/inference">Local AI models on one 16 GB card</a></div>
-    <ul class="svc__body">
-      <li>Chat models, speech and image generation share one RTX PRO 2000 in my lab. One container owns the card and decides what is loaded.</li>
-      <li>Moving the everyday model, gpt-oss 20B, from Ollama to llama.cpp took it from 60 to 80 tokens per second on the same card.</li>
-      <li><a href="/writing/inference">Write-up, with the tests and the setup</a></li>
-    </ul>
-  </div>
-
-  <div class="svc">
-    <div class="svc__top">
-      <span class="svc__dot" aria-hidden="true"></span>
-      <span class="svc__org">LAB STATUS PIPELINE</span>
-      <span class="svc__when">2026 · LIVE</span>
-    </div>
-    <div class="svc__title"><a href="https://lab.monk97.me" target="_blank" rel="noopener noreferrer">lab.monk97.me</a></div>
-    <ul class="svc__body">
-      <li>A public, measured status page for a private home lab, with no hostname, IP or port in the page, the feed, or the repository.</li>
-      <li>A collector inside the network pushes a sanitised summary to a Worker at the Cloudflare edge; labels are an explicit allowlist, and anything shaped like an address is refused twice.</li>
-      <li>Uptime is counted — one sample per service per minute — and captioned with the date counting began.</li>
-      <li><a href="/work/lab-status">Case study</a> · <a href="https://github.com/Athreyas/monk97.me" target="_blank" rel="noopener noreferrer">source ↗</a></li>
-    </ul>
-  </div>
-
-  <div class="svc">
-    <div class="svc__top">
-      <span class="svc__dot" aria-hidden="true"></span>
-      <span class="svc__org">VAULT HQ + KRAKEN</span>
-      <span class="svc__when">2026</span>
-    </div>
-    <div class="svc__title"><a href="https://github.com/Athreyas/vault-hq" target="_blank" rel="noopener noreferrer">A local front end for a markdown second brain</a></div>
-    <ul class="svc__body">
-      <li>Keeps a folder of plain markdown notes, which I, my editors and AI agents all write to, and replaces the window onto it: what needs a decision today, days at a glance, tasks, and notes to read and edit.</li>
-      <li>The decision queue is built by fixed rules, with no model ranking what matters. A save is refused if anything else changed the note since it was opened.</li>
-      <li>Questions are answered by a model running on the Mac, citing the notes they came from. Nothing leaves the machine.</li>
-      <li>Ships with a fictional demo vault, so it can be tried without anyone's notes. 1.0 is released; 2.0, one self-contained Rust app, is in development.</li>
-      <li>Kraken is a similar tool of mine, written in Go: a shared, searchable memory for AI coding agents.</li>
-      <li>Vault HQ is open source, under MIT. <a href="/writing/vault-hq">Write-up</a> · <a href="https://github.com/Athreyas/vault-hq" target="_blank" rel="noopener noreferrer">source ↗</a></li>
-    </ul>
-  </div>
-
-  <div class="svc">
-    <div class="svc__top">
-      <span class="svc__dot" aria-hidden="true"></span>
-      <span class="svc__org">SPLITSHEET</span>
-      <span class="svc__when">2026 · MIT</span>
-    </div>
-    <div class="svc__title"><a href="https://github.com/Athreyas/splitsheet" target="_blank" rel="noopener noreferrer">Splitwise, but it's a Google Sheet</a></div>
-    <ul class="svc__body">
-      <li>A shared-expense tracker built in Google Sheets with Apps Script: equal, exact, percentage and share splits, recurring monthly expenses, and a single net balance per person.</li>
-      <li>One rule holds it together: the Expenses tab is the only source of truth. The ledger is rebuilt from it and every balance is a live formula, so one refresh recomputes the whole system and nothing can drift.</li>
-      <li>Suggests the smallest set of payments that settles everyone up.</li>
-      <li>Runs on infrastructure people already have, instead of a new stack to host. Built with Claude. <a href="https://github.com/Athreyas/splitsheet" target="_blank" rel="noopener noreferrer">source ↗</a></li>
-    </ul>
-  </div>
-
-  <div class="svc">
-    <div class="svc__top">
-      <span class="svc__dot" aria-hidden="true"></span>
-      <span class="svc__org">MONK97.ME</span>
-      <span class="svc__when">2026 · LIVE</span>
-    </div>
-    <div class="svc__title"><a href="/">This site</a></div>
-    <ul class="svc__body">
-      <li>Hand-written static HTML on Cloudflare Pages. No framework, no build step.</li>
-      <li>A keyboard-driven command prompt on every page (press <kbd>/</kbd>), a three-state theme, and a page navigator on the long ones.</li>
-      <li><a href="https://github.com/Athreyas/monk97.me" target="_blank" rel="noopener noreferrer">source ↗</a></li>
-    </ul>
-  </div>
-
-  <div class="doc__foot">
-    <a href="/">← monk97.me</a>
-    <span class="foot__keys">press <kbd>/</kbd> for a prompt</span>
-  </div>
-
 </main>
 
-<div class="console" aria-hidden="true">
-  <div class="console__inner">
-    <div class="console__out" role="log" aria-live="polite"></div>
-    <div class="console__line">
-      <span class="console__sigil" aria-hidden="true">$</span>
-      <input class="console__in" type="text" spellcheck="false" autocomplete="off"
-             autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close.">
-      <button type="button" class="console__esc" data-console-close>esc</button>
-    </div>
-  </div>
+<!-- frame:end -->
+<footer id="foot"><span class="keys"><span class="teal"><b>/</b> prompt</span><span class="lav"><b>h</b> help</span><span class="blue"><b>1-5</b> pages</span><span class="mauve"><b>↑↓</b> move</span><span class="green"><b>enter</b> open</span></span><span class="est"><span>monk97.me</span> <span>EST. 2026</span></span></footer>
+<div class="console" aria-hidden="true" inert>
+<div class="console__inner"><span class="cap">prompt</span><button type="button" class="x console__esc" data-console-close>close ×</button>
+<div class="console__out" role="log" aria-live="polite"></div>
+<div class="console__line"><span class="console__sigil" aria-hidden="true">$</span><input class="console__in" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close."></div></div>
 </div>
+<dialog id="help" aria-labelledby="help-h"><button type="button" class="x" data-shut>close ×</button>
+<div class="cols"><div>
+<h2 id="help-h">the keys</h2><dl><dt class="teal">/</dt><dd>Opens the prompt. Esc closes it.</dd><dt class="lav">h</dt><dd>Opens and closes this help.</dd><dt class="blue">1 to 5</dt><dd>The five pages, from left to right.</dd><dt>↑ ↓</dt><dd>Move in a list, or scroll a page.</dd><dt>enter</dt><dd>Opens what is picked in the list.</dd><dt class="mauve">j k</dt><dd>Next and previous part of a long piece. In a list, down and up.</dd><dt class="mauve">g G</dt><dd>The top and the bottom.</dd><dt class="blue">← →</dt><dd>The piece before and the piece after.</dd><dt class="green">v</dt><dd>In the lab: the next way to show the services. ← → look back a day.</dd><dt class="yellow">o</dt><dd>In the lab: opens or closes service health.</dd><dt class="peach">esc</dt><dd>Closes what is open, or goes up one level.</dd></dl>
+</div><div>
+<h2>the prompt</h2><dl><dt class="teal">help</dt><dd>Lists every command. <code>man ls</code> explains one.</dd><dt class="teal">ls, cd</dt><dd>The pages, and going to one.</dd><dt class="teal">1 to 5</dt><dd>Then enter: opens that page, like the keys do.</dd><dt class="teal">tab</dt><dd>Completes a command.</dd><dt class="teal">↑ ↓</dt><dd>What you typed before.</dd></dl>
+<h2>at the top</h2><dl><dt>~</dt><dd>Where you are. Every part before the last one is a link.</dd><dt>theme=</dt><dd>Follows your system, or stays light or dark.</dd></dl>
+</div></div></dialog>
+<!-- /frame:end -->
 
-<script src="/assets/site.js?v=ff57d015" defer></script>
+<script src="/assets/doors.js?v=d547d20e" defer></script>
+<script src="/assets/site.js?v=63acc996" defer></script>
 </body>
 </html>

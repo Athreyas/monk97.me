@@ -7,11 +7,31 @@ Live: **[monk97.me](https://monk97.me)** · **[lab.monk97.me](https://lab.monk97
 
 ## Layout
 
-    sites/root/      monk97.me — landing page, résumé, selected work, projects
+    sites/root/      monk97.me — home, résumé, writing (with selected work), projects
     sites/lab/       lab.monk97.me — status page + the Worker in front of it
     collector/       labpush — runs inside the network, pushes out
     scripts/         local preview, fixture generator, pre-deploy checks
     deploy/lab/      wrangler config for the lab Pages project
+
+## How a page is made
+
+Every page is a complete HTML file. What they share is written into each one
+between markers, so there is still nothing to build:
+
+- `sites/root/assets/site.css`, `site.js`, `theme.js`, `doors.js` belong to
+  the root site; `sync-shared.sh` copies them to the lab, which adds `lab.css`,
+  `status.js` and `lab.js`.
+- The top, the footer, the prompt and the help come from
+  `scripts/sync-frame.py`. Change them there and run it.
+- A new post: copy a recent one in `sites/root/writing/`, change its head, the
+  attributes on `<body>`, the words and the `sub-nav`, add its row to
+  `writing/index.html`, then run the scripts below.
+- The security policy in `_headers` refuses inline styles, so bars and small
+  charts are SVG with percentages.
+
+The home page is a prompt: the lines come in and push the rest up. Two other
+layouts for it are kept in `design/homes/`, outside what is deployed. The site
+as it looked before is on the branch `classic-2026-12-30`.
 
 ## How the status page gets its data
 
@@ -48,14 +68,15 @@ so links behave locally the way they will in production.
     python3 scripts/check-css.py       # every class in the HTML has a rule
     node    scripts/check-render.mjs   # each status view actually draws
     node    scripts/check-prompt.mjs   # the `/` prompt answers the same on every page
-    bash    scripts/sync-shared.sh     # copy the prompt engine to the lab (--check to verify)
+    bash    scripts/sync-shared.sh     # copy the shared files to the lab (--check to verify)
+    python3 scripts/sync-frame.py      # write the shared top and bottom into every page (--check to verify)
     python3 scripts/stamp-assets.py    # content-hash asset URLs (before deploy)
 
 The résumé PDF (`sites/root/athreyas-yelishetti-resume.pdf`) is built by
 `scripts/resume-pdf.py`, a two-page layout in the style of `/resume`. After
 any change to the words in `resume.html`, make the same change there, rerun
 it and commit the PDF with the change. It refuses to write more than two
-pages. `/resume` has its own stylesheet, `assets/resume.css`.
+pages.
 
 ## Deploy
 

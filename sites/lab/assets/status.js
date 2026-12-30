@@ -44,8 +44,9 @@
   function viewSet(v) {
     if (VIEWS.indexOf(v) < 0) return false;
     try { localStorage.setItem(VIEW_KEY, v); } catch (e) {}
+    if (fold) fold.open = true;   /* switching layout is pointless behind a closed fold */
     paint();
-    renderViewBtn();
+    viewChips();
     return true;
   }
   function viewNext() {
@@ -206,7 +207,8 @@
 
     d.categories.forEach(function (c) {
       var sec = el('div', 'cat');
-      var top = el('div', 'cat__top');
+      var top = el('button', 'cat__top');
+      top.appendChild(el('i', 'caret'));
       top.appendChild(dot(c.state));
       top.appendChild(el('span', 'cat__name', c.label));
       top.appendChild(beatBar(c.beats));
@@ -224,9 +226,42 @@
         list.appendChild(r);
       });
       sec.appendChild(list);
+      foldGroup(sec, top, list, c);
       box.appendChild(sec);
     });
   }
+
+  /* A group is one line until it is opened. Looking back at a day with trouble
+     opens the groups that had it, unless you closed them on that same day. */
+  var opened = {};
+  function foldGroup(sec, top, list, c) {
+    var set = function (on) { sec.className = on ? 'cat open' : 'cat'; top.setAttribute('aria-expanded', String(on)); };
+    list.id = 'svcs-' + c.id; top.type = 'button'; top.setAttribute('aria-controls', list.id);
+    set(opened[c.id] === true || (!!day && /degraded|outage/.test(c.state) && opened[c.id] !== day));
+    top.addEventListener('click', function () {
+      var on = sec.className === 'cat';
+      opened[c.id] = on || day; set(on); allWord();
+    });
+  }
+  var allBtn = $('[data-all]');
+  function shownOpen() {
+    return !!data && (day ? asOf(data) : data).categories.every(function (c) {
+      return opened[c.id] === true || (!!day && /degraded|outage/.test(c.state) && opened[c.id] !== day);
+    });
+  }
+  function allWord() {
+    if (!allBtn) return;
+    allBtn.hidden = viewGet() !== 'rows';
+    allBtn.textContent = shownOpen() ? 'close all' : 'open all';
+  }
+  function openAll() {
+    if (!data) return;
+    var on = !shownOpen();
+    if (fold) fold.open = true;
+    data.categories.forEach(function (c) { opened[c.id] = on || day; });
+    paint();
+  }
+  if (allBtn) allBtn.addEventListener('click', openAll);
 
   /* ── view: terminal ──────────────────────────────────────────── */
 
@@ -297,22 +332,22 @@
   /* ── view: cards ─────────────────────────────────────────────── */
 
   function viewCards(box, d) {
-    var grid = el('div', 'cards');
+    var grid = el('div', 'lcards');
     d.categories.forEach(function (c) {
-      var k = el('div', 'card');
-      var h = el('div', 'card__h');
+      var k = el('div', 'lcard');
+      var h = el('div', 'lcard__h');
       h.appendChild(dot(c.state));
-      h.appendChild(el('span', 'card__name', c.label));
+      h.appendChild(el('span', 'lcard__name', c.label));
       k.appendChild(h);
 
-      k.appendChild(el('div', 'card__n', pct(c.uptime)));
+      k.appendChild(el('div', 'lcard__n', pct(c.uptime)));
       k.appendChild(beatBar(c.beats, 'beats--wide'));
-      k.appendChild(el('div', 'card__meta',
+      k.appendChild(el('div', 'lcard__meta',
         c.services.length + (c.services.length === 1 ? ' service · ' : ' services · ') +
         ({ operational: day ? 'no downtime' : 'all operational', none: 'not measured' }[c.state] ||
          (day ? 'had downtime' : c.state))));
 
-      var chips = el('div', 'card__chips');
+      var chips = el('div', 'lcard__chips');
       c.services.forEach(function (s) {
         chips.appendChild(el('span', 'chip', s.label));
       });
@@ -363,39 +398,59 @@
     });
   }
 
-  /* host vitals — a quiet strip of meters, not a dashboard */
+  /* host vitals — what the machine is doing now, as the first and biggest thing.
+     The figures are drawn in blocks, six high. */
+  var GLYPHS = {"0": ".##. #..# #..# #..# #..# .##.", "1": ".#. ##. .#. .#. .#. ###", "2": ".##. #..# ...# ..#. .#.. ####", "3": "###. ...# .##. ...# ...# ###.", "4": "#..# #..# #..# #### ...# ...#", "5": "#### #... ###. ...# ...# ###.", "6": ".##. #... ###. #..# #..# .##.", "7": "#### ...# ..#. ..#. .#.. .#..", "8": ".##. #..# .##. #..# #..# .##.", "9": ".##. #..# #..# .### ...# .##.", ",": ".. .. .. .. .# #.", ".": ". . . . . #", "%": "#...# ...#. ..#.. .#... #...# .....", "—": ".... .... .... #### .... ...."};
+  var SVG = 'http://www.w3.org/2000/svg';
+  function big(text) {
+    var d = el('div', 'tile__n'), rows = ['', '', ''], x = 0;
+    text.split('').forEach(function (c) {
+      var g = (GLYPHS[c] || GLYPHS['—']).split(' ');
+      g.forEach(function (line, y) {
+        for (var i = 0; i < line.length; i++) if (line[i] === '#') rows[y >> 1] += 'M' + (x + i) + ' ' + y + 'h1v1h-1z';
+      });
+      x += g[0].length + 1;
+    });
+    if (document.createElementNS) {
+      var svg = document.createElementNS(SVG, 'svg'), scale = document.createElementNS(SVG, 'g');
+      var set = { 'class': 'px', viewBox: '0 0 ' + (x - 1) * 6 + ' 42', width: ((x - 1) * .6).toFixed(1) + 'em', height: '4.26em', preserveAspectRatio: 'none', 'aria-hidden': 'true', 'shape-rendering': 'crispEdges' };
+      Object.keys(set).forEach(function (k) { svg.setAttribute(k, set[k]); });
+      scale.setAttribute('transform', 'scale(6 7)');
+      rows.forEach(function (p, i) { var e = document.createElementNS(SVG, 'path'); e.setAttribute('class', 'r' + i); e.setAttribute('d', p); scale.appendChild(e); });
+      svg.appendChild(scale); d.appendChild(svg);
+    }
+    d.appendChild(el('span', 'sr', text));
+    return d;
+  }
   function hostStats(h) {
-    var box = $('[data-host]');
+    var box = $('[data-host]'), part = $('[data-vit]');
     if (!box) return;
+    if (part) part.hidden = !h;
     if (!h) { box.hidden = true; return; }
     box.textContent = '';
-    var meter = function (k, pct, v, hot) {
-      var m = el('div', 'meter');
-      m.appendChild(el('span', 'meter__k', k));
-      var bar = el('span', 'meter__bar'); bar.setAttribute('aria-hidden', 'true');
-      var fill = el('i', 'meter__fill'); fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
-      if (hot || pct >= 90) fill.setAttribute('data-hot', '1');
-      bar.appendChild(fill); m.appendChild(bar);
-      m.appendChild(el('span', 'meter__v', v));
-      return m;
+    var tiles = el('div', 'tiles');
+    var used = function (a, z) { return a.toFixed(0) + ' / ' + z.toFixed(0) + ' GB'; };
+    var tile = function (k, n, about, hot) {
+      var t = el('div', 'tile' + (hot || n >= 90 ? ' hot' : ''));
+      var bar = el('span', 'track'), fill = el('i');
+      bar.setAttribute('aria-hidden', 'true');
+      fill.style.width = Math.max(0, Math.min(100, n)) + '%';
+      bar.appendChild(fill);
+      t.appendChild(el('div', 'tile__k', k)); t.appendChild(big(n.toFixed(0) + '%'));
+      t.appendChild(bar); t.appendChild(el('div', 'tile__v', about));
+      tiles.appendChild(t);
     };
-    /* a code block: `$ host`, then CPU + GPU on one line, DISK + MEM on the next */
-    box.appendChild(el('div', 'host__cmd', '$ host --vitals'));
-    var row = el('div', 'host__row');
-    row.appendChild(meter('CPU',  h.cpu_pct,  h.cpu_pct.toFixed(0) + '%'));
-    if (h.gpu) row.appendChild(meter('GPU', h.gpu.util_pct, h.gpu.util_pct.toFixed(0) + '% \u00b7 ' + h.gpu.temp_c + '\u00b0C'));
-    else row.appendChild(meter('LOAD', Math.min(100, 100 * h.load1 / Math.max(1, h.cores)), h.load1.toFixed(2)));
-    row.appendChild(meter('DISK', h.disk_pct, h.disk_pct.toFixed(0) + '%'));
-    row.appendChild(meter('MEM',  h.mem_pct,  h.mem_used_gb.toFixed(0) + ' / ' + h.mem_total_gb.toFixed(0) + ' GB'));
+    tile('cpu', h.cpu_pct, 'load ' + h.load1.toFixed(2) + ' on ' + h.cores + ' cores');
+    if (h.gpu) tile('gpu', h.gpu.util_pct, h.gpu.temp_c + '\u00b0C \u00b7 ' + h.gpu.mem_pct.toFixed(0) + '% vram');
+    tile('memory', h.mem_pct, used(h.mem_used_gb, h.mem_total_gb));
+    tile('disk', h.disk_pct, h.disk_total_gb ? (h.disk_used_gb / 1000).toFixed(1) + ' / ' + (h.disk_total_gb / 1000).toFixed(1) + ' TB' : 'in use');
     /* the backup store: red from 80%, before a full quota fails the nightly job */
     var b = h.backup;
-    if (b) row.appendChild(meter('BKUP', b.used_pct, b.used_gb.toFixed(0) + ' / ' + b.total_gb.toFixed(0) + ' GB', b.warn));
-    box.appendChild(row);
-    var bits = ['load ' + h.load1.toFixed(2) + ' on ' + h.cores + ' cores', 'up ' + h.uptime_days + 'd'];
-    if (h.gpu && h.gpu.model) bits.push(h.gpu.model + ' \u00b7 ' + h.gpu.mem_pct.toFixed(0) + '% vram');
-    box.appendChild(el('div', 'host__line', '# ' + bits.join('  \u00b7  ')));
-    if (b && b.warn) box.appendChild(el('div', 'host__line host__line--warn',
-      '! backup store ' + b.used_pct.toFixed(0) + '% full \u2014 prune before the nightly job fails'));
+    if (b) tile('backup', b.used_pct, used(b.used_gb, b.total_gb), b.warn);
+    box.appendChild(tiles);
+    if (b && b.warn) box.appendChild(el('p', 'red', 'backup store ' + b.used_pct.toFixed(0) + '% full: prune before the nightly job fails'));
+    var up = $('[data-up]');
+    if (up) up.textContent = 'up ' + h.uptime_days + ' days' + (h.gpu && h.gpu.model ? ' \u00b7 ' + h.gpu.model : '');
     box.hidden = false;
   }
 
@@ -404,9 +459,10 @@
   function hostSpec(rows) {
     var box = $('[data-spec]');
     if (!box) return;
+    var sec = $('[data-box]');
+    if (sec) sec.hidden = !rows || !rows.length;
     if (!rows || !rows.length) { box.hidden = true; return; }
     box.textContent = '';
-    box.appendChild(el('div', 'host__cmd', '$ host --spec'));
     var grid = el('div', 'spec__grid');
     rows.forEach(function (r) {
       if (!r || !r.k || !r.v) return;
@@ -450,10 +506,11 @@
     box.textContent = '';
     box.setAttribute('data-view', v);
     (RENDER[v] || viewRows)(box, day ? asOf(data) : data);
+    allWord();
   }
 
   /* service health folds behind one line: closed, it still answers "is it
-     fine?"; the full breakdown is a click away */
+     fine?". It is open unless you closed it here before. */
   var FOLD_KEY = 'monk97:labfold';
   var FOLD_WORD = { operational: 'all operational', degraded: 'degraded', outage: 'outage' };
   function foldSummary(d) {
@@ -472,9 +529,9 @@
     });
   }
 
-  var fold = $('details.fold');   /* the architecture row above it is a .fold too, but a link */
+  var fold = $('details.fold');
   if (fold) {
-    try { if (localStorage.getItem(FOLD_KEY) === 'open') fold.open = true; } catch (e) {}
+    try { fold.open = localStorage.getItem(FOLD_KEY) !== 'closed'; } catch (e) {}
     if (location.hash === '#services') fold.open = true;
     fold.addEventListener('toggle', function () {
       try { localStorage.setItem(FOLD_KEY, fold.open ? 'open' : 'closed'); } catch (e) {}
@@ -518,21 +575,34 @@
 
   /* the theme button is owned by the shared engine (site.js) */
 
-  var viewBtn = $('.viewsw'), viewVal = $('.viewsw__val');
-  function renderViewBtn() {
-    if (!viewBtn) return;
-    if (viewVal) viewVal.textContent = viewGet();
-    viewBtn.setAttribute('aria-label', 'Layout: ' + viewGet() + '. Activate to change.');
+  /* the four layouts, beside the tabs */
+  var chips = $('[data-views]');
+  function viewChips() {
+    if (!chips) return;
+    if (!chips.firstChild) {
+      chips.appendChild(el('span', 'lbl', 'view'));
+      VIEWS.forEach(function (v) {
+        var b = el('button', 'chip', v);
+        b.type = 'button';
+        b.addEventListener('click', function () { viewSet(v); });
+        chips.appendChild(b);
+      });
+    }
+    Array.prototype.forEach.call(chips.children, function (b) {
+      if (b.className !== 'lbl') b.setAttribute('aria-pressed', String(b.textContent === viewGet()));
+    });
   }
-  if (viewBtn) {
-    renderViewBtn();
-    /* switching layout is pointless behind a closed fold, so open it */
-    viewBtn.addEventListener('click', function () { if (fold) fold.open = true; viewNext(); });
-  }
+  viewChips();
 
-  var rail = $('.rail');
-  if (rail) {
-  }
+  /* keys the shared engine passes on: true means it was ours */
+  window.__labKeys = function (k) {
+    if (k === 'v') { viewNext(); return true; }
+    if (k === 'o') { if (viewGet() === 'rows') openAll(); else if (fold) fold.open = !fold.open; return true; }
+    if (k === 'ArrowLeft') { lookTo(daysBack() + 1); return true; }
+    if (k === 'ArrowRight') { lookTo(daysBack() - 1); return true; }
+    if (k === 'Escape' && day) { lookTo(0); return true; }
+    return false;
+  };
 
   /* the console reaches these */
   window.__labView = { get: viewGet, set: viewSet, next: viewNext, all: VIEWS };

@@ -6,9 +6,9 @@
 
 <title>One GPU, three containers, one owner — Athreyas</title>
 <meta name="description" content="Splitting one crowded AI container into three: an inference box that owns the GPU, a chat front end with none, and a notebook workbench. How the engines were evaluated, what was measured, and how it was built.">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#f4f5fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11111b" media="(prefers-color-scheme: dark)">
 
 <link rel="canonical" href="https://monk97.me/writing/inference">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -16,30 +16,34 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=ef78b26b">
+<link rel="stylesheet" href="/assets/site.css?v=e9e761e7">
 
 <script src="/assets/theme.js?v=390ff9fc"></script>
 </head>
 
-<body class="is-doc">
+<body data-page="inference" data-tab="writing" data-kind="piece">
 
-<main class="doc cs">
+<!-- frame:top -->
+<a class="skip" href="#mid">Skip to the page</a>
+<header id="head">
+  <a class="logo" href="/" aria-label="monk97.me, home"><svg viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><g class="logo__m"><path class="logo__t" d="M5 0h3v1h-3zM4 1h5v1h-5zM4 2h5v1h-5zM5 3h3v1h-3zM1 8h2v1h-2zM10 8h2v1h-2z"/><path class="logo__p" d="M3 4h7v1h-7zM2 5h9v1h-9zM2 6h2v1h-2zM5 6h3v1h-3zM9 6h2v1h-2zM2 7h2v1h-2zM5 7h3v1h-3zM9 7h2v1h-2zM5 8h3v1h-3zM1 9h11v1h-11zM0 10h13v1h-13z"/><rect class="logo__d" x="9.4" y="2.5" width="0.6" height="0.6"/><rect class="logo__d" x="10.4" y="1.3" width="0.85" height="0.85"/><rect class="logo__d" x="11.7" y="0" width="1.1" height="1.1"/></g><path class="logo__l" d="M2 12h9v1h-9z"/></svg></a>
+  <div class="frame"><nav class="path" aria-label="Where you are"><span class="lav" aria-hidden="true">~</span> <a href="/">monk97.me</a><span class="sep">/</span><a href="/writing/">writing</a><span class="sep">/</span><span class="here">inference</span></nav>
+    <div class="ctl"><button type="button" class="theme"><span class="theme__k">theme=</span><span class="theme__val">auto</span></button><button type="button" class="pill teal" id="b-prompt"><span>/</span> prompt</button><button type="button" class="pill lavbg" id="b-help" aria-haspopup="dialog"><span>h</span> help</button></div></div>
+  <div class="bar"><nav class="tabs" aria-label="Pages">
+    <a href="/" aria-keyshortcuts="1">home <span class="key" aria-hidden="true">[1]</span></a>
+    <a href="/resume" aria-keyshortcuts="2">résumé <span class="key" aria-hidden="true">[2]</span></a>
+    <a href="https://lab.monk97.me/" aria-keyshortcuts="3">lab <span class="key" aria-hidden="true">[3]</span></a>
+    <a href="/writing/" aria-current="true" aria-keyshortcuts="4">writing <span class="key" aria-hidden="true">[4]</span></a>
+    <a href="/projects/" aria-keyshortcuts="5">projects <span class="key" aria-hidden="true">[5]</span></a>
+  </nav><div class="sub-nav"><a href="/writing/with-claude" title="Building the lab with an agent in the loop"><span class="arrow">‹ </span>with-claude</a><b>part 8 of 10</b><a href="/writing/tv-dashboard" title="From a browser kiosk to a 3 MB TUI">tv-dashboard<span class="arrow"> ›</span></a></div></div>
+</header>
+<!-- /frame:top -->
 
-  <header class="rail">
-    <div class="rail__inner">
-      <div class="rail__path"><span class="sigil" aria-hidden="true">~</span><a class="rail__up" href="/">monk97.me</a><span class="rail__sep" aria-hidden="true">/</span><a class="rail__up" href="/writing/">writing</a><span class="rail__sep" aria-hidden="true">/</span><span class="rail__seg">inference</span></div>
-      <button type="button" class="theme">theme=<span class="theme__val">auto</span></button>
-    </div>
-  </header>
-
-  <h1 class="doc__name">One GPU, three containers, one owner.</h1>
-  <p class="doc__role">Part 8 · local models, rebuilt</p>
-  <div class="cs__meta">
-    <span>2026-10-15</span>
-    <span>home lab series · part 8 of 10</span>
-  </div>
-
-  <p>
+<main id="mid" tabindex="-1">
+  <div class="page two piece">
+<div class="main"><p class="role">Part 8 · local models, rebuilt</p><h1>One GPU, three containers, one owner.</h1><div class="meta"><span>2026-10-15</span>
+<span>home lab series · part 8 of 10</span></div>
+<article class="cs"><p>
     A week after <a href="/writing/ollama">part 6</a>, the AI container
     worked, but it was doing three jobs at once: Ollama serving models, Open
     WebUI as the chat front end, and Jupyter for notebooks, all in one LXC
@@ -47,9 +51,8 @@
     Ollama was replaced, and the lab gained voice and images. The everyday
     model went from 60 to 80 tokens per second on the same card.
   </p>
-
-  <h2 class="doc__h" id="inspiration" data-toc>THE INSPIRATION</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="inspiration">the inspiration</h2>
+<p>
     It started with a brainstorm note, written with another AI agent, about a
     new wave of inference engines for <strong>mixture-of-experts</strong>
     models: Strata, ik_llama.cpp, KTransformers and FreeToken. Their shared
@@ -57,94 +60,91 @@
     system RAM, and lean on a fast SSD when even that runs out. The promise
     was bigger models and more tokens from the same 16 GB card.
   </p>
-  <p>
+<p>
     The second push was simpler. One container held the chat UI, the model
     server and the notebooks, so restarting one meant touching all three, the
     disk filled with all three's images, and nothing said who the GPU belonged
     to at any moment.
   </p>
-
-  <h2 class="doc__h" id="goal" data-toc>THE GOAL</h2>
-  <ul>
-    <li><strong>Separate the jobs.</strong> One container per job, so each can be restarted, resized and backed up on its own.</li>
-    <li><strong>Give the GPU one owner.</strong> Every model, image and voice request goes through one place that decides what is loaded.</li>
-    <li><strong>Faster on the same hardware.</strong> More RAM was ruled out early: the spare sticks are 16 GB, and 32 GB DDR4 sticks cost too much.</li>
-    <li><strong>A wider lineup.</strong> Models from several families rather than mostly one, plus speech-to-text, text-to-speech, image generation and image editing in the same chat.</li>
-  </ul>
-
-  <h2 class="doc__h" id="evaluation" data-toc>HOW IT WAS EVALUATED</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="goal">the goal</h2>
+<ul>
+<li><strong>Separate the jobs.</strong> One container per job, so each can be restarted, resized and backed up on its own.</li>
+<li><strong>Give the GPU one owner.</strong> Every model, image and voice request goes through one place that decides what is loaded.</li>
+<li><strong>Faster on the same hardware.</strong> More RAM was ruled out early: the spare sticks are 16 GB, and 32 GB DDR4 sticks cost too much.</li>
+<li><strong>A wider lineup.</strong> Models from several families rather than mostly one, plus speech-to-text, text-to-speech, image generation and image editing in the same chat.</li>
+</ul>
+<h2 class="doc__h" data-toc="" id="evaluation">how it was evaluated</h2>
+<p>
     The first pass was checking the brainstorm's claims against this machine
     before installing anything:
   </p>
-  <ul>
-    <li><strong>An SSD does not add speed.</strong> Streaming weights from disk lets a bigger model load; it is the slowest tier, so it never raises tokens per second, and it does not lengthen the context either.</li>
-    <li><strong>The new engines only help a model that is partly on the CPU.</strong> The everyday model already fit entirely on the GPU, and two of the others were dense models, where expert placement does not apply. Only one model in the lineup stood to gain.</li>
-    <li><strong>The headline model did not fit.</strong> Strata is built for one 125-billion-parameter model, about 63 GB at 4-bit, on a host with 62 GB of RAM shared by every other guest. Parked until there is more RAM.</li>
-    <li><strong>Mainline llama.cpp had caught up.</strong> A week earlier it gained an expert cache that keeps hot experts on the GPU, the core trick of the specialist forks. So the first test was simply llama.cpp against Ollama.</li>
-  </ul>
-  <p>
+<ul>
+<li><strong>An SSD does not add speed.</strong> Streaming weights from disk lets a bigger model load; it is the slowest tier, so it never raises tokens per second, and it does not lengthen the context either.</li>
+<li><strong>The new engines only help a model that is partly on the CPU.</strong> The everyday model already fit entirely on the GPU, and two of the others were dense models, where expert placement does not apply. Only one model in the lineup stood to gain.</li>
+<li><strong>The headline model did not fit.</strong> Strata is built for one 125-billion-parameter model, about 63 GB at 4-bit, on a host with 62 GB of RAM shared by every other guest. Parked until there is more RAM.</li>
+<li><strong>Mainline llama.cpp had caught up.</strong> A week earlier it gained an expert cache that keeps hot experts on the GPU, the core trick of the specialist forks. So the first test was simply llama.cpp against Ollama.</li>
+</ul>
+<p>
     The test: the same prompt of about 1,200 words, with a unique first line on every run
     so no cache could help, 400 tokens out, greedy decoding, the median of three
     runs, and only one engine allowed on the GPU at a time. Both engines got the
     same quantisation, flash attention and an 8-bit context cache.
   </p>
-  <div class="cs__table">
-    <table>
-      <thead><tr><th>MODEL</th><th>OLLAMA TOK/S</th><th>LLAMA.CPP TOK/S</th><th>NOTES</th></tr></thead>
-      <tbody>
-        <tr class="is-pick"><td>gpt-oss 20B</td><td>59.8</td><td>80.2</td><td>entirely on the GPU in both; +34%</td></tr>
-        <tr><td>Qwen3.6 35B-A3B</td><td>37.1</td><td>53.5</td><td>mixture of experts with the expert cache; +44%</td></tr>
-        <tr><td>Mistral Small 3.2 24B</td><td>18.2</td><td>17.8</td><td>dense, fits; no change</td></tr>
-        <tr><td>Qwen3.8 27B</td><td>1.0</td><td>8.0</td><td>dense, spills past VRAM; slow either way</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p>
+<div class="cs__table">
+<table>
+<thead><tr><th>model</th><th>Ollama tok/s</th><th>llama.cpp tok/s</th><th>notes</th></tr></thead>
+<tbody>
+<tr class="is-pick"><td>gpt-oss 20B</td><td>59.8</td><td>80.2</td><td>entirely on the GPU in both; +34%</td></tr>
+<tr><td>Qwen3.6 35B-A3B</td><td>37.1</td><td>53.5</td><td>mixture of experts with the expert cache; +44%</td></tr>
+<tr><td>Mistral Small 3.2 24B</td><td>18.2</td><td>17.8</td><td>dense, fits; no change</td></tr>
+<tr><td>Qwen3.8 27B</td><td>1.0</td><td>8.0</td><td>dense, spills past VRAM; slow either way</td></tr>
+</tbody>
+</table>
+</div>
+<p>
     The surprise was the first row: a model that was already 100% on the GPU
     ran a third faster under plain llama.cpp. The second surprise was practical.
     Ollama's model files did not load in upstream llama.cpp at all (one used a
     private architecture name, another a different tensor layout), so every
     model was downloaded again as the publisher's own GGUF file.
   </p>
-  <p>
+<p>
     Then the lineup itself, chosen to span families, each tested the same way
     once the new containers existed:
   </p>
-  <div class="cs__table">
-    <table>
-      <thead><tr><th>MODEL</th><th>MAKER</th><th>TOK/S</th><th>VERDICT</th></tr></thead>
-      <tbody>
-        <tr class="is-pick"><td>gpt-oss 20B</td><td>OpenAI</td><td>80.7</td><td>kept · the everyday default</td></tr>
-        <tr><td>Gemma 4 26B-A4B</td><td>Google</td><td>58.6</td><td>kept · everyday, and reads images</td></tr>
-        <tr><td>GLM-4.7-Flash</td><td>Zhipu</td><td>52.7</td><td>kept · agents and tool calls</td></tr>
-        <tr><td>Qwen3-Coder-Next 80B-A3B</td><td>Qwen</td><td>17.3</td><td>kept · slow, but the strongest coder that fits</td></tr>
-        <tr><td>Devstral Small 2 24B</td><td>Mistral</td><td>17.5</td><td>dropped · dense, at its ceiling on this card</td></tr>
-        <tr><td>Mistral Small 4 119B</td><td>Mistral</td><td>timed out</td><td>dropped · 42.8 GB on a 40 GB container, it read from disk</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p>
+<div class="cs__table">
+<table>
+<thead><tr><th>model</th><th>maker</th><th>tok/s</th><th>verdict</th></tr></thead>
+<tbody>
+<tr class="is-pick"><td>gpt-oss 20B</td><td>OpenAI</td><td>80.7</td><td>kept · the everyday default</td></tr>
+<tr><td>Gemma 4 26B-A4B</td><td>Google</td><td>58.6</td><td>kept · everyday, and reads images</td></tr>
+<tr><td>GLM-4.7-Flash</td><td>Zhipu</td><td>52.7</td><td>kept · agents and tool calls</td></tr>
+<tr><td>Qwen3-Coder-Next 80B-A3B</td><td>Qwen</td><td>17.3</td><td>kept · slow, but the strongest coder that fits</td></tr>
+<tr><td>Devstral Small 2 24B</td><td>Mistral</td><td>17.5</td><td>dropped · dense, at its ceiling on this card</td></tr>
+<tr><td>Mistral Small 4 119B</td><td>Mistral</td><td>timed out</td><td>dropped · 42.8 GB on a 40 GB container, it read from disk</td></tr>
+</tbody>
+</table>
+</div>
+<p>
     The pattern from part 6 held. Mixture-of-experts models with a few billion
     active parameters stay quick even when they spill into RAM; dense models
     and anything bigger than RAM do not. Two other candidates never got as far
     as a download: Kimi K3, at 2.8 trillion parameters, and Aleph Alpha's
     German-first Kolibri-1, which stock llama.cpp cannot load yet.
   </p>
-
-  <h2 class="doc__h" id="architecture" data-toc>THE ARCHITECTURE</h2>
-  <div class="cs__table">
-    <table>
-      <thead><tr><th>CONTAINER</th><th>GPU</th><th>RUNS</th><th>SIZE</th></tr></thead>
-      <tbody>
-        <tr class="is-pick"><td>inference</td><td>owner</td><td>llama-swap with llama.cpp, Speaches for voice, ComfyUI for images</td><td>12 cores, 40 GB</td></tr>
-        <tr><td>chat</td><td>none</td><td>Open WebUI, talking to inference over the network</td><td>4 cores, 2 GB</td></tr>
-        <tr><td>workbench</td><td>shared</td><td>Jupyter, for short training runs</td><td>8 cores, 6 GB</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p>
-    <strong>llama-swap</strong> is the owner. It is a small proxy with one
+<h2 class="doc__h" data-toc="" id="architecture">the architecture</h2>
+<div class="cs__table">
+<table>
+<thead><tr><th>container</th><th>GPU</th><th>runs</th><th>size</th></tr></thead>
+<tbody>
+<tr class="is-pick"><td>inference</td><td>owner</td><td>llama-swap with llama.cpp, Speaches for voice, ComfyUI for images</td><td>12 cores, 40 GB</td></tr>
+<tr><td>chat</td><td>none</td><td>Open WebUI, talking to inference over the network</td><td>4 cores, 2 GB</td></tr>
+<tr><td>workbench</td><td>shared</td><td>Jupyter, for short training runs</td><td>8 cores, 6 GB</td></tr>
+</tbody>
+</table>
+</div>
+<p>
+<strong>llama-swap</strong> is the owner. It is a small proxy with one
     OpenAI-compatible address that starts the right <code>llama-server</code>
     for whichever model a request names, stops the previous one, and unloads
     after ten idle minutes. Two heavy requests can no longer race for 16 GB;
@@ -152,28 +152,27 @@
     for text-to-speech), and ComfyUI handles images: FLUX.2 klein 4B to
     generate and Qwen-Image-Edit to edit.
   </p>
-  <p>
+<p>
     Images and language models cannot both sit in 16 GB, so the two hand the
     card over explicitly. Before ComfyUI runs a job, it tells llama-swap to
     unload. Before llama-swap starts a model, it tells ComfyUI to free its
     memory. The workbench keeps direct GPU access because notebooks need it,
     and the same unload call clears the card before a training run.
   </p>
-  <p>
+<p>
     The chat container needs no GPU at all. It is the only thing the browser
     talks to, and it reaches models, voice and images over the home network,
     so it can be rebuilt or upgraded without touching a single model.
   </p>
-
-  <h2 class="doc__h" id="build" data-toc>HOW IT WAS BUILT</h2>
-  <p>
-    <strong>1. A new container that can see the GPU.</strong> Same recipe as
+<h2 class="doc__h" data-toc="" id="build">how it was built</h2>
+<p>
+<strong>1. A new container that can see the GPU.</strong> Same recipe as
     part 6: the device lines from the old container's config, then the NVIDIA
     user-space libraries at the host's exact driver version, with no kernel
     module.
   </p>
-  <p class="cs__cap">ON THE HOST</p>
-  <pre class="cs__code">pct create 112 local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst \
+<p class="cs__cap">on the host</p>
+<pre class="cs__code">pct create 112 local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst \
   --hostname inference --cores 12 --memory 40960 --rootfs local-lvm:96 \
   --net0 name=eth0,bridge=vmbr0,ip=192.168.1.50/24,gw=192.168.1.1 \
   --unprivileged 1 --features nesting=1,keyctl=1 \
@@ -181,28 +180,27 @@
 <span class="c"># the GPU lines, copied from the old container</span>
 grep '^lxc\.' /etc/pve/lxc/107.conf &gt;&gt; /etc/pve/lxc/112.conf
 pct start 112</pre>
-  <p class="cs__cap">INSIDE THE CONTAINER</p>
-  <pre class="cs__code"><span class="c"># user space only, at the host's driver version</span>
+<p class="cs__cap">inside the container</p>
+<pre class="cs__code"><span class="c"># user space only, at the host's driver version</span>
 sh NVIDIA-Linux-x86_64-595.80.run --silent --no-kernel-module
 <span class="c"># docker + the NVIDIA container toolkit, then let it run unprivileged</span>
 nvidia-ctk runtime configure --runtime=docker
 sed -i 's/^#\?no-cgroups = .*/no-cgroups = true/' /etc/nvidia-container-runtime/config.toml
 systemctl restart docker
 docker run --rm --gpus all ubuntu nvidia-smi -L    <span class="c"># the card, by name</span></pre>
-  <p>
+<p>
     The disk started at 32 GB and filled during the first build: the CUDA
     images for these three services weigh about 20 GB together. It is 96 GB
     now, and models live on the NVMe drive, outside every backup.
   </p>
-
-  <p>
-    <strong>2. llama-swap, with the hand-off built in.</strong> Each model is a
+<p>
+<strong>2. llama-swap, with the hand-off built in.</strong> Each model is a
     command. The shared part asks ComfyUI to free the card first, then hands
     over to <code>llama-server</code>:
   </p>
-  <p class="cs__cap">/OPT/LLAMA-SWAP/CONFIG.YAML (TWO OF FOUR MODELS)</p>
-  <pre class="cs__code">macros:
-  free_comfy: "curl -s -m 5 -X POST -H 'Content-Type: application/json' -d '{\"unload_models\":true,\"free_memory\":true}' http://192.168.1.50:8188/free >/dev/null;"
+<p class="cs__cap">/opt/llama-swap/config.yaml (two of four models)</p>
+<pre class="cs__code">macros:
+  free_comfy: "curl -s -m 5 -X POST -H 'Content-Type: application/json' -d '{\"unload_models\":true,\"free_memory\":true}' http://192.168.1.50:8188/free &gt;/dev/null;"
   srv: "exec /app/llama-server --port ${PORT} --jinja -fa on -ctk q8_0 -ctv q8_0 -t 6"
 models:
   gpt-oss-20b:
@@ -212,32 +210,30 @@ models:
     <span class="c"># 80B mixture of experts: experts in RAM, the hottest cached on the GPU</span>
     cmd: sh -c "${free_comfy} ${srv} -m /models/Qwen3-Coder-Next-UD-IQ4_XS.gguf -c 32768 -ngl 99 --cpu-moe --moe-cache-mib 9000 --fit off"
     ttl: 600</pre>
-  <p>
+<p>
     For the 80B model, keeping every expert in RAM with a 9 GB cache of the
     busiest ones on the GPU decoded at 17.3 tokens per second, against 14.7
     when llama.cpp placed layers on its own.
   </p>
-
-  <p>
-    <strong>3. Voice.</strong> Speaches serves both directions behind an
+<p>
+<strong>3. Voice.</strong> Speaches serves both directions behind an
     OpenAI-style API. On the CPU, Whisper took 22.5 seconds to transcribe a
     six-second clip on this ten-year-old Xeon. On the GPU it takes 0.68
     seconds and about 1.3 GB, released after five idle minutes.
   </p>
-  <p class="cs__cap">INSIDE THE CONTAINER</p>
-  <pre class="cs__code">docker run -d --name speaches --restart unless-stopped --gpus all -p 8000:8000 \
+<p class="cs__cap">inside the container</p>
+<pre class="cs__code">docker run -d --name speaches --restart unless-stopped --gpus all -p 8000:8000 \
   -e WHISPER__INFERENCE_DEVICE=cuda -e WHISPER__COMPUTE_TYPE=int8_float16 \
   -e STT_MODEL_TTL=300 -e TTS_MODEL_TTL=300 \
   ghcr.io/speaches-ai/speaches:latest-cuda</pre>
-
-  <p>
-    <strong>4. Images, and the other half of the hand-off.</strong> ComfyUI
+<p>
+<strong>4. Images, and the other half of the hand-off.</strong> ComfyUI
     runs with <code>--disable-smart-memory</code>, so it moves models back to
     RAM after every job instead of holding the card. A ten-line custom node
     makes it ask llama-swap to unload before each job starts:
   </p>
-  <p class="cs__cap">CUSTOM_NODES/GPU_GATE/__INIT__.PY</p>
-  <pre class="cs__code">import urllib.request
+<p class="cs__cap">custom_nodes/gpu_gate/__init__.py</p>
+<pre class="cs__code">import urllib.request
 import execution
 
 _execute_async = execution.PromptExecutor.execute_async
@@ -251,96 +247,90 @@ async def execute_async(self, *args, **kwargs):
 
 execution.PromptExecutor.execute_async = execute_async
 NODE_CLASS_MAPPINGS = {}</pre>
-  <p>
+<p>
     A 1024-pixel image from FLUX.2 klein takes 5 seconds warm, 14 from cold.
     An edit with Qwen-Image-Edit, quantised to 4-bit with a four-step speed-up,
     takes about 40 seconds, because a 13 GB model and its 9 GB text encoder
     come back onto the card for each job. That is the cost of always giving
     the GPU back, and worth it.
   </p>
-
-  <p>
-    <strong>5. The chat container.</strong> Open WebUI's data moved across in
+<p>
+<strong>5. The chat container.</strong> Open WebUI's data moved across in
     one pipe, and the new container runs a pinned release (0.12.2, up from
     0.11.3) rather than a moving tag:
   </p>
-  <p class="cs__cap">ON THE HOST</p>
-  <pre class="cs__code">pct exec 107 -- docker stop open-webui
+<p class="cs__cap">on the host</p>
+<pre class="cs__code">pct exec 107 -- docker stop open-webui
 pct exec 107 -- tar -C /opt/open-webui -cf - data | pct exec 113 -- tar -C /opt/open-webui -xf -</pre>
-  <p>
+<p>
     The lesson from part 6 applied again: Open WebUI keeps its settings in its
     own database, and those win over environment variables. The model
     connection, the voice endpoints and both image workflows were written as
     rows there, then the reverse proxy's entry for the chat name was pointed at
     the new container. No DNS changed.
   </p>
-
-  <p>
-    <strong>6. Shrinking what was left.</strong> With Ollama and the old chat
+<p>
+<strong>6. Shrinking what was left.</strong> With Ollama and the old chat
     gone, the workbench went from 12 cores and 16 GB to 8 cores and 6 GB, and
     its disk from 90 GB used to 60. Three other containers came down to 2 GB
     each. Container memory limits used to add up to about 80 GB on a 62 GB
     host; now they roughly match it.
   </p>
-  <p class="cs__cap">ON THE HOST</p>
-  <pre class="cs__code">pct set 107 -cores 8 -memory 6144
+<p class="cs__cap">on the host</p>
+<pre class="cs__code">pct set 107 -cores 8 -memory 6144
 pct fstrim 107     <span class="c"># hand freed blocks back to the thin pool</span></pre>
-
-  <h2 class="doc__h" id="next" data-toc>WHAT IS LEFT</h2>
-  <p>
+<h2 class="doc__h" data-toc="" id="next">what is left</h2>
+<p>
     The new ports still need status monitors, so the
-    <a href="https://lab.monk97.me">status page</a> sees them. Strata stays
+    <a href="https://lab.monk97.me/">status page</a> sees them. Strata stays
     parked until the host has more RAM, and the German model waits for
     upstream llama.cpp support. When either changes, adding a model is a
     download and three lines of config, which was the point.
   </p>
-
-  <h2 class="doc__h" id="ask" data-toc>ASK AN AGENT</h2>
-  <p class="cs__cap">PROMPT: SHOULD I REPLACE OLLAMA?</p>
-  <pre class="cs__prompt">I run local models with Ollama on one GPU. Tell me, with measurements, whether llama.cpp behind llama-swap would be faster, and change nothing until I agree.
+<h2 class="doc__h" data-toc="" id="ask">ask an agent</h2>
+<p class="cs__cap">prompt: should I replace Ollama?</p>
+<pre class="cs__prompt">I run local models with Ollama on one GPU. Tell me, with measurements, whether llama.cpp behind llama-swap would be faster, and change nothing until I agree.
 
 - List my models with their size, architecture (dense or mixture of experts) and how much of each sits on the GPU.
 - Run llama-swap next to Ollama on another port. Download each model as the publisher's GGUF; do not assume Ollama's files will load.
 - Benchmark both with the same prompt (unique first line each run), fixed output length, greedy decoding, median of three, and only one engine on the GPU at a time.
 - For mixture-of-experts models that spill into RAM, compare automatic placement with --cpu-moe plus an expert cache.
 Report a table of tokens per second for each model and engine, and which models are not worth keeping on my card.</pre>
-
-  <h2 class="doc__h" id="series">THE SERIES</h2>
-  <ol class="series">
-    <li><a href="/writing/raspberry-pi">It started with a Raspberry Pi</a></li>
-    <li><a href="/writing/docker-macvlan">One Ubuntu box and a macvlan network</a></li>
-    <li><a href="/writing/proxmox">Moving to Proxmox, one service per container</a></li>
-    <li><a href="/writing/cpu-upgrade">Four cores to sixteen</a></li>
-    <li><a href="/writing/backups">Sixteen days of backups that weren&#x27;t</a></li>
-    <li><a href="/writing/gpu">Choosing a 70-watt GPU</a></li>
-    <li><a href="/writing/ollama">Twelve cores and most of a GPU</a></li>
-    <li><a href="/writing/with-claude">Building the lab with an agent in the loop</a></li>
-    <li><span aria-current="page">One GPU, three containers, one owner</span></li>
-    <li><a href="/writing/tv-dashboard">From a browser kiosk to a 3 MB TUI</a></li>
-    <li><a href="/writing/tv-quick-start">A TV that took a minute and a half to turn on</a></li>
-  </ol>
-
-  <div class="doc__foot">
-    <a href="/writing/with-claude">← Building the lab with an agent in the loop</a>
-    <a href="/writing/tv-dashboard">From a browser kiosk to a 3 MB TUI →</a>
-    <span class="foot__keys">press <kbd>/</kbd> for a prompt</span>
+<h2 class="doc__h" id="series">the series</h2>
+<ol class="series">
+<li><a href="/writing/raspberry-pi">It started with a Raspberry Pi</a></li>
+<li><a href="/writing/docker-macvlan">One Ubuntu box and a macvlan network</a></li>
+<li><a href="/writing/proxmox">Moving to Proxmox, one service per container</a></li>
+<li><a href="/writing/cpu-upgrade">Four cores to sixteen</a></li>
+<li><a href="/writing/backups">Sixteen days of backups that weren't</a></li>
+<li><a href="/writing/gpu">Choosing a 70-watt GPU</a></li>
+<li><a href="/writing/ollama">Twelve cores and most of a GPU</a></li>
+<li><a href="/writing/with-claude">Building the lab with an agent in the loop</a></li>
+<li><span aria-current="page">One GPU, three containers, one owner</span></li>
+<li><a href="/writing/tv-dashboard">From a browser kiosk to a 3 MB TUI</a></li>
+<li><a href="/writing/tv-quick-start">A TV that took a minute and a half to turn on</a></li>
+</ol></article><nav class="around" aria-label="Before and after"><a class="prev" href="/writing/with-claude">‹ <span>Building the lab with an agent in the loop</span></a><a class="next" href="/writing/tv-dashboard"><span>From a browser kiosk to a 3 MB TUI</span> ›</a></nav></div>
+<aside class="side"><div class="stay"><h2>on this page</h2><ol class="toc"><li><a href="#inspiration">the inspiration</a></li><li><a href="#goal">the goal</a></li><li><a href="#evaluation">how it was evaluated</a></li><li><a href="#architecture">the architecture</a></li><li><a href="#build">how it was built</a></li><li><a href="#next">what is left</a></li><li><a href="#ask">ask an agent</a></li></ol><div class="read" aria-hidden="true"><span>read</span><span class="track"><i></i></span><span class="pc">0%</span></div></div></aside>
   </div>
-
 </main>
 
-<div class="console" aria-hidden="true">
-  <div class="console__inner">
-    <div class="console__out" role="log" aria-live="polite"></div>
-    <div class="console__line">
-      <span class="console__sigil" aria-hidden="true">$</span>
-      <input class="console__in" type="text" spellcheck="false" autocomplete="off"
-             autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close.">
-      <button type="button" class="console__esc" data-console-close>esc</button>
-    </div>
-  </div>
+<!-- frame:end -->
+<footer id="foot"><span class="keys"><span class="teal"><b>/</b> prompt</span><span class="lav"><b>h</b> help</span><span class="mauve"><b>j k</b> next part</span><span class="blue"><b>← →</b> other pieces</span><span class="mauve"><b>g G</b> top, bottom</span><span class="peach"><b>esc</b> back</span></span><span class="est"><span>monk97.me</span> <span>EST. 2026</span></span></footer>
+<div class="console" aria-hidden="true" inert>
+<div class="console__inner"><span class="cap">prompt</span><button type="button" class="x console__esc" data-console-close>close ×</button>
+<div class="console__out" role="log" aria-live="polite"></div>
+<div class="console__line"><span class="console__sigil" aria-hidden="true">$</span><input class="console__in" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Command prompt. Type help for commands, escape to close."></div></div>
 </div>
+<dialog id="help" aria-labelledby="help-h"><button type="button" class="x" data-shut>close ×</button>
+<div class="cols"><div>
+<h2 id="help-h">the keys</h2><dl><dt class="teal">/</dt><dd>Opens the prompt. Esc closes it.</dd><dt class="lav">h</dt><dd>Opens and closes this help.</dd><dt class="blue">1 to 5</dt><dd>The five pages, from left to right.</dd><dt>↑ ↓</dt><dd>Move in a list, or scroll a page.</dd><dt>enter</dt><dd>Opens what is picked in the list.</dd><dt class="mauve">j k</dt><dd>Next and previous part of a long piece. In a list, down and up.</dd><dt class="mauve">g G</dt><dd>The top and the bottom.</dd><dt class="blue">← →</dt><dd>The piece before and the piece after.</dd><dt class="green">v</dt><dd>In the lab: the next way to show the services. ← → look back a day.</dd><dt class="yellow">o</dt><dd>In the lab: opens or closes service health.</dd><dt class="peach">esc</dt><dd>Closes what is open, or goes up one level.</dd></dl>
+</div><div>
+<h2>the prompt</h2><dl><dt class="teal">help</dt><dd>Lists every command. <code>man ls</code> explains one.</dd><dt class="teal">ls, cd</dt><dd>The pages, and going to one.</dd><dt class="teal">1 to 5</dt><dd>Then enter: opens that page, like the keys do.</dd><dt class="teal">tab</dt><dd>Completes a command.</dd><dt class="teal">↑ ↓</dt><dd>What you typed before.</dd></dl>
+<h2>at the top</h2><dl><dt>~</dt><dd>Where you are. Every part before the last one is a link.</dd><dt>theme=</dt><dd>Follows your system, or stays light or dark.</dd></dl>
+</div></div></dialog>
+<!-- /frame:end -->
 
-<script src="/assets/toc.js?v=2730e92a" defer></script>
-<script src="/assets/site.js?v=ff57d015" defer></script>
+<script src="/assets/doors.js?v=d547d20e" defer></script>
+<script src="/assets/site.js?v=63acc996" defer></script>
 </body>
 </html>
