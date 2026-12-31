@@ -33,7 +33,7 @@ HELP = '''<dialog id="help" aria-labelledby="help-h"><button type="button" class
 <h2 id="help-h">the keys</h2><dl><dt class="teal">/</dt><dd>Opens the prompt. Esc closes it.</dd><dt class="lav">h</dt><dd>Opens and closes this help.</dd><dt class="blue">1 to 5</dt><dd>The five pages, from left to right.</dd><dt>↑ ↓</dt><dd>Move in a list, or scroll a page.</dd><dt>enter</dt><dd>Opens what is picked in the list.</dd><dt class="mauve">j k</dt><dd>Next and previous part of a long piece. In a list, down and up.</dd><dt class="mauve">g G</dt><dd>The top and the bottom.</dd><dt class="blue">← →</dt><dd>The piece before and the piece after.</dd><dt class="green">a to d</dt><dd>What stands beside the tabs: the résumé's parts, or the lab's four views.</dd><dt class="green">v</dt><dd>In the lab: the next view. ← → look back a day.</dd><dt class="yellow">o</dt><dd>In the lab: opens or closes service health.</dd><dt class="peach">esc</dt><dd>Closes what is open, or goes up one level.</dd></dl>
 </div><div>
 <h2>the prompt</h2><dl><dt class="teal">help</dt><dd>Lists every command. <code>man ls</code> explains one.</dd><dt class="teal">ls, cd</dt><dd>The pages, and going to one.</dd><dt class="teal">1 to 5</dt><dd>Then enter: opens that page, like the keys do.</dd><dt class="teal">tab</dt><dd>Completes a command.</dd><dt class="teal">↑ ↓</dt><dd>What you typed before.</dd></dl>
-<h2>at the top</h2><dl><dt>~</dt><dd>Where you are. Every part before the last one is a link.</dd><dt>theme=</dt><dd>Follows your system, or stays light or dark.</dd></dl>
+<h2>at the top</h2><dl><dt>~</dt><dd>Where you are. Every part before the last one is a link.</dd><dt>theme=</dt><dd>Light while the sun is up and dark after, or stays light or dark.</dd></dl>
 </div></div></dialog>'''
 CONSOLE = '''<div class="console" aria-hidden="true" inert>
 <div class="console__inner"><span class="cap">prompt</span><button type="button" class="x console__esc" data-console-close>close ×</button>
@@ -60,9 +60,10 @@ def top(page, tab, kind, sub, base):
 
 
 def end(own_prompt, kind, page=''):
-    hints = HINTS[kind] + ([('green', 'a-d', 'parts')] if page == 'resume' else [])
+    hints = (HINTS[kind][:3] + [('mauve', '↑', 'look up')] if page == 'home' else HINTS[kind]) + ([('green', 'a-d', 'parts')] if page == 'resume' else [])
     keys = ''.join(f'<span class="{c}"><b>{k}</b> {t}</span>' for c, k, t in hints)
-    foot = f'<footer id="foot"><span class="keys">{keys}</span><span class="est"><span>monk97.me</span> <span>EST. 2026</span></span></footer>'
+    sky = ('<span class="skyday" hidden></span>', '<button type="button" class="skyctl" aria-label="Movement in the sky">sky=<b>moving</b></button> ') if page == 'home' else ('', '')
+    foot = f'<footer id="foot"><span class="keys">{keys}</span><span class="est">{sky[0]}<span>monk97.me</span> {sky[1]}<span>EST. 2026</span></span></footer>'
     return '\n'.join([foot] + ([] if own_prompt else [CONSOLE]) + [HELP])   # home has the prompt in the page itself
 
 

@@ -1,0 +1,37 @@
+/* land.css: the same place, seen from the other pages. Goes after site.css on writing, projects and the résumé. */
+.ground { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.ground > #mid { position: relative; z-index: 1; }
+
+/* the hill at the foot of the page: clear on the right, gone under the list */
+[data-page="writing"] {
+  --side: calc(clamp(34ch, 27vw, 52ch) + 3ch);
+}
+[data-page="projects"] {
+  --side: min(620px, 54vw);
+}
+.land { position: absolute; inset: auto 0 0; height: 196px; overflow: hidden; pointer-events: none; }
+.land canvas, .three canvas { position: absolute; left: 0; top: 0; }
+.land .sky__far, .land .sky__h3, .land .sky__near {
+  image-rendering: pixelated;
+  opacity: 0.62;
+  -webkit-mask-image: linear-gradient(90deg, transparent calc(100% - var(--side)), #000 calc(100% - var(--side) + 120px));
+  mask-image: linear-gradient(90deg, transparent calc(100% - var(--side)), #000 calc(100% - var(--side) + 120px));
+}
+.land .sky__sky, .three .sky__sky, .three .sky__far, .three .sky__h3, .three .sky__near { display: none; }
+.two.list { padding-bottom: 5rem; }
+.peek, .card { background: color-mix(in srgb, var(--bg) 88%, transparent); }
+
+/* the résumé keeps its paper plain */
+.resume > .main { position: relative; }
+.three { position: absolute; right: 0; top: -10px; width: 230px; height: 78px; pointer-events: none; }
+html:not(.js) .three { display: none; }
+@media print { .three, .land { display: none; } }
+
+@media (max-width: 899px) {
+  /* on a phone the page is a sheet, and the hill is what's under its end */
+  .land { height: 158px; }
+  .land .sky__far, .land .sky__h3, .land .sky__near { opacity: 1; -webkit-mask-image: none; mask-image: none; }
+  .ground .page { background: var(--bg); margin-bottom: 158px; border-bottom: 1px solid var(--rule); }
+  .two.list { padding-bottom: 1.5rem; }
+  .three { position: relative; order: -1; right: auto; top: 0; width: 200px; height: 72px; margin: -0.4rem 0 0.4rem -26px; }
+}

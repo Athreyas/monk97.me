@@ -1,0 +1,76 @@
+/* sky.css: the home page with a landscape behind it. Goes after site.css, on the home page only.
+   sky.js draws the landscape, land.js puts it here. */
+
+/* the colors can fade, so the page turns from light to dark as one thing */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #11111b; }
+@property --text { syntax: "<color>"; inherits: true; initial-value: #cdd6f4; }
+@property --subtext { syntax: "<color>"; inherits: true; initial-value: #a6adc8; }
+@property --faint { syntax: "<color>"; inherits: true; initial-value: #7f849c; }
+@property --rule { syntax: "<color>"; inherits: true; initial-value: #2e2f3e; }
+:root { transition: --bg 0.7s linear, --text 0.7s linear, --subtext 0.7s linear, --faint 0.7s linear, --rule 0.7s linear; }
+:root[data-motion="reduced"] { transition: none; }
+@media (prefers-reduced-motion: reduce) { :root { transition: none; } }
+
+:root {
+  --glass: color-mix(in srgb, var(--bg) 88%, transparent);
+}
+/* the quiet words get a little stronger, because the sky shines through */
+:root[data-theme="dark"] { --faint: #9298b1; }
+:root[data-theme="light"] { --faint: #5d617a; --subtext: #53566e; }
+
+body { position: relative; }
+/* div.sky, not .sky: that alone is a color in site.css, and linkedin's dot wears it */
+div.sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+div.sky canvas { position: absolute; left: 0; top: 0; }
+.sky__sky, .sky__far, .sky__h3, .sky__near { image-rendering: pixelated; will-change: transform; }
+
+#head, #mid, #foot { position: relative; z-index: 1; }
+#head, #foot { background: var(--glass); }
+#foot { margin-inline: 0; padding-inline: 2ch; }
+#mid { view-transition-name: none; container-type: size; }
+
+/* the terminal: a sheet that rises over the landscape */
+.js .page.home {
+  min-height: 0;
+  width: min(108ch, 64vw);
+  margin: 86vh 0 0 2ch;
+  margin-top: 86cqh;
+  padding: 1.1rem 2ch 0;
+  background: var(--glass);
+  border: 1px solid var(--rule);
+  border-bottom: 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+.console--home {
+  margin-inline: -2ch;
+  padding-inline: 2ch;
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
+}
+.name .r1, .name .r2 { transition: none; }
+html:not(.js) .skyctl { display: none; }
+.skyctl { margin-inline: 2ch; color: var(--sub); white-space: nowrap; position: relative; }
+.skyctl b { color: var(--yellow); font-weight: 400; }
+.skyctl:hover { color: var(--text); }
+
+@media (max-width: 899px) {
+  .js .page.home {
+    width: auto;
+    min-height: 100%;
+    margin: 46vh 0 0;
+    margin-top: max(46cqh, 270px);
+    border-inline: 0;
+    border-radius: 0;
+  }
+  .skyctl::after { content: ""; position: absolute; inset: -13px -10px; }
+}
+.skyday { color: var(--yellow); margin-right: 2ch; }
+.skyday[hidden] { display: none; }
+.skyday[hidden] + span { margin-left: 0; }
+@media (max-width: 519px) {
+  /* on a holiday the greeting takes the whole line on a phone, next to the switch */
+  .skyday:not([hidden]) ~ span { display: none; }
+  .skyday:not([hidden]) ~ .skyctl { margin-inline: 0; }
+}
+@media print { div.sky, .skyctl { display: none; } }

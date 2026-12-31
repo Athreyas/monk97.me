@@ -35,6 +35,24 @@ The home page is a prompt: the lines come in and push the rest up. Two other
 layouts for it are kept in `design/homes/`, outside what is deployed. The site
 as it looked before is on the branch `classic-2026-12-30`.
 
+## The landscape
+
+Behind the prompt on the home page there is a small pixel landscape that tells the
+time: a flock of birds holds the numbers by day, stars by night. `sky.js` draws it on
+canvases from one clock, `sky-days.js` adds the weekend's outings and the holidays, and
+`land.js` puts it on each page: the whole sky on home, the hill at the foot of writing
+and projects, only the monk beside the name on the résumé.
+
+- **Holidays that follow the moon** are listed by year at the top of `sky-days.js`, for
+  2027 and 2028. Add the next years before 2029.
+- **A new project** needs a drawing: `THING` in `sky.js` is in the order of the projects page.
+- **Weather** is San Francisco's, read by the visitor's browser from Open-Meteo at most
+  once in half an hour. It only changes the mood. Without an answer the sky is clear.
+- **Theme:** `auto` is light while the sun is up and dark after, by the visitor's clock
+  (`theme.js`, on both sites).
+- `sky=moving` in the footer stops it, Reduce Motion gives a still picture, and it
+  rests in a hidden tab.
+
 ## How the status page gets its data
 
 The page is static. A collector inside the network pushes to the edge; the
