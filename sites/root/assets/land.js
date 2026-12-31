@@ -25,12 +25,17 @@
     new MutationObserver(say).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
     say();
 
-    /* The Bay Area's weather, for the mood of the sky: how sunny, cloudy, wet, foggy or windy, never a number.
-     * Five places, because the coast, the valleys and the hills rarely agree: San Francisco, Oakland, San Jose, Walnut Creek
-     * and the Altamont Pass, where the windmills are. Wind is an extra on top of any weather, and only there when the gusts of all five together are strong.
+    /* The weather, for the mood of the sky: how sunny, cloudy, wet, foggy or windy, never a number. Visitors in Asia see
+     * Hyderabad's, everyone else the Bay Area's. The device's time zone says which; nobody's location is asked for.
+     * The Bay is five places, because the coast, the valleys and the hills rarely agree: San Francisco, Oakland, San Jose,
+     * Walnut Creek and the Altamont Pass, where the windmills are. Wind is an extra on top of any weather, and only there
+     * when the gusts of all the places together are strong.
      * Asked once in a quarter of an hour, and not at all if the last answer is still fresh. Without one the sky is clear.
-     * The same service the prompt's `weather` reads; it is asked about the Bay, not about the visitor. */
-    var KEY = 'monk97:bay', FRESH = 9e5, KINDS = /^(clear|some|clouds|fog|drizzle|rain|storm|snow)$/;
+     * The same service the prompt's `weather` reads; it is asked about these places, not about the visitor. */
+    var asia = false; try { asia = /^Asia\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (e) {}
+    var HERE = asia ? { key: 'monk97:hyd', name: 'Hyderabad', at: 'latitude=17.39&longitude=78.49' }
+      : { key: 'monk97:bay', name: 'The Bay Area', at: 'latitude=37.77,37.80,37.34,37.91,37.74&longitude=-122.42,-122.27,-121.89,-122.06,-121.65' };
+    var KEY = HERE.key, FRESH = 9e5, KINDS = /^(clear|some|clouds|fog|drizzle|rain|storm|snow)$/;
     var mood = function (all) {
       var n = { drizzle: 0, rain: 0, storm: 0, snow: 0, fog: 0 }, cover = 0, half = all.length / 2, gust = 0;
       all.forEach(function (d) {
@@ -45,12 +50,12 @@
         wind: gust < 34 ? 0 : Math.round(Math.min(1, (gust - 22) / 45) * 100) / 100                                 /* km/h: none under 34, 52 is very windy, 67 as wild as it gets */
       };
     };
-    var show = function (m) { sky.weather(m.is, m.wind); ctl.title = 'The Bay Area right now: ' + sky.words(); };
+    var show = function (m) { sky.weather(m.is, m.wind, HERE.name); ctl.title = HERE.name + ' right now: ' + sky.words(); };
     var ask = function () {
       if (document.hidden) return;
       var old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
       if (old && Date.now() - old.at < FRESH && KINDS.test(old.is) && typeof old.wind === 'number') return show(old);
-      fetch('https://api.open-meteo.com/v1/forecast?latitude=37.77,37.80,37.34,37.91,37.74&longitude=-122.42,-122.27,-121.89,-122.06,-121.65&current=weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m', { referrerPolicy: 'no-referrer' })
+      fetch('https://api.open-meteo.com/v1/forecast?' + HERE.at + '&current=weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m', { referrerPolicy: 'no-referrer' })
         .then(function (r) { return r.ok ? r.json() : Promise.reject(0); })
         .then(function (d) {
           var m = mood([].concat(d)); show(m);

@@ -956,8 +956,9 @@
     /* ---- clouds: drawn once for each hour and each weather, then they drift behind the hills. Fog drifts in front of the bridge ---- */
     /* how many high up, how many low over the hills, how big, how fast, how dark */
     var AIR = { clear: [0, 2, 0.7, 2.5, 0], some: [5, 3, 1.3, 4, 0.14], clouds: [13, 4, 1.8, 4, 0.6], drizzle: [12, 4, 1.7, 5, 0.7], rain: [13, 4, 1.8, 7, 0.9], storm: [14, 4, 1.9, 10, 1.08], fog: [8, 3, 1.5, 3, 0.45], snow: [11, 4, 1.7, 3, 0.42] };
-    var WORDS = { clear: 'sunny', some: 'partly cloudy', clouds: 'cloudy', drizzle: 'drizzly', rain: 'rainy', storm: 'stormy', fog: 'foggy', snow: 'snowy' }, told = false;
-    var words = function () { return (wx === 'clear' && night > 0.5 ? 'clear' : WORDS[wx]) + (gale >= 0.66 ? ' and very windy' : gale >= 0.25 ? ' and windy' : ''); };
+    var WORDS = { clear: 'sunny', some: 'partly cloudy', clouds: 'cloudy', drizzle: 'drizzly', rain: 'rainy', storm: 'stormy', fog: 'foggy', snow: 'snowy' }, told = false, whose = 'The Bay Area';
+    /* before the first picture is drawn, the clock says whether it's night */
+    var words = function () { var d = new Date(), q = sun(d), m = d.getHours() * 60 + d.getMinutes(), dark = K ? night > 0.5 : m < q.rise || m > q.set; return (wx === 'clear' && dark ? 'clear' : WORDS[wx]) + (gale >= 0.66 ? ' and very windy' : gale >= 0.25 ? ' and windy' : ''); };
     var puffs = [], banks = [], airKey = '', seen0 = null;
     function sprite(w, h, dot) {
       var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = h;
@@ -1031,7 +1032,7 @@
         /* the first minute of a new year belongs to the year */
         if (fest === 'newyear' && shown === 0) D = word(String(d.getMonth() ? d.getFullYear() + 1 : d.getFullYear()));
         deal();
-        stage.setAttribute('aria-label', (night > 0.5 ? 'Stars' : 'Birds') + ' in the sky show the time. ' + (AIR[wx] && told ? 'The Bay Area is ' + words() + '. ' : '') + 'The monk is ' + says(doing) + '. ' + (fest ? window.SkyDays.FEST[fest].hi + '. ' : '') + new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(shown / 60), shown % 60).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+        stage.setAttribute('aria-label', (night > 0.5 ? 'Stars' : 'Birds') + ' in the sky show the time. ' + (AIR[wx] && told ? whose + ' is ' + words() + '. ' : '') + 'The monk is ' + says(doing) + '. ' + (fest ? window.SkyDays.FEST[fest].hi + '. ' : '') + new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(shown / 60), shown % 60).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
       }
       dirty = true;
     }
@@ -1084,8 +1085,8 @@
       trip: function (n) { trip = n; lastTick = 0; key = ''; dirty = true; wake(); },
       fest: function (n) { festSet = n; lastTick = 0; key = ''; dirty = true; wake(); },
       today: function () { return fest; },
-      weather: function (n, w) {
-        if (n) told = true; w = typeof w === 'number' ? clamp(w) : gale;
+      weather: function (n, w, name) {
+        if (n) told = true; if (name) whose = name; w = typeof w === 'number' ? clamp(w) : gale;
         if (n && AIR.hasOwnProperty(n) && (n !== wx || w !== gale)) { wx = n; gale = w; key = ''; if (K) tick(true); dirty = true; busy = clock + 1; wake(); }
         return wx;
       },
