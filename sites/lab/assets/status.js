@@ -540,6 +540,10 @@
     });
   }
 
+  /* the monk's round (lab-picture.js) replays each new report */
+  var pictureBox = $('[data-picture]');
+  var picture = pictureBox && window.LabPicture ? window.LabPicture(pictureBox) : null;
+
   function render(d) {
     data = d;
     lastAt = new Date(d.generated_at);
@@ -552,6 +556,7 @@
     repaint();
     incidents(d.incidents);
     paintStat();
+    if (picture) picture.set(d, effectiveState(lastState, Date.now() - lastAt) !== 'stale');
   }
 
   function load() {
