@@ -616,3 +616,116 @@
     margin-right: 0;
   }
 }
+
+/* the picture of a round, drawn by lab-picture.js */
+.pic {
+  margin: 0.4rem 0 1.5rem;
+}
+.pic__svg {
+  display: block;
+  max-width: 100%;
+  font-family: var(--mono);
+  overflow: visible;
+}
+.pic__svg text {
+  fill: var(--sub);
+}
+.pic__svg .pic__name {
+  transition: fill var(--time-fade);
+}
+.pic__svg .pic__name.on,
+.pic__svg .pic__word {
+  fill: var(--text);
+}
+.pic__case,
+.pic__card {
+  fill: var(--panel);
+  stroke: var(--control-line);
+}
+.pic__line,
+.pic__floor,
+.pic__well {
+  fill: none;
+  stroke: var(--rule);
+}
+.pic__floor {
+  stroke: var(--edge);
+}
+.pic__wall {
+  fill: none;
+  stroke: var(--control-line);
+  stroke-dasharray: 2 5;
+}
+.pic__out {
+  fill: none;
+  stroke: var(--lav);
+  stroke-width: 1.5;
+}
+.pic__stub {
+  stroke: var(--rule);
+  stroke-width: 4;
+}
+.pic__lvl {
+  fill: var(--c);
+}
+.pic__robe {
+  fill: var(--peach);
+}
+.pic__seat {
+  fill: var(--lav);
+}
+.pic__dot {
+  fill: var(--green);
+}
+.pic__dot.s-degraded {
+  fill: var(--yellow);
+}
+.pic__dot.s-down {
+  fill: var(--bg);
+  stroke: var(--red);
+  stroke-width: 2;
+}
+.pic__dot.s-none {
+  fill: none;
+  stroke: var(--faint);
+}
+.pic__svg[data-stale="1"] .pic__out,
+.pic__svg[data-stale="1"] .pic__robe {
+  opacity: 0.35;
+}
+.pic__bar {
+  display: flex;
+  gap: 2ch;
+  align-items: baseline;
+  justify-content: space-between;
+  max-width: 61.6em;
+  margin-top: 0.5rem;
+}
+.pic__say {
+  color: var(--sub);
+}
+.pic__btn {
+  position: relative;
+  flex: none;
+  color: var(--lav);
+  padding: 0 1ch;
+  margin-right: -1ch;
+  border-radius: var(--radius-chip);
+}
+.pic__btn:hover {
+  background: var(--hover);
+}
+.pic__btn::after {
+  content: "";
+  position: absolute;
+  inset: -12px -6px;
+}
+/* room for two lines, so a longer answer never moves the page below it */
+@media (max-width: 899px) {
+  .pic {
+    margin-bottom: 0.4rem;
+  }
+  .pic__bar {
+    min-height: 3rem;
+  }
+}

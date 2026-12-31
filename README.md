@@ -21,7 +21,7 @@ between markers, so there is still nothing to build:
 
 - `sites/root/assets/site.css`, `site.js`, `theme.js`, `doors.js` belong to
   the root site; `sync-shared.sh` copies them to the lab, which adds `lab.css`,
-  `status.js` and `lab.js`.
+  `status.js`, `lab.js` and `lab-picture.js`.
 - The top, the footer, the prompt and the help come from
   `scripts/sync-frame.py`. Change them there and run it.
 - A new post: copy a recent one in `sites/root/writing/`, change its head, the
