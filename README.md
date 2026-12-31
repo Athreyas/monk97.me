@@ -72,7 +72,8 @@ so links behave locally the way they will in production.
     node    scripts/check-prompt.mjs   # the `/` prompt answers the same on every page
     bash    scripts/sync-shared.sh     # copy the shared files to the lab (--check to verify)
     python3 scripts/sync-frame.py      # write the shared top and bottom into every page (--check to verify)
-    python3 scripts/stamp-assets.py    # content-hash asset URLs (before deploy)
+    python3 scripts/icons.py           # draw favicon.ico and the iPhone icon from favicon.svg (--check to verify)
+    python3 scripts/stamp-assets.py    # content-hash asset and icon URLs (before deploy)
 
 The résumé PDF (`sites/root/athreyas-yelishetti-resume.pdf`) is built by
 `scripts/resume-pdf.py`, a two-page layout in the style of `/resume`. After
