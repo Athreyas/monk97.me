@@ -22,19 +22,23 @@ body { position: relative; }
 /* div.sky, not .sky: that alone is a color in site.css, and linkedin's dot wears it */
 div.sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 div.sky canvas { position: absolute; left: 0; top: 0; }
-.sky__sky, .sky__far, .sky__h3, .sky__near { image-rendering: pixelated; will-change: transform; }
+.sky__sky, .sky__air, .sky__far, .sky__h3, .sky__mist, .sky__near { image-rendering: pixelated; will-change: transform; }
 
 #head, #mid, #foot { position: relative; z-index: 1; }
 #head, #foot { background: var(--glass); }
 #foot { margin-inline: 0; padding-inline: 2ch; }
 #mid { view-transition-name: none; container-type: size; }
 
-/* the terminal: a sheet that rises over the landscape */
+/* the terminal: a sheet that rises over the landscape. Pushed all the way down it still shows the first line,
+   the whole name (4.2em of .home .name) and the prompt */
+:root {
+  --peek: calc(7.4rem + 4.2 * clamp(1rem, 1.15vw, 1.45rem));
+}
 .js .page.home {
   min-height: 0;
   width: min(108ch, 64vw);
   margin: 86vh 0 0 2ch;
-  margin-top: 86cqh;
+  margin-top: min(86cqh, 100cqh - var(--peek));
   padding: 1.1rem 2ch 0;
   background: var(--glass);
   border: 1px solid var(--rule);

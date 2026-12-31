@@ -25,24 +25,31 @@
     new MutationObserver(say).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
     say();
 
-    /* San Francisco's weather, for the mood of the sky: gray, wet, foggy or windy, never a number.
-     * Asked once in half an hour, and not at all if the last answer is still fresh. Without one the sky is clear.
-     * The same service the prompt's `weather` reads; it is asked about the city, not about the visitor. */
-    var KEY = 'monk97:sky', HALF = 18e5;
-    var mood = function (code, wind) {
-      if (code >= 51 && code <= 67 || code >= 80 && code <= 82 || code >= 95) return 'rain';
-      if (code === 45 || code === 48) return 'fog';
-      return wind >= 32 ? 'wind' : code === 3 || code >= 71 ? 'clouds' : 'clear';
+    /* The Bay Area's weather, for the mood of the sky: how cloudy, wet, foggy or windy, never a number.
+     * Four places, because the coast and the valleys rarely agree: San Francisco, Oakland, San Jose, Walnut Creek.
+     * Asked once in a quarter of an hour, and not at all if the last answer is still fresh. Without one the sky is clear.
+     * The same service the prompt's `weather` reads; it is asked about the Bay, not about the visitor. */
+    var KEY = 'monk97:bay', FRESH = 9e5, WORDS = { clear: 'clear', some: 'partly cloudy', clouds: 'cloudy', fog: 'foggy', rain: 'rainy', wind: 'windy' };
+    var mood = function (all) {
+      var wet = 0, fog = 0, cover = 0, wind = 0;
+      all.forEach(function (d) {
+        var c = d.current, code = +c.weather_code;
+        if (code >= 51 && code <= 67 || code >= 80 && code <= 82 || code >= 95) wet++;
+        if (code === 45 || code === 48) fog++;
+        cover += (isFinite(c.cloud_cover) ? +c.cloud_cover : [0, 20, 50][code] || (code ? 100 : 0)) / all.length; wind += +c.wind_speed_10m / all.length;
+      });
+      return wet * 2 >= all.length ? 'rain' : fog * 2 >= all.length ? 'fog' : cover >= 65 ? 'clouds' : wind >= 28 ? 'wind' : cover >= 25 ? 'some' : 'clear';
     };
+    var show = function (is) { sky.weather(is); ctl.title = 'The Bay Area right now: ' + WORDS[is]; };
     var ask = function () {
       if (document.hidden) return;
       var old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-      if (old && Date.now() - old.at < HALF && /^(clear|clouds|fog|rain|wind)$/.test(old.is)) return sky.weather(old.is);
-      fetch('https://api.open-meteo.com/v1/forecast?latitude=37.77&longitude=-122.42&current=weather_code,wind_speed_10m', { referrerPolicy: 'no-referrer' })
+      if (old && Date.now() - old.at < FRESH && WORDS.hasOwnProperty(old.is)) return show(old.is);
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=37.77,37.80,37.34,37.91&longitude=-122.42,-122.27,-121.89,-122.06&current=weather_code,cloud_cover,wind_speed_10m', { referrerPolicy: 'no-referrer' })
         .then(function (r) { return r.ok ? r.json() : Promise.reject(0); })
         .then(function (d) {
-          var is = mood(+d.current.weather_code, +d.current.wind_speed_10m); sky.weather(is);
-          try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), is: is })); } catch (e) {}
+          var is = mood([].concat(d)); show(is);
+          try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), is: is })); localStorage.removeItem('monk97:sky'); } catch (e) {}
         }).catch(function () {});
     };
     ask(); setInterval(ask, 3e5); document.addEventListener('visibilitychange', ask);
