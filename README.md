@@ -49,7 +49,8 @@ and projects, only the monk beside the name on the résumé.
 - **Weather** is the Bay Area's: San Francisco, Oakland, San Jose, Walnut Creek and the
   Altamont Pass together, read by the visitor's browser from Open-Meteo at most once in a
   quarter of an hour. It draws sunny, partly cloudy, cloudy, fog, drizzle, rain,
-  thunderstorms or snow, and wind goes with any of them. The windmills on the far left
+  thunderstorms or snow. Wind is an extra on top, only when the gusts of all five
+  together reach 34 km/h. The windmills on the far left
   turn faster with it. Point at `sky=` in the footer to read which. Without an answer the
   sky is clear and calm. To force one: localStorage `monk97:bay` =
   `{"at":<now in ms>,"is":"clear","wind":1}` (clear, some, clouds, fog, drizzle, rain,

@@ -27,23 +27,22 @@
 
     /* The Bay Area's weather, for the mood of the sky: how sunny, cloudy, wet, foggy or windy, never a number.
      * Five places, because the coast, the valleys and the hills rarely agree: San Francisco, Oakland, San Jose, Walnut Creek
-     * and the Altamont Pass, where the windmills are. The wind goes with any weather and is the gusts of the two windiest.
+     * and the Altamont Pass, where the windmills are. Wind is an extra on top of any weather, and only there when the gusts of all five together are strong.
      * Asked once in a quarter of an hour, and not at all if the last answer is still fresh. Without one the sky is clear.
      * The same service the prompt's `weather` reads; it is asked about the Bay, not about the visitor. */
     var KEY = 'monk97:bay', FRESH = 9e5, KINDS = /^(clear|some|clouds|fog|drizzle|rain|storm|snow)$/;
     var mood = function (all) {
-      var n = { drizzle: 0, rain: 0, storm: 0, snow: 0, fog: 0 }, cover = 0, half = all.length / 2, gust = [];
+      var n = { drizzle: 0, rain: 0, storm: 0, snow: 0, fog: 0 }, cover = 0, half = all.length / 2, gust = 0;
       all.forEach(function (d) {
         var c = d.current, code = +c.weather_code, is = code >= 95 ? 'storm' : code >= 71 && code <= 77 || code === 85 || code === 86 ? 'snow' : code >= 51 && code <= 57 ? 'drizzle' : code >= 61 && code <= 82 ? 'rain' : code === 45 || code === 48 ? 'fog' : '';
         if (is) n[is]++;
         cover += (isFinite(c.cloud_cover) ? +c.cloud_cover : [0, 20, 50][code] || (code ? 100 : 0)) / all.length;
-        gust.push(isFinite(c.wind_gusts_10m) ? +c.wind_gusts_10m : 1.5 * c.wind_speed_10m || 0);
+        gust += (isFinite(c.wind_gusts_10m) ? +c.wind_gusts_10m : 1.5 * c.wind_speed_10m || 0) / all.length;
       });
-      gust.sort(function (a, b) { return b - a; });
-      var wet = n.drizzle + n.rain + n.storm, blow = (gust[0] + (gust.length > 1 ? gust[1] : gust[0])) / 2;
+      var wet = n.drizzle + n.rain + n.storm;
       return {
         is: n.snow >= half ? 'snow' : wet >= half ? (n.storm * 2 >= wet ? 'storm' : n.drizzle * 2 > wet ? 'drizzle' : 'rain') : n.fog >= half ? 'fog' : cover >= 65 ? 'clouds' : cover >= 25 ? 'some' : 'clear',
-        wind: Math.round(Math.max(0, Math.min(1, (blow - 22) / 45)) * 100) / 100                                    /* km/h: 33 is windy, 52 very windy, 67 as wild as it gets */
+        wind: gust < 34 ? 0 : Math.round(Math.min(1, (gust - 22) / 45) * 100) / 100                                 /* km/h: none under 34, 52 is very windy, 67 as wild as it gets */
       };
     };
     var show = function (m) { sky.weather(m.is, m.wind); ctl.title = 'The Bay Area right now: ' + sky.words(); };
