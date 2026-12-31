@@ -14,7 +14,7 @@
     var hail = $('.skyday');
     sky = window.Sky({ stage: $('.sky'), mid: $('#mid'), pane: $('.page.home'),
       fest: function (name, words) { if (hail) { hail.textContent = words || ''; hail.hidden = !words; } } });
-    /* the switch says what the picture is doing. Where motion is reduced, by the system or by `motion reduced`, it stands still whatever the switch says */
+    /* the switch says what the picture is doing. Where motion is reduced, by the system or by `settings motion reduced`, it stands still whatever the switch says */
     var ctl = $('.skyctl'), held = false, less = window.matchMedia('(prefers-reduced-motion: reduce)'), root = document.documentElement;
     var say = function () {
       var calm = less.matches || root.getAttribute('data-motion') === 'reduced', still = calm || held;
