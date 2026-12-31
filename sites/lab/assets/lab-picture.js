@@ -9,7 +9,7 @@
  */
 (function () {
   'use strict';
-  var NS = 'http://www.w3.org/2000/svg';
+  var NS = 'http://www.w3.org/2000/svg', DOWN = 760;   /* ms from the roof to the Mac Mini */
   var VITALS = [['blue', 'cpu_pct'], ['mauve', 'gpu'], ['teal', 'mem_pct'], ['green', 'disk_pct'], ['peach', 'backup']];
   var SAYS = { operational: 'all systems operational', degraded: 'degraded performance', outage: 'service disruption' };
 
@@ -175,7 +175,7 @@
 
     /* ---- one round, as times ---- */
     function plan() {
-      var k = G.k, roof = [G.x + G.cw / 2 - 19.5 * k, G.top - 39 * k], at = 650, ys = [], ask = [], stop = [];
+      var k = G.k, roof = [G.x + G.cw / 2 - 19.5 * k, G.top - 39 * k], at = DOWN, ys = [], ask = [], stop = [];
       var order = now.rows.filter(function (r) { return r.mac; }).concat([null], now.rows.filter(function (r) { return !r.mac; }).reverse());
       order.forEach(function (r) {
         var t0 = at, y = r ? r.y : G.floor - G.base / 2;
@@ -184,21 +184,21 @@
           if (now.list[r.from + j].state !== 'up') at += 700;               /* he waits a little for the one that says nothing */
         } else { G.vitAt = at + 60; at += 300; }
         at += 130;
-        stop.push({ r: r, a: t0, b: at }); ys.push([(t0 + at) / 2, Math.min(y - 21 * k, G.floor - (r && r.mac ? 53 : 40) * k)]);
+        stop.push({ r: r, a: t0, b: at }); ys.push([(t0 + at) / 2, Math.min(y - 21 * k, G.floor - (r && r.mac ? 56 : 57) * k)]);
       });
-      var top = at + 480, go = top + 60;
-      ys.unshift([0, roof[1]]);
-      /* down in one breath, up through every shelf, home */
-      ys[0] = [650, ys[1][1]]; if (ys[1][0] <= 650) ys[1][0] = 651;
+      /* up through every shelf to the height of the roof, then onto it */
+      var top = at + 420, home = top + 300, go = home + 40;
+      ys.unshift([DOWN, ys[0][1]]);
       ys.push([top, roof[1]]);
-      G.y = climb(ys); G.roof = roof; G.ask = ask; G.stop = stop; G.up = at - 60; G.home = top; G.go = go; G.there = go + 850; G.sorted = G.there + 14 * now.list.length + 520;
+      G.y = climb(ys); G.roof = roof; G.ask = ask; G.stop = stop; G.level = top; G.home = home; G.go = go; G.there = go + 850; G.sorted = G.there + 14 * now.list.length + 520;
       T = G.sorted + 250;
     }
     function monk(t) {
-      var r = G.roof, y0 = G.y(650);
+      /* off the edge before he sinks, and level with the roof before he steps back on it */
+      var r = G.roof;
       if (t <= 0 || t >= G.home) return r;
-      if (t < 650) { var a = both(t / 650); return [mix(r[0], G.col, out(t / 520)), mix(r[1], y0, a)]; }
-      return [mix(G.col, r[0], both((t - G.up + 160) / (G.home - G.up + 160))), G.y(t)];
+      if (t < DOWN) return [mix(r[0], G.col, both(t / 380)), mix(r[1], G.y(DOWN), both((t - 260) / (DOWN - 260)))];
+      return [mix(G.col, r[0], both((t - G.level + 60) / (G.home - G.level + 60))), G.y(t)];
     }
     /* his thought: the answers so far, six to a row, above his shoulder */
     function slot(i, m) { var k = G.k; return [m[0] + (40 + (i % 6) * 5.2) * k, m[1] + (1 - Math.floor(i / 6) * 5.2) * k]; }
@@ -247,9 +247,9 @@
       var bad = now.list.filter(function (s) { return s.state !== 'up'; });
       word(say, stale ? 'No report has come from the lab, so nothing moves.'
         : end || fixed ? (bad.length ? n - bad.length + ' of ' + n + ' services answered. No answer from: ' + bad.map(function (s) { return s.label; }).join(', ') + '.' : 'All ' + n + ' services answered.')
-        : t < 560 ? 'the round behind the last report'
-        : here ? (here.r ? 'asking ' + here.r.label : 'reading the box: cpu, gpu, memory, disk, backup')
-        : t < G.go ? 'every answer is in' : 'sending labels and numbers out');
+        : t < G.stop[0].a - 80 ? 'replaying the last report'
+        : here ? (here.r ? 'asking ' + here.r.label : 'reading the box')
+        : t < G.go ? 'every answer is in' : 'sending the answers out');
     }
     /* from his shoulder through the opening in the wall */
     function route(f, a, b) {

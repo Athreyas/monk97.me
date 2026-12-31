@@ -720,3 +720,12 @@
   position: absolute;
   inset: -12px -6px;
 }
+/* room for two lines, so a longer answer never moves the page below it */
+@media (max-width: 899px) {
+  .pic {
+    margin-bottom: 0.4rem;
+  }
+  .pic__bar {
+    min-height: 3rem;
+  }
+}
