@@ -1,4 +1,5 @@
-/* Do the short names lead to pages that exist? No network: it asks the worker itself. */
+/* Do the short names lead to pages that exist, and do they hold the site icon?
+ * No network: it asks the worker itself. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,5 +27,14 @@ for (const f of fs.readdirSync(path.join(root, 'writing'))) {
   if (piece === f || piece === 'index') continue;
   for (const p of [`/${piece}`, `/${piece}/`, `/writing/${piece}`]) chk('https://writing.monk97.me' + p, 'https://monk97.me/writing/' + piece);
 }
-console.log(bad ? `${bad} of ${n} failed` : `ok: all ${n} short addresses lead to a page`);
+/* Cloudflare answers a file in icons/ before the worker runs, so a file there
+ * with another name would take a short address away. */
+const icons = { 'favicon.ico': 'favicon.ico', 'apple-touch-icon.png': 'assets/apple-touch-icon.png', 'apple-touch-icon-precomposed.png': 'assets/apple-touch-icon.png' };
+const dir = path.join(top, 'deploy/names/icons'), held = fs.readdirSync(dir);
+for (const f of held) if (!icons[f]) { bad++; console.log(`FAIL deploy/names/icons/${f}: not an icon`); }
+for (const [f, same] of Object.entries(icons)) {
+  if (!held.includes(f) || !fs.readFileSync(path.join(dir, f)).equals(fs.readFileSync(path.join(root, same)))) { bad++; console.log(`FAIL deploy/names/icons/${f}: not the site's icon`); }
+}
+if (!/^\[assets\]\ndirectory = "icons"$/m.test(fs.readFileSync(path.join(top, 'deploy/names/wrangler.toml'), 'utf8'))) { bad++; console.log('FAIL deploy/names/wrangler.toml does not send the icons along'); }
+console.log(bad ? `${bad} failed` : `ok: all ${n} short addresses lead to a page, and the names have the icon`);
 process.exit(bad ? 1 : 0);
