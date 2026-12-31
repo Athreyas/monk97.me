@@ -9,12 +9,16 @@ screen, so this writes, for both sites:
   assets/apple-touch-icon.png  180 px, full square: the phone rounds it itself
   assets/favicon.svg           the drawing, copied to the lab
 
+and the first two again in deploy/names/icons, for resume, writing and
+projects.monk97.me. Those names have no page that could link to an icon, so
+browsers and phones ask each of them for one under the usual addresses.
+
 Run it after a change to the drawing, before stamp-assets.py. With --check it
 only compares and exits non-zero if a file is out of date.
 """
 import pathlib, re, struct, sys, zlib
 
-ROOT, LAB = pathlib.Path('sites/root'), pathlib.Path('sites/lab')
+ROOT, LAB, NAMES = pathlib.Path('sites/root'), pathlib.Path('sites/lab'), pathlib.Path('deploy/names/icons')
 SVG = ROOT / 'assets/favicon.svg'
 GRID, FINE = 13, 8                       # squares a side; steps per pixel at the rounded corners
 
@@ -105,9 +109,10 @@ icon = ico([(s, png(draw(back, cells, s, k, s / 5))) for s, k in ((16, 1), (32, 
 touch = png(draw(back, cells, 180, 10, 0), alpha=False)
 
 check, stale = '--check' in sys.argv, 0
-for site in (ROOT, LAB):
-    for name, data in (('favicon.ico', icon), ('assets/apple-touch-icon.png', touch),
-                       ('assets/favicon.svg', SVG.read_bytes())):
+SITE = (('favicon.ico', icon), ('assets/apple-touch-icon.png', touch), ('assets/favicon.svg', SVG.read_bytes()))
+ALONE = (('favicon.ico', icon), ('apple-touch-icon.png', touch), ('apple-touch-icon-precomposed.png', touch))
+for site, files in ((ROOT, SITE), (LAB, SITE), (NAMES, ALONE)):
+    for name, data in files:
         f = site / name
         if f.exists() and pixels(f.read_bytes()) == pixels(data):
             continue
@@ -115,6 +120,7 @@ for site in (ROOT, LAB):
         if check:
             print(f'  out of date: {f}')
         else:
+            f.parent.mkdir(parents=True, exist_ok=True)
             f.write_bytes(data)
             print(f'  wrote {f}')
 print('icons are up to date' if not stale else f'{stale} icon(s) ' + ('out of date' if check else 'written'))

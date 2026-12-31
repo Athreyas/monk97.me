@@ -12,3 +12,8 @@ routes = [
   { pattern = "writing.monk97.me", custom_domain = true },
   { pattern = "projects.monk97.me", custom_domain = true }
 ]
+
+# The site icon, answered here; worker.js gets every other address. Drawn by
+# scripts/icons.py.
+[assets]
+directory = "icons"
