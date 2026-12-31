@@ -19,8 +19,9 @@
 :root[data-theme="light"] { --faint: #5d617a; --subtext: #53566e; }
 
 body { position: relative; }
-.sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.sky canvas { position: absolute; left: 0; top: 0; }
+/* div.sky, not .sky: that alone is a color in site.css, and linkedin's dot wears it */
+div.sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+div.sky canvas { position: absolute; left: 0; top: 0; }
 .sky__sky, .sky__far, .sky__h3, .sky__near { image-rendering: pixelated; will-change: transform; }
 
 #head, #mid, #foot { position: relative; z-index: 1; }
@@ -66,4 +67,9 @@ html:not(.js) .skyctl { display: none; }
 }
 .skyday { color: var(--yellow); margin-right: 2ch; }
 .skyday[hidden] { display: none; }
-@media print { .sky, .skyctl { display: none; } }
+@media (max-width: 519px) {
+  /* on a holiday the greeting takes the whole line on a phone, next to the switch */
+  .skyday:not([hidden]) ~ span { display: none; }
+  .skyday:not([hidden]) ~ .skyctl { margin-inline: 0; }
+}
+@media print { div.sky, .skyctl { display: none; } }
