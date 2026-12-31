@@ -46,10 +46,16 @@ and projects, only the monk beside the name on the résumé.
 - **Holidays that follow the moon** are listed by year at the top of `sky-days.js`, for
   2027 and 2028. Add the next years before 2029.
 - **A new project** needs a drawing: `THING` in `sky.js` is in the order of the projects page.
-- **Weather** is the Bay Area's: San Francisco, Oakland, San Jose and Walnut Creek
-  together, read by the visitor's browser from Open-Meteo at most once in a quarter of
-  an hour. It draws clear, partly cloudy, cloudy, fog, rain or wind. Point at `sky=` in
-  the footer to read which. Without an answer the sky is clear.
+- **Weather** is the Bay Area's: San Francisco, Oakland, San Jose, Walnut Creek and the
+  Altamont Pass together, read by the visitor's browser from Open-Meteo at most once in a
+  quarter of an hour. It draws sunny, partly cloudy, cloudy, fog, drizzle, rain,
+  thunderstorms or snow, and wind goes with any of them. The windmills on the far left
+  turn faster with it. Point at `sky=` in the footer to read which. Without an answer the
+  sky is clear and calm. To force one: localStorage `monk97:bay` =
+  `{"at":<now in ms>,"is":"clear","wind":1}` (clear, some, clouds, fog, drizzle, rain,
+  storm, snow; wind from 0 to 1), then reload.
+- **Birds** fly off when a mouse moves near them, come back within two seconds and leave
+  it alone for the next seven to ten.
 - **Theme:** `auto` is light while the sun is up and dark after, by the visitor's clock
   (`theme.js`, on both sites).
 - `sky=moving` in the footer stops it. Reduce Motion gives a still picture, and the

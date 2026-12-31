@@ -25,31 +25,37 @@
     new MutationObserver(say).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
     say();
 
-    /* The Bay Area's weather, for the mood of the sky: how cloudy, wet, foggy or windy, never a number.
-     * Four places, because the coast and the valleys rarely agree: San Francisco, Oakland, San Jose, Walnut Creek.
+    /* The Bay Area's weather, for the mood of the sky: how sunny, cloudy, wet, foggy or windy, never a number.
+     * Five places, because the coast, the valleys and the hills rarely agree: San Francisco, Oakland, San Jose, Walnut Creek
+     * and the Altamont Pass, where the windmills are. The wind goes with any weather and is the gusts of the two windiest.
      * Asked once in a quarter of an hour, and not at all if the last answer is still fresh. Without one the sky is clear.
      * The same service the prompt's `weather` reads; it is asked about the Bay, not about the visitor. */
-    var KEY = 'monk97:bay', FRESH = 9e5, WORDS = { clear: 'clear', some: 'partly cloudy', clouds: 'cloudy', fog: 'foggy', rain: 'rainy', wind: 'windy' };
+    var KEY = 'monk97:bay', FRESH = 9e5, KINDS = /^(clear|some|clouds|fog|drizzle|rain|storm|snow)$/;
     var mood = function (all) {
-      var wet = 0, fog = 0, cover = 0, wind = 0;
+      var n = { drizzle: 0, rain: 0, storm: 0, snow: 0, fog: 0 }, cover = 0, half = all.length / 2, gust = [];
       all.forEach(function (d) {
-        var c = d.current, code = +c.weather_code;
-        if (code >= 51 && code <= 67 || code >= 80 && code <= 82 || code >= 95) wet++;
-        if (code === 45 || code === 48) fog++;
-        cover += (isFinite(c.cloud_cover) ? +c.cloud_cover : [0, 20, 50][code] || (code ? 100 : 0)) / all.length; wind += +c.wind_speed_10m / all.length;
+        var c = d.current, code = +c.weather_code, is = code >= 95 ? 'storm' : code >= 71 && code <= 77 || code === 85 || code === 86 ? 'snow' : code >= 51 && code <= 57 ? 'drizzle' : code >= 61 && code <= 82 ? 'rain' : code === 45 || code === 48 ? 'fog' : '';
+        if (is) n[is]++;
+        cover += (isFinite(c.cloud_cover) ? +c.cloud_cover : [0, 20, 50][code] || (code ? 100 : 0)) / all.length;
+        gust.push(isFinite(c.wind_gusts_10m) ? +c.wind_gusts_10m : 1.5 * c.wind_speed_10m || 0);
       });
-      return wet * 2 >= all.length ? 'rain' : fog * 2 >= all.length ? 'fog' : cover >= 65 ? 'clouds' : wind >= 28 ? 'wind' : cover >= 25 ? 'some' : 'clear';
+      gust.sort(function (a, b) { return b - a; });
+      var wet = n.drizzle + n.rain + n.storm, blow = (gust[0] + (gust.length > 1 ? gust[1] : gust[0])) / 2;
+      return {
+        is: n.snow >= half ? 'snow' : wet >= half ? (n.storm * 2 >= wet ? 'storm' : n.drizzle * 2 > wet ? 'drizzle' : 'rain') : n.fog >= half ? 'fog' : cover >= 65 ? 'clouds' : cover >= 25 ? 'some' : 'clear',
+        wind: Math.round(Math.max(0, Math.min(1, (blow - 22) / 45)) * 100) / 100                                    /* km/h: 33 is windy, 52 very windy, 67 as wild as it gets */
+      };
     };
-    var show = function (is) { sky.weather(is); ctl.title = 'The Bay Area right now: ' + WORDS[is]; };
+    var show = function (m) { sky.weather(m.is, m.wind); ctl.title = 'The Bay Area right now: ' + sky.words(); };
     var ask = function () {
       if (document.hidden) return;
       var old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-      if (old && Date.now() - old.at < FRESH && WORDS.hasOwnProperty(old.is)) return show(old.is);
-      fetch('https://api.open-meteo.com/v1/forecast?latitude=37.77,37.80,37.34,37.91&longitude=-122.42,-122.27,-121.89,-122.06&current=weather_code,cloud_cover,wind_speed_10m', { referrerPolicy: 'no-referrer' })
+      if (old && Date.now() - old.at < FRESH && KINDS.test(old.is) && typeof old.wind === 'number') return show(old);
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=37.77,37.80,37.34,37.91,37.74&longitude=-122.42,-122.27,-121.89,-122.06,-121.65&current=weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m', { referrerPolicy: 'no-referrer' })
         .then(function (r) { return r.ok ? r.json() : Promise.reject(0); })
         .then(function (d) {
-          var is = mood([].concat(d)); show(is);
-          try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), is: is })); localStorage.removeItem('monk97:sky'); } catch (e) {}
+          var m = mood([].concat(d)); show(m);
+          try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), is: m.is, wind: m.wind })); } catch (e) {}
         }).catch(function () {});
     };
     ask(); setInterval(ask, 3e5); document.addEventListener('visibilitychange', ask);

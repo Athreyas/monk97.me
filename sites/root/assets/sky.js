@@ -172,7 +172,7 @@
     var NEAR = 0.18, BIRDS = 72, C = 4, W = 0, H = 0, G = {}, P, L = {}, K = null;
     var doing = '', was = '', since = -9, dow = null, given = null, step = 1, held = false, tm = 1, tmTo = 1, sun_, night = 0;
     var birds = [], stars = [], D = [], J = [], key = '', cam = 0, up = 0, clock = 0, last = 0, raf = 0, busy = 0, drawn = 0, dirty = true;
-    var ptr = { x: -999, y: -999 }, fest = null, festSet, trip = null, wx = opt.weather || 'clear', india = new Date().getTimezoneOffset() === -330;
+    var ptr = { x: -999, y: -999, t: -9 }, fest = null, festSet, trip = null, wx = opt.weather || 'clear', gale = 0, blown = 0, spin = 0, sol = null, puff = 3, india = new Date().getTimezoneOffset() === -330;
     var seedOf = function (d) { return d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate(); };
     var plan = function (m, d) { return does(m, dow === null ? d.getDay() : dow, sun(d).set, seedOf(d), trip, festSet === undefined ? (window.SkyDays ? window.SkyDays.fest(d, india) : null) : festSet); };
 
@@ -241,7 +241,7 @@
         /* the fort's hill on one side of the water, the Buddha's lake on the other */
         G.far = ridge(0.165, 0.022, 250, 11); G.h2 = null; G.h3 = ridge(0.03, 0.012, 150, 73);
         for (i = 0; i < n; i++) {
-          x = i * C; G.far[i] = Math.min(G.far[i], G.wl) - u * 0.105 * hill(at(G.s ? 0.13 : 0.12), G.w * 0.15, x) - u * 0.05 * hill(at(-0.8), G.w * 0.3, x);
+          x = i * C; G.far[i] = Math.min(G.far[i], G.wl) - (G.s ? 0 : u * 0.055 * hill(W * 0.06, W * 0.09, x) + u * 0.03 * hill(W * 0.29, W * 0.1, x)) - u * 0.105 * hill(at(G.s ? 0.13 : 0.12), G.w * 0.15, x) - u * 0.05 * hill(at(-0.8), G.w * 0.3, x);
           G.h3[i] -= u * (G.s ? 0.12 : 0.145) * hill(at(-0.05), G.w * 0.13, x);
         }
         G.hx = Math.round(at(G.s ? 0.69 : 0.67) / C) - 6;
@@ -251,6 +251,11 @@
         for (i = 0; i < n; i++) { x = i * C; G.far[i] -= u * 0.115 * hill(at(0.2), G.w * 0.17, x) + u * 0.12 * hill(G.left - 420, 180, x) * (G.s ? 0 : 1); }
         G.hx = Math.round(at(G.s ? 0.13 : 0.14) / C) - 6;
       }
+      /* the windmills of the Altamont Pass, along the far hills: where, how tall, how long a blade (in blocks) */
+      G.mills = place !== 'both' ? [] : (G.s ? [[0.035, 0.17], [0.228, 0.085]] : [[0.028, 0.15], [0.08, 0.19], [0.14, 0.14], [0.196, 0.062], [0.236, 0.05], [0.29, 0.058], [0.335, 0.045], [0.39, 0.052]]).map(function (q, i) {
+        var x = Math.round(q[0] * W / C), tall = Math.round(u * q[1] / C); return { x: x, y: Math.round(G.far[clamp(x, 0, n - 1)] / C) * C, tall: tall, r: Math.max(5, Math.round(tall * 0.62)), id: i };
+      }).filter(function (q) { return G.s || q.x * C < G.left - 40; });
+      if (place === 'both' && !G.s) { x = Math.round(at(0.035) / C); G.mills.push({ x: x, y: Math.round(G.far[clamp(x, 0, n - 1)] / C) * C, tall: Math.round(u * 0.075 / C), r: Math.round(u * 0.045 / C), id: 9 }); }
       f = G.near = ridge(-0.075, 0.018, 230, 97);
       for (i = 0; i < n; i++) { d = (i * C - G.mx) / (G.s ? 120 : 190); d = Math.exp(-d * d); f[i] = mix(f[i], G.gy, d); if (Math.abs(i * C - G.mx) < G.px * 8) f[i] = G.gy; }
       G.y0 = G.y3 = Math.floor((G.gy - u * (G.s ? 0.62 : 0.42)) / C) * C;
@@ -280,8 +285,11 @@
         K[n] = blend(K[n], c, dayness);
       });
       /* a gray day takes the color down a little and leaves the light alone */
-      var gray = { some: 0.08, clouds: 0.6, rain: 0.78, fog: 0.55, wind: 0.12 }[wx] || 0;
+      var gray = { some: 0.08, clouds: 0.6, drizzle: 0.66, rain: 0.78, storm: 0.86, fog: 0.55, snow: 0.5 }[wx] || 0;
       if (gray) NAMES.slice(0, 7).forEach(function (n, i) { var c = K[n], l = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15; K[n] = blend(c, [l * 0.95, l * 0.99, Math.min(255, l * 1.07)], gray * (i > 2 ? 0.6 : 1)); });
+      /* and a sunny one is bluer, with a yellower sun */
+      var sunny = wx === 'clear' ? dayness : 0, gold2 = [255, 206, 74];
+      if (sunny) { K.top = blend(K.top, tm > 0.5 ? [22, 72, 140] : [92, 170, 246], sunny * 0.5); K.mid = blend(K.mid, tm > 0.5 ? [44, 116, 184] : [164, 212, 252], sunny * 0.4); K.glow = blend(K.glow, [255, 222, 128], sunny * 0.5); }
       night = minute < 720 ? 1 - ease((minute - q.rise + 55) / 45) : ease((minute - q.set - 8) / 45);
 
       var day = minute >= q.rise - 25 && minute <= q.set + 25, f, body;
@@ -289,6 +297,7 @@
       body = arc(f); if (day && (f < 0 || f > 1)) body[1] += (f < 0 ? -f : f - 1) * (q.set - q.rise) * 1.6;
       if (!day) body[1] += Math.max(0, 1 - Math.min(f, 1 - f) * 16) * 40;
 
+      sol = day && f > 0 && f < 1 ? body : null;
       if (opt.bare) return;
       /* sky: bands of color, mixed block by block the way old screens did it */
       var hor = G.gy - Math.min(G.bh, 700) * 0.1, rows = Math.ceil((hor + G.hi + 60) / C), from = -G.hi;
@@ -308,7 +317,7 @@
         if (night > 0) for (i = 0; i < w * h / 210; i++) {
           x = rnd(i + 5) * w; y = rnd(i + 905) * h; var band = Math.abs(y - h * 0.62 + (x - w * 0.5) * 0.42) / 26, r = rnd(i + 77);
           if (Math.abs(x * C - G.cx) < G.sp * 14 && Math.abs(y * C + from - G.ty) < G.sp * 5) continue;
-          if (r < 0.24 + 0.6 * Math.exp(-band * band)) dab(x | 0, y | 0, blend(K.star, tm > 0.5 ? [205, 214, 244] : K.star, r * 2 % 1), night * (1 - gray * 1.2) * mix(0.16, 0.75, Math.pow(rnd(i + 33), 3)) * clamp(1.25 - y / h));
+          if (r < 0.24 + 0.6 * Math.exp(-band * band)) dab(x | 0, y | 0, blend(K.star, tm > 0.5 ? [205, 214, 244] : K.star, r * 2 % 1), night * Math.max(0, 1 - gray * 1.2) * mix(0.16, 0.75, Math.pow(rnd(i + 33), 3)) * clamp(1.25 - y / h));
         }
         /* the halo, then the sun or the moon */
         var bx = body[0] / C, by = (body[1] - from) / C, R = (G.s ? 7.5 : 8.5), far = R * (day ? 5.5 : 3.6), warm = day ? 0.62 : 0.3;
@@ -316,7 +325,7 @@
           var dd = Math.hypot(x - bx, y - by), g = clamp(1 - (dd - R) / (far - R)); if (dd > far) continue;
           g = Math.floor(g * g * 7 + BAYER[(y & 3) * 4 + (x & 3)]) / 7; if (g > 0) dab(x, y, K.glow, g * warm * (1 - gray));
         }
-        var age = moonAge(d), face = day ? blend(K.glow, [255, 255, 255], 0.35) : tm > 0.5 ? [246, 240, 218] : [255, 255, 255], shade = blend(K.top, K.mid, 0.6), lit = Math.cos(2 * Math.PI * age);
+        var age = moonAge(d), face = day ? blend(blend(K.glow, [255, 255, 255], 0.35), gold2, sunny * 0.55) : tm > 0.5 ? [246, 240, 218] : [255, 255, 255], shade = blend(K.top, K.mid, 0.6), lit = Math.cos(2 * Math.PI * age);
         for (y = -9; y <= 9; y++) for (x = -9; x <= 9; x++) {
           if (Math.hypot(x, y) > R) continue; v = 1;
           if (!day) { var edge = Math.sqrt(Math.max(0, R * R - y * y)), side = age < 0.5 ? x : -x; v = side > edge * lit - 0.01 ? 1 : 0; if (v && rnd(x * 7 + y * 31 + 400) > 0.84) v = 0.86; }
@@ -327,10 +336,10 @@
       if (!opt.act) clouds();
       var rim = blend(K.glow, K.low, 0.4), end = H + H * 0.34;
       var fill = function (buf, w, h, y0, ridge, c, edge, next) {
-        var top = u32(blend(c, rim, edge)), one = u32(c), two = u32(blend(c, next || c, 0.45));
+        var top = u32(blend(c, rim, edge)), one = u32(c), two = u32(blend(c, next || c, 0.45)), white = wx === 'snow' ? u32(blend(blend(c, [255, 255, 255], tm > 0.5 ? 0.62 : 0.86), K.mid, 0.12 + 0.3 * night)) : 0;
         for (var x = 0; x < w; x++) {
           var t = Math.round((ridge[x] - y0) / C);
-          for (var y = Math.max(0, t); y < h; y++) buf[y * w + x] = y === t ? top : (y - t) / 26 > BAYER[(y & 3) * 4 + (x & 3)] ? two : one;
+          for (var y = Math.max(0, t); y < h; y++) buf[y * w + x] = white && (y - t) / 9 < BAYER[(y & 3) * 4 + (x & 3)] ? white : y === t ? top : (y - t) / 26 > BAYER[(y & 3) * 4 + (x & 3)] ? two : one;
         }
       };
       var block = function (buf, w, h, x, y, c) { if (x >= 0 && y >= 0 && x < w && y < h) buf[y * w + x] = c; };
@@ -395,7 +404,7 @@
       }
       /* the fog comes in for the morning and the evening */
       function fog(buf, w, h) {
-          var x, y, hr = minute / 60, thick = clamp(Math.max(1 - Math.abs(hr - 7) / 4.5, 1 - Math.abs(hr - 19.5) / 3.5, night * 0.42, wx === 'rain' ? 0.6 : 0)) + (wx === 'fog' ? 1.5 : 0), fogC = blend(K.low, [255, 255, 255], tm > 0.5 ? 0.06 : 0.45), fogH = (G.s ? 9 : 8) * Math.min(thick, 2.1);
+          var x, y, hr = minute / 60, thick = clamp(Math.max(1 - Math.abs(hr - 7) / 4.5, 1 - Math.abs(hr - 19.5) / 3.5, night * 0.42, { drizzle: 0.5, rain: 0.6, storm: 0.6, snow: 0.45 }[wx] || 0)) + (wx === 'fog' ? 1.5 : 0), fogC = blend(K.low, [255, 255, 255], tm > 0.5 ? 0.06 : 0.45), fogH = (G.s ? 9 : 8) * Math.min(thick, 2.1);
           if (tm > 0.5) fogC = blend(fogC, K.h2, 0.35);
           if (thick > 0.05) for (x = 0; x < w; x++) {
             var m = (bump(x / 26 + minute * 0.02, 500) * 0.6 + bump(x / 9 + minute * 0.03, 520) * 0.28 + 0.5) * fogH, mid2 = wl - 1 + bump(x / 40, 540) * 2;
@@ -486,6 +495,7 @@
       }
       grid(L.far, Math.ceil((end - G.y0) / C), G.y0, function (buf, w, h) {
         fill(buf, w, h, G.y0, G.far, K.far, 0.3, K.h2);
+        G.mills.forEach(function (q) { var y = c(q.y), m = u32(millC()), i; for (i = 0; i <= q.tall; i++) box(buf, w, h, q.x - (i < q.tall * 0.35 ? 1 : 0), y - i, i < q.tall * 0.35 ? 2 : 1, 1, m); box(buf, w, h, q.x - 1, y - q.tall - 1, 3, 1, m); });
         if (place === 'both') { fort(buf, w, h, G.s ? 0.13 : 0.12); skyline(buf, w, h, G.s ? 0.4 : 0.39, 11); }
         else if (place === 'bay') skyline(buf, w, h, G.s ? 0.55 : 0.56, 17);
         else { fort(buf, w, h, 0.2); towers(buf, w, h, G.s ? 0.4 : 0.42); fill(buf, w, h, G.y0, G.h2, K.h2, 0.16, K.h3); roofs(buf, w, h); }
@@ -495,7 +505,7 @@
         if (place === 'both') {
           /* the bridge runs from Golconda's hill to the point; past it, the Buddha has the lake to himself */
           bay(buf, w, h); shore(buf, w, h, G.s ? 0.69 : 0.675, G.s ? 0.9 : 0.9); bridge(buf, w, h, G.s ? 0.29 : 0.28, G.s ? 0.55 : 0.53, cx(-0.02), cx(0.67)); fog(buf, w, h); buddha(buf, w, h, 0.855); ground();
-          oaks(buf, w, h, [0.4, 1]); palms(buf, w, h, G.s ? [] : [-0.7, -0.3, 0.05]); home(buf, w, h); rocks(buf, w, h, G.s ? [] : [[-0.5, 5, 3], [0.58, 4, 2]]);
+          oaks(buf, w, h, [0.4, 1]); home(buf, w, h); rocks(buf, w, h, G.s ? [] : [[-0.5, 5, 3], [0.58, 4, 2]]);
         } else if (place === 'bay') {
           bay(buf, w, h); bridge(buf, w, h, G.s ? 0.17 : 0.2, G.s ? 0.79 : 0.76, 0, w); fog(buf, w, h); ground(); oaks(buf, w, h); home(buf, w, h);
         } else {
@@ -521,6 +531,7 @@
       });
       slide();
     }
+    function millC() { return tm > 0.5 ? blend(K.far, [240, 244, 255], mix(0.62, 0.3, night)) : blend(K.far, [84, 98, 134], mix(0.66, 0.5, night)); }
     function slide() {
       [['sky', 0.04], ['far', 0.08], ['h3', 0.13], ['near', NEAR]].forEach(function (l) {
         var y = L[l[0]].y + cam * l[1]; L[l[0]].c.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
@@ -567,19 +578,26 @@
     function move(dt) {
       if (opt.act) return 0;
       var p = pane.getBoundingClientRect(), o = stage.getBoundingClientRect(), edge = { x: p.left - o.left, y: p.top - o.top, w: p.width }, calm = still(), most = 0;
+      /* in a gale someone is always being carried off, and has to fly back */
+      if (!calm && gale > 0.55 && night < 0.5 && clock > puff) { puff = clock + 1.1 + rnd(clock) * 1.6; var lost = birds[Math.floor(rnd(clock * 3) * BIRDS)]; if (lost.job === 'dot') { lost.vx += 640; lost.vy -= 120; } }
       [birds, stars].forEach(function (pool, kind) {
         pool.forEach(function (b) {
           aim(b, kind, edge);
           var see = kind ? (b.job === 'dot' ? 1 : 0) : 1; b.a = calm ? see : clamp(b.a + (see ? dt : -dt) * 1.6);
           if (calm) { b.x = b.tx; b.y = b.ty; b.vx = b.vy = 0; b.wait = 0; return; }
           if (b.wait > 0) { b.wait -= dt; most = 9; return; }
+          if (!kind && b.shy > clock) { b.tx += b.fx * 90 + (b.id % 5 - 2) * 14; b.ty -= 90 + b.id % 4 * 18; }
           var dx = b.tx - b.x, dy = b.ty - b.y, far = Math.hypot(dx, dy), k = kind ? 34 : b.job === 'seat' ? 30 : 22, c = 2 * Math.sqrt(k) * 0.9;
-          if (b.job === 'seat' && far < 60) { b.y += dy * Math.min(1, dt * 14); b.x += dx * Math.min(1, dt * 8); b.vx = b.vy = 0; dy = dx = 0; }
+          if (b.job === 'seat' && far < 60 && !(b.shy > clock)) { b.y += dy * Math.min(1, dt * 14); b.x += dx * Math.min(1, dt * 8); b.vx = b.vy = 0; dy = dx = 0; }
           /* a long way to go: lean into a curve instead of a straight line */
           var ax = clamp(dx, -240, 240) * k - b.vx * c, ay = clamp(dy, -240, 240) * k - b.vy * c, turn = kind ? 0 : Math.min(far, 200) * 7 * (b.id % 2 ? 1 : -1);
           if (far > 8) { ax += -dy / far * turn; ay += dx / far * turn; }
-          /* the pointer scares birds; stars don't mind */
-          if (!kind && b.job !== 'away') { var qx = b.x - ptr.x, qy = b.y - ptr.y, q = Math.hypot(qx, qy) || 1; if (q < 64) { var push = (1 - q / 64) * 9000; ax += qx / q * push; ay += qy / q * push - push * 0.25; if (b.job === 'seat') { b.y -= 30; b.vy = -160; b.vx = qx * 4; } } }
+          /* a pointer that moves scares the birds near it: off they go, and back they come. For the next few
+             seconds they've seen it before, and one that only rests there never bothers them */
+          if (!kind && b.job !== 'away') {
+            var qx = b.x - ptr.x, qy = b.y - ptr.y, q = Math.hypot(qx, qy) || 1;
+            if (q < 64 && clock - ptr.t < 0.25 && clock > (b.calm || 0)) { b.shy = clock + 0.9 + rnd(b.id + 21) * 0.7; b.calm = b.shy + 7 + rnd(b.id + 31) * 3; b.fx = qx / q; b.vy -= 190; b.vx += b.fx * 170; if (b.job === 'seat') b.y -= 8; }
+          }
           b.vx += ax * dt; b.vy += ay * dt; b.x += b.vx * dt; b.y += b.vy * dt;
           if (b.job !== 'away' || b.x < W + 40) most = Math.max(most, Math.hypot(b.vx, b.vy));
         });
@@ -748,8 +766,16 @@
       function seg2(a, q, a2, q2) { for (var i = 0; i <= 6; i++) B('p', mix(a, a2, i / 6) - 0.7, mix(q, q2, i / 6) - 0.7, 1.4, 1.4); }
       var sits = { meditate: 1, eat: 1, book: 1, tv: 1 }[what];
       if (sits && X && fest && X.FEST[fest].hat) X.hat(E);
-      /* rain: out comes the umbrella */
-      if (wx === 'rain' && (sits || what === 'nerd') && !(fest && X.FEST[fest].hat)) { B('s', 6.3, -6, 0.5, 4); [[0, 3], [-1.6, 6], [-2.8, 9], [-3.4, 10.2]].forEach(function (q, i) { B(i % 2 ? 'm' : 'v', 6.5 - q[1], -9.4 + i, q[1] * 2, 1.05); }); for (i = 0; i < 5; i++) B('m', -3.4 + i * 4.4, -5.4, 2.2, 0.7); }
+      var bald = !(fest && X.FEST[fest].hat);
+      /* rain: out comes the umbrella; a gale turns it inside out */
+      if (/^(drizzle|rain|storm)$/.test(wx) && (sits || what === 'nerd') && bald) {
+        B('s', 6.3, -6, 0.5, 4); var over = gale > 0.6;
+        [[0, 3], [-1.6, 6], [-2.8, 9], [-3.4, 10.2]].forEach(function (q, i) { B(i % 2 ? 'm' : 'v', 6.5 - q[1], over ? -6.4 - i : -9.4 + i, q[1] * 2, 1.05); }); if (!over) for (i = 0; i < 5; i++) B('m', -3.4 + i * 4.4, -5.4, 2.2, 0.7);
+      }
+      /* sun: shades */
+      if (wx === 'clear' && night < 0.1 && (what === 'eat' || what === 'book') && bald) { B('k', 3.8, 1.5, 5.4, 0.5, 1); B('k', 4, 1.6, 2.1, 1.3, 1); B('k', 6.9, 1.6, 2.1, 1.3, 1); }
+      /* wind: his scarf */
+      if (gale > 0.2 && (sits || what === 'nerd' || what === 'photo' || what === 'cook')) { k = sits || what === 'nerd' ? 0 : 1; B('r', 4.2 + k, 3.4, 4.6, 1.1, 1); for (i = 0; i < 3 + gale * 7; i++) B(i % 3 === 2 ? 'w' : 'r', 8.4 + k + i * 0.92, 3.3 + Math.sin((calm ? 0 : t * 11) - i * 0.75) * (0.2 + i * 0.13), 1, 1.2, 1); }
     }
     /* the evening commute, or the morning one: the same road, the same people */
     function jam(x, mx, my, b, t, C2, B) {
@@ -784,17 +810,94 @@
       k = calm ? 0.5 : (t % 5) / 5; x.globalAlpha = Math.min(1, k * 8, (1 - k) * 5); for (i = 0; i < 3; i++) if (k > i * 0.13) B(K.ink, a + 6.2 + i * 1.7, y0 - 13.4, 0.9, 0.9); x.globalAlpha = 1;
       if (!calm && t % 7 < 0.9) { B('y', a + 21.4, y0 - 9.4, 0.6, 1.6); B('y', a + 22.8, y0 - 8.4, 1.6, 0.6); B('y', a + 22.4, y0 - 10.2, 1.1, 0.6); }
     }
-    /* what's coming down */
+    /* what stands behind him and moves with the air: the windmills' blades, the palms, the light on the water */
+    var FROND = [[-4, 1], [-3, -1], [-2, -2], [0, -3], [2, -2], [3, -1], [4, 1], [-3, 2], [3, 2]];
+    function behind(x, t, calm) {
+      var i, j, k, px, py, c, h = C / 2, snap = function (v) { return Math.round(v / h) * h; };
+      /* the sun's rays, turning slowly */
+      if (sol && (wx === 'clear' || wx === 'some')) {
+        var sx = sol[0], sy = sol[1] + cam * 0.04, R = (G.s ? 7.5 : 8.5) * C, high = clamp((G.gy - G.bh * 0.3 - sol[1]) / (G.bh * 0.14)) * (wx === 'some' ? 0.45 : 1);
+        c = tm > 0.5 ? [255, 224, 138] : [255, 190, 46];
+        if (high > 0) for (i = 0; i < 16; i++) {
+          k = i * Math.PI / 8 + t * 0.05; var long = R * (i % 2 ? 1.95 : 2.5) + (calm ? 0 : Math.sin(t * 1.3 + i * 2.4) * R * 0.14);
+          for (j = R * 1.42; j < long; j += C) { x.fillStyle = css(c, high * (tm > 0.5 ? 0.6 : 0.85) * (1 - (j - R * 1.42) / (long - R * 1.1))); x.fillRect(snap(sx + Math.cos(k) * j - C / 2), snap(sy + Math.sin(k) * j - C / 2), C, C); }
+        }
+      }
+      /* glitter on a sunny lake, white caps on a windy one */
+      var water = function (n, seed, draw) { for (i = 0; i < n; i++) { var q = rnd(i * 3 + seed), y = C * (2 + rnd(i * 5 + seed) * G.u * (G.s ? 0.07 : 0.085) / C); px = mix(G.at(0.02), G.at(0.78), q); py = G.wl + y; if (py > G.h3[clamp(Math.round(px / C), 0, G.cols - 1)] - C * 2) continue; draw(i, px, py + cam * 0.13); } };
+      if (place === 'both' && sol && wx === 'clear') water(G.s ? 26 : 60, 1400, function (i, px, py) { k = calm ? rnd(i) : Math.sin(t * (1.1 + rnd(i + 8) * 1.6) + i * 2.1); if (k < 0.25) return; x.fillStyle = css([255, 250, 214], k * 0.95); x.fillRect(snap(px), snap(py), C * (k > 0.8 ? 2 : 1), h); if (k > 0.85) x.fillRect(snap(px) + h, snap(py) - h, C, C * 1.5); });
+      if (place === 'both' && gale > 0.2) water(Math.round((G.s ? 12 : 34) * gale), 1500, function (i, px, py) { k = calm ? 0.5 : (t * (0.35 + rnd(i) * 0.3) + rnd(i + 4)) % 1; x.fillStyle = css([255, 255, 255], Math.sin(Math.PI * k) * mix(0.85, 0.35, night)); px += k * 40 * gale; x.fillRect(snap(px), snap(py), C * 2.5, h); x.fillRect(snap(px) + C, snap(py) - h, C, h); });
+      /* three blades each, faster as the wind picks up, and a red light on top at night */
+      c = millC();
+      G.mills.forEach(function (q) {
+        px = (q.x + 0.5) * C; py = q.y - (q.tall + 0.5) * C + cam * 0.08; var turn = calm ? 0.4 + q.id * 0.7 : spin * (0.86 + rnd(q.id + 60) * 0.3) + q.id * 0.7;
+        for (i = calm || gale < 0.4 ? 2 : 8; i >= 0; i--) { k = turn + i % 3 * Math.PI * 2 / 3 - (i > 5 ? 0.34 : i > 2 ? 0.17 : 0) * gale; x.fillStyle = css(c, i > 5 ? 0.16 : i > 2 ? 0.34 : 1); for (j = 0.5; j <= q.r; j += 0.5) { var z = C * (j < q.r * 0.45 ? 1 : 0.62); x.fillRect(px + Math.cos(k) * j * C - z / 2, py + Math.sin(k) * j * C - z / 2, z, z); } }
+        x.fillRect(px - C * 0.8, py - C * 0.8, C * 1.6, C * 1.6);
+        if (night > 0.3) { k = calm ? 1 : clamp(Math.sin(t * 2.1) * 3); x.fillStyle = css([255, 84, 84], night * k); x.fillRect(px - C / 2, py - C * 1.6, C, C); x.fillStyle = css([255, 84, 84], night * k * 0.22); x.fillRect(px - C * 1.5, py - C * 2.6, C * 3, C * 3); }
+      });
+      /* palms: straight on a quiet day, streaming in a gale */
+      if (place === 'both' && !G.s) {
+        c = blend(blend(K.h3, hex('3c5a35'), tm > 0.5 ? 0.4 : 0.62), K.near, 0.3); x.fillStyle = css(c);
+        [-0.7, -0.3, 0.05].forEach(function (q, n) {
+          var gx = Math.round(G.at(q) / C), base = Math.round(G.h3[clamp(gx, 0, G.cols - 1)] / C) * C + C + cam * 0.13, tall = 10 + n * 2, bend = gale * (5 + (calm ? 0 : Math.sin(t * 3.1 + n * 2) + 0.6 * Math.sin(t * 7.3 + n))), dx;
+          if (gx < 2 || gx > G.cols - 2) return;
+          for (i = 0; i < tall; i++) { dx = Math.sin(i / tall * 1.6) * 1.2 + bend * Math.pow(i / tall, 2); x.fillRect(snap((gx + dx) * C), base - i * C, C, C + 0.3); }
+          var tx = (gx + 1 + bend) * C, ty = base - tall * C + gale * C;
+          FROND.forEach(function (e, m) {
+            var ex = mix(e[0], 3 + Math.abs(e[0]) * 0.75, gale * 0.9), ey = mix(e[1], -2.4 + m * 0.55 + (calm ? 0 : Math.sin(t * 13 + m * 1.7) * 0.8), gale * 0.9), len = Math.ceil(Math.max(Math.abs(ex), Math.abs(ey)) * 1.3);
+            for (i = 0; i <= len; i++) x.fillRect(snap(tx + ex * i / len * C), snap(ty + ey * i / len * C), C, C);
+          });
+          x.fillRect(snap(tx) - C, snap(ty) - C, C * 3, C * 2);
+        });
+      }
+    }
+    /* what a gale picks up along the way */
+    var LOOSE = [['...rrr...', '..rrrrr..', '..kkkkk..', 'rrrrrrrrr'], ['wwwww', 'wsssw', 'wwwww', 'wssww', 'wwwww'], ['...m...', '.vvmvv.', 'vvvmvvv', '...s...', '...s...', '..ss...'], ['bb.b.bb', 'bbbbbbb', '..bbb..', '..bbb..', '..bbb..'], ['yy.yy', '.yyy.', '..y..', '..r..', '.r...', '..r..']];
+    /* what's coming down, and what's blowing by */
     function weather(x, t, calm) {
-      var i, k, px, py, white = blend(K.low, [255, 255, 255], tm > 0.5 ? 0.25 : 0.5);
-      if (wx === 'rain') {
-        var n = Math.round(W * (G.bottom - G.top) / (G.s ? 1900 : 4300)), one = tm > 0.5 ? [170, 196, 240] : [70, 96, 146];
-        x.fillStyle = css(one, tm > 0.5 ? 0.5 : 0.5);
-        for (i = 0; i < n; i++) { var v = 0.8 + rnd(i + 3) * 0.6; k = calm ? rnd(i + 5) : (t * v * 1.15 + rnd(i + 5)) % 1; px = (rnd(i + 7) * (W + 120) - k * 60 + W + 120) % (W + 120) - 20; py = G.top + k * (G.bottom - G.top); x.fillRect(px, py, C * 0.4, C * (2.4 + v * 1.8)); x.fillRect(px + C * 0.3, py - C * 2, C * 0.4, C * 2); }
-        /* rings on the lake, drops off the hill */
-        for (i = 0; i < (G.s ? 9 : 22); i++) { k = calm ? 0.5 : (t * 0.9 + rnd(i + 40)) % 1; var turn = calm ? 0 : Math.floor(t * 0.9 + rnd(i + 40)); px = G.at(rnd(i * 5 + turn)); py = G.wl + cam * 0.13 + C * (2 + rnd(i * 7 + turn) * 9); x.globalAlpha = (1 - k) * 0.6; x.fillStyle = css(white); x.fillRect(px - C * (1 + k * 2), py, C * (2 + k * 4), C * 0.5); x.globalAlpha = 1; }
-      } else if (wx === 'wind') {
-        for (i = 0; i < (G.s ? 10 : 22); i++) { k = calm ? rnd(i + 5) : (t * (0.13 + rnd(i) * 0.1) + rnd(i + 5)) % 1; px = k * (W + 300) - 150; py = G.top + (0.12 + 0.8 * rnd(i + 9)) * (G.bottom - G.top) + Math.sin(k * 9 + i) * 10; if (i % 2) { x.fillStyle = css(white, 0.75 * Math.sin(Math.PI * k)); x.fillRect(px, py, 60 + rnd(i) * 90, C * 0.5); x.fillRect(px + 34, py - C * 1.5, 46, C * 0.5); } else { x.fillStyle = css(blend(K.h3, hex(i % 4 ? 'b9793f' : '5f8a45'), 0.6), 0.95); x.fillRect(px, py + Math.sin(k * 40 + i) * 7, C * (calm ? 1 : 0.6 + 0.6 * Math.abs(Math.sin(t * 6 + i))), C * 0.9); } }
+      var i, j, k, px, py, white = blend(K.low, [255, 255, 255], tm > 0.5 ? 0.25 : 0.5), deep = G.bottom - G.top, wide = W + 420;
+      var fall = function (n, speed, slant, draw) { for (i = 0; i < n; i++) { var v = 0.8 + rnd(i + 3) * 0.6; k = calm ? rnd(i + 5) : (t * v * speed + rnd(i + 5)) % 1; px = (rnd(i + 7) * wide + k * slant + wide * 2) % wide - 40; draw(px, G.top + k * deep, v, k); } };
+      if (wx === 'storm') {
+        /* one soft flash and one bolt, far apart */
+        var beat = calm ? 0.02 : (t % 7.5) / 7.5, turn = calm ? 3 : Math.floor(t / 7.5);
+        if (beat < 0.1) {
+          k = 1 - beat / 0.1; px = mix(0.12, 0.94, rnd(turn + 70)) * W; if (!G.s && up < 0.5) px = G.at(rnd(turn + 70));
+          if (!calm) { x.fillStyle = css([226, 232, 255], 0.2 * k * k); x.fillRect(0, 0, W, H); }
+          py = G.top + G.bh * 0.17; var foot = G.far[clamp(Math.round(px / C), 0, G.cols - 1)] + cam * 0.08; x.fillStyle = css(tm > 0.5 ? [255, 250, 205] : [255, 214, 74], Math.min(1, k * 1.6));
+          for (i = 0; py < foot && i < 200; i++) { j = Math.floor(i / 7) + turn * 31; px += (rnd(j) - 0.5) * C * 2.1; x.fillRect(px, py, C * (py < foot - deep * 0.2 ? 1.5 : 1), C + 0.4); if (i % 21 === 13) for (var b = 1; b < 9; b++) x.fillRect(px + b * C * (rnd(j) > 0.5 ? 0.9 : -0.9), py + b * C * 0.9, C * 0.8, C); py += C; }
+        }
+      }
+      if (wx === 'rain' || wx === 'storm' || wx === 'drizzle') {
+        var thin = wx === 'drizzle', heavy = wx === 'storm' ? 1.5 : thin ? 0.75 : 1, one = tm > 0.5 ? [170, 196, 240] : [70, 96, 146], slant = mix(-60, 380, gale), lean = slant / deep * 1.15;
+        x.fillStyle = css(one, thin ? 0.38 : 0.52);
+        fall(Math.round(W * deep / (G.s ? 1900 : 4300) * heavy), thin ? 0.75 : wx === 'storm' ? 1.45 : 1.15, slant, function (px, py, v) { var len = C * (thin ? 2.2 : 4.4 + v * 1.8) * (wx === 'storm' ? 1.25 : 1); for (j = 0; j < 3; j++) x.fillRect(px + lean * len * j / 3, py + len * j / 3, C * (thin ? 0.3 : 0.4), len / 3 + 0.4); });
+        /* rings on the lake */
+        for (i = 0; i < (G.s ? 9 : 22) * heavy; i++) { k = calm ? 0.5 : (t * 0.9 + rnd(i + 40)) % 1; var nth = calm ? 0 : Math.floor(t * 0.9 + rnd(i + 40)); px = G.at(rnd(i * 5 + nth)); py = G.wl + cam * 0.13 + C * (2 + rnd(i * 7 + nth) * 9); x.globalAlpha = (1 - k) * 0.6; x.fillStyle = css(white); x.fillRect(px - C * (1 + k * 2), py, C * (2 + k * 4), C * 0.5); x.globalAlpha = 1; }
+      } else if (wx === 'snow') {
+        x.fillStyle = css(tm > 0.5 ? [236, 241, 255] : [255, 255, 255], 0.95);
+        fall(Math.round(W * deep / (G.s ? 1500 : 3000)), 0.13 + gale * 0.16, mix(26, 460, gale), function (px, py, v) { px += calm ? 0 : Math.sin(t * v * 1.4 + py * 0.02 + i) * 9; var z = C * (i % 5 ? 0.62 : 1.1); x.fillRect(px, py, z, z); });
+      }
+      if (gale > 0.08) {
+        /* long strokes, some of them ending in a curl */
+        var line = tm > 0.5 ? white : blend(white, [255, 255, 255], 0.6), n = Math.round((G.s ? 5 : 8) + (G.s ? 17 : 46) * gale), fast = 0.1 + gale * 0.42;
+        for (i = 0; i < n; i++) {
+          k = calm ? rnd(i + 5) : (t * fast * (0.7 + rnd(i) * 0.6) + rnd(i + 5)) % 1; px = k * (W + 500) - 260; py = G.top + (0.06 + 0.86 * rnd(i + 9 + (calm ? 0 : Math.floor(t * fast * (0.7 + rnd(i) * 0.6) + rnd(i + 5)) * 17))) * deep;
+          var long = (50 + rnd(i) * 90) * (0.7 + gale) * (G.s ? 0.6 : 1), see = (tm > 0.5 ? 0.6 : 0.95) * Math.min(1, Math.sin(Math.PI * k) * 1.6);
+          x.fillStyle = css(line, see); var wave = function (q) { return Math.sin(q * 0.028 + i + t * 2) * 5 * (0.4 + gale); };
+          for (j = 0; j < long; j += C) x.fillRect(px + j, py + wave(j), C + 0.4, C * (j > long * 0.2 ? 0.75 : 0.4));
+          if (i % 3 === 0) { var cr = (G.s ? 7 : 12) + rnd(i + 2) * 8, y0 = py + wave(long); for (j = 0; j < 26; j++) { var a = Math.PI / 2 - j * 0.23, rr = cr * (1 - j / 34); x.fillRect(px + long + Math.cos(a) * rr, y0 - cr + Math.sin(a) * rr, C * 0.75, C * 0.75); } }
+        }
+        /* leaves and grass, tumbling */
+        var leafs = ['b9793f', '5f8a45', 'd0a03c', '8a5a34'];
+        for (i = 0; i < (G.s ? 8 : 14) + (G.s ? 26 : 86) * gale; i++) {
+          k = calm ? rnd(i + 25) : (t * (0.08 + gale * 0.3) * (0.7 + rnd(i + 1) * 0.7) + rnd(i + 25)) % 1; px = k * (W + 120) - 60; py = G.top + deep * (0.25 + 0.72 * rnd(i + 29)) + Math.sin(k * 26 + i) * (10 + 22 * gale) - k * 40 * gale;
+          x.fillStyle = css(blend(hex(leafs[i % 4]), K.h3, tm > 0.5 ? 0.3 : 0.12)); j = calm ? 1 : Math.sin(t * 9 + i * 1.7); x.fillRect(px, py, C * (0.6 + Math.abs(j) * 1.1), C * (1.5 - Math.abs(j) * 0.8));
+        }
+        /* and now and then somebody's hat */
+        if (gale > 0.55) { var C3 = tints(), z = G.unit * (G.s ? 1.1 : 1.5); for (i = 0; i < 2; i++) {
+          k = calm ? 0.3 + i * 0.36 : (t / 5.2 + i * 0.53) % 1; var art = LOOSE[(calm ? i : Math.floor(t / 5.2 + i * 0.53) * 2 + i) % LOOSE.length]; k = k / 0.62; if (k > 1) continue;
+          x.save(); x.translate(k * (W + 160) - 80, G.top + deep * (0.5 + 0.2 * i) - Math.abs(Math.sin(k * 8 + i)) * deep * 0.22 - k * deep * 0.12); x.rotate(k * 11 * (i ? 1 : 1.4)); art.forEach(function (row, y) { for (j = 0; j < row.length; j++) if (row[j] !== '.') { x.fillStyle = css(C3[row[j]]); x.fillRect((j - row.length / 2) * z, (y - art.length / 2) * z, z + 0.3, z + 0.3); } }); x.restore();
+        } }
       }
     }
     function draw() {
@@ -807,12 +910,14 @@
       var bx = G.px, mx = Math.round(G.mx - 6.5 * bx), my = Math.round((G.gy + cam * NEAR - 13 * bx)), lift = calm ? 0 : -0.45 * (1 - Math.cos(2 * Math.PI * t / 7)) * bx;
       var bar = function (list, c) { x.fillStyle = css(c); list.forEach(function (q) { x.fillRect(mx + q[0] * bx, my + q[1] * bx + lift, q[2] * bx, bx + 0.4); }); };
       var X = window.SkyDays, F = X && fest && !opt.act ? X.FEST[fest] : null, C2 = F ? tints() : null, E = F ? kit(x, mx, my, bx, lift, t, C2, function (c, a, q, w, h, up) { x.fillStyle = css(typeof c === 'string' ? C2[c] : c); x.fillRect(mx + a * bx, my + q * bx + (up ? lift : 0), w * bx + 0.3, h * bx + 0.3); }) : null;
+      if (!opt.act) behind(x, t, calm);
       if (F && F.back) F.back(E);
       if (F && F.front && doing !== 'traffic' && doing !== 'trip') F.front(E);
       if (my < H + 40) {
         /* from one thing to the next he ducks down and comes up again */
         var turn = calm || !was ? 1 : clamp((clock - since) / 0.7), who = turn < 0.5 ? was : doing, tall = turn >= 1 ? 1 : ease(Math.abs(turn - 0.5) * 2), foot = my + 13 * bx;
         x.save(); if (tall < 1) { x.translate(0, foot); x.scale(1, Math.max(0.02, tall)); x.translate(0, -foot); }
+        if (gale > 0.1 && !/^(traffic|trip|run|sleep|phone|lazy)$/.test(who)) { x.translate(0, foot); x.transform(1, 0, -gale * (0.15 + (calm ? 0 : 0.035 * Math.sin(t * 4.3) + 0.02 * Math.sin(t * 9))), 1, 0, 0); x.translate(0, -foot); }
         monk(who, x, mx, my, bx, lift, t, bar);
         x.restore();
       }
@@ -838,9 +943,9 @@
         if (sit) { art = night > 0.6 ? NAP : SIT; z *= 1.15; if (!calm && night < 0.6 && ((t * 0.7 + rnd(b.id) * 9) % 9) < 0.24) dy = -2; }
         else {
           /* holding still in the air: a slow sway, and now and then a wingbeat that passes through the flock */
-          var calmAir = v < 26, wave = (t * 0.16 - b.x * 0.0011 - b.y * 0.0006 + 9) % 1, beat = calmAir ? (wave < 0.16 ? Math.floor(wave / 0.02) % 4 : 1) : Math.floor(t * (7 + b.id % 3) + b.id) % 4;
+          var calmAir = v < 26 && gale < 0.4, wave = (t * 0.16 - b.x * 0.0011 - b.y * 0.0006 + 9) % 1, beat = calmAir ? (wave < 0.16 ? Math.floor(wave / 0.02) % 4 : 1) : Math.floor(t * (7 + b.id % 3) + b.id) % 4;
           art = WING[calm ? 1 : beat === 3 ? 1 : beat];
-          if (!calm) { dx = Math.sin(t * 0.8 + b.y * 0.03 + b.id) * 0.8; dy = Math.sin(t * 1.15 + b.x * 0.02) * 1.6; }
+          if (!calm) { dx = Math.sin(t * 0.8 + b.y * 0.03 + b.id) * 0.8; dy = Math.sin(t * 1.15 + b.x * 0.02) * 1.6; if (gale) { var flag = b.job === 'dot' ? G.sp * 0.36 * gale : 0; dx += flag * (0.5 + Math.sin(t * 5.2 - b.x * 0.016)); dy += flag * 0.8 * Math.sin(t * 6.1 - b.x * 0.021 + 1); } }
         }
         x.fillStyle = css(b.job === 'dot' && b.colon ? (tm > 0.5 ? [255, 200, 160] : [171, 66, 5]) : b.job === 'seat' ? blend(K.ink, K.near, tm > 0.5 ? 0.1 : 0) : K.ink);
         var flip = sit && b.id % 2, n = art[0].length;
@@ -850,8 +955,9 @@
 
     /* ---- clouds: drawn once for each hour and each weather, then they drift behind the hills. Fog drifts in front of the bridge ---- */
     /* how many high up, how many low over the hills, how big, how fast, how dark */
-    var AIR = { clear: [2, 3, 0.8, 2.5, 0], some: [5, 3, 1.3, 4, 0.14], clouds: [13, 4, 1.8, 4, 0.6], rain: [13, 4, 1.8, 7, 0.9], fog: [8, 3, 1.5, 3, 0.45], wind: [6, 4, 1.1, 34, 0.12] };
-    var WORDS = { clear: 'clear', some: 'partly cloudy', clouds: 'cloudy', rain: 'rainy', fog: 'foggy', wind: 'windy' }, told = false;
+    var AIR = { clear: [0, 2, 0.7, 2.5, 0], some: [5, 3, 1.3, 4, 0.14], clouds: [13, 4, 1.8, 4, 0.6], drizzle: [12, 4, 1.7, 5, 0.7], rain: [13, 4, 1.8, 7, 0.9], storm: [14, 4, 1.9, 10, 1.08], fog: [8, 3, 1.5, 3, 0.45], snow: [11, 4, 1.7, 3, 0.42] };
+    var WORDS = { clear: 'sunny', some: 'partly cloudy', clouds: 'cloudy', drizzle: 'drizzly', rain: 'rainy', storm: 'stormy', fog: 'foggy', snow: 'snowy' }, told = false;
+    var words = function () { return (wx === 'clear' && night > 0.5 ? 'clear' : WORDS[wx]) + (gale >= 0.66 ? ' and very windy' : gale >= 0.25 ? ' and windy' : ''); };
     var puffs = [], banks = [], airKey = '', seen0 = null;
     function sprite(w, h, dot) {
       var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = h;
@@ -860,7 +966,7 @@
       x.putImageData(im, 0, 0); return c;
     }
     function clouds() {
-      var A = AIR[wx], dark = tm, deep = A[4], i, wet = wx === 'rain';
+      var A = AIR[wx], dark = tm, deep = A[4], i, wet = wx === 'rain' || wx === 'storm';
       /* lit from above, gray underneath; the hour's own colors run through both */
       var lite = blend(blend(K.low, [255, 255, 255], 0.86 - deep * 0.42), blend(K.mid, [170, 180, 214], 0.3 + deep * 0.12), dark);
       var foot = blend(blend(K.mid, wet ? [92, 102, 126] : [124, 134, 158], 0.26 + deep * 0.5), blend(K.top, [104, 112, 146], 0.24 + deep * 0.22), dark);
@@ -891,7 +997,7 @@
     }
     function drift() {
       if (!L.air || !puffs.length) return;
-      var A = AIR[wx], go = clock * A[3], k = [Math.round(go), Math.round(cam), W, H, wx].join(); if (k === airKey) return; airKey = k;
+      var A = AIR[wx], go = blown, k = [Math.round(go), Math.round(cam), W, H, wx, gale > 0.25].join(); if (k === airKey) return; airKey = k;
       if (seen0 === null) { var d = new Date(); seen0 = (d.getHours() * 60 + d.getMinutes()) * 23; }
       var h = Math.ceil(G.gy + H * 0.04), c = L.air.c, x = L.air.x, few = G.s ? 0.7 : 1, off = G.s ? 250 : 420, i, n, w, s, span, px, py;
       if (c.width !== W || c.height !== h) { c.width = W; c.height = h; size(c, W, h); } else x.clearRect(0, 0, W, h);
@@ -903,7 +1009,7 @@
         }
       };
       row(Math.max(1, Math.round(A[1] * few)), 31, 0.5, 0.66, 0.73, 0.5);
-      n = Math.max(1, Math.round(A[0] * few)); if (n > 6) { row(n >> 1, 61, 0.7, 0.03, 0.09, 1); row(n - (n >> 1), 11, 1, 0.12, 0.2, 1); } else row(n, 11, 1, 0.07, 0.18, 1);
+      n = Math.round((A[0] + (gale > 0.25 && A[0] < 6 ? 4 : 0)) * few); if (n > 6) { row(n >> 1, 61, 0.7, 0.03, 0.09, 1); row(n - (n >> 1), 11, 1, 0.12, 0.2, 1); } else row(n, 11, 1, 0.07, 0.18, 1);
       c = L.mist.c; c.style.display = banks.length ? '' : 'none'; if (!banks.length) return;
       h = Math.ceil(G.gy + H * 0.2); x = L.mist.x; if (c.width !== W || c.height !== h) { c.width = W; c.height = h; size(c, W, h); } else x.clearRect(0, 0, W, h);
       x.imageSmoothingEnabled = false; span = W + 700; n = G.s ? 4 : 7;
@@ -925,7 +1031,7 @@
         /* the first minute of a new year belongs to the year */
         if (fest === 'newyear' && shown === 0) D = word(String(d.getMonth() ? d.getFullYear() + 1 : d.getFullYear()));
         deal();
-        stage.setAttribute('aria-label', (night > 0.5 ? 'Stars' : 'Birds') + ' in the sky show the time. ' + (AIR[wx] && told ? 'The Bay Area is ' + WORDS[wx] + '. ' : '') + 'The monk is ' + says(doing) + '. ' + (fest ? window.SkyDays.FEST[fest].hi + '. ' : '') + new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(shown / 60), shown % 60).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+        stage.setAttribute('aria-label', (night > 0.5 ? 'Stars' : 'Birds') + ' in the sky show the time. ' + (AIR[wx] && told ? 'The Bay Area is ' + words() + '. ' : '') + 'The monk is ' + says(doing) + '. ' + (fest ? window.SkyDays.FEST[fest].hi + '. ' : '') + new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(shown / 60), shown % 60).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
       }
       dirty = true;
     }
@@ -944,6 +1050,7 @@
       /* sixty a second while something travels, thirty while it only breathes */
       if (calm ? dirty : clock < busy || now - last > 30) {
         clock += calm ? 0 : gap; last = now;
+        if (!calm) { blown = (blown + gap * (AIR[wx][3] + gale * gale * 95)) % 1e6; spin += gap * (0.35 + gale * 6.5); }
         var v = 0, n = Math.max(1, Math.ceil(gap / 0.017)); for (var i = 0; i < n; i++) v = move(gap / n);
         if (v > 30) busy = clock + 0.4;
         draw(); dirty = false;
@@ -961,8 +1068,8 @@
     }
     var again; new ResizeObserver(function () { clearTimeout(again); again = setTimeout(function () { var first = !K; if (first) return start(); if (measure()) { key = ''; tick(true); dirty = true; wake(); } }, K ? 90 : 0); }).observe(stage);
     if (mid) mid.addEventListener('scroll', function () { if (!still()) return; look(); dirty = true; wake(); }, { passive: true });
-    window.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { var b = stage.getBoundingClientRect(); ptr.x = e.clientX - b.left; ptr.y = e.clientY - b.top; } }, { passive: true });
-    window.addEventListener('pointerdown', function (e) { var b = stage.getBoundingClientRect(); ptr.x = e.clientX - b.left; ptr.y = e.clientY - b.top; if (e.pointerType !== 'mouse') setTimeout(function () { ptr.x = -999; }, 350); }, { passive: true });
+    window.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { var b = stage.getBoundingClientRect(); ptr.x = e.clientX - b.left; ptr.y = e.clientY - b.top; ptr.t = clock; } }, { passive: true });
+    window.addEventListener('pointerdown', function (e) { var b = stage.getBoundingClientRect(); ptr.x = e.clientX - b.left; ptr.y = e.clientY - b.top; ptr.t = clock; if (e.pointerType !== 'mouse') setTimeout(function () { ptr.x = -999; }, 350); }, { passive: true });
     root.addEventListener('pointerleave', function () { ptr.x = -999; });
     document.addEventListener('visibilitychange', function () { last = performance.now(); wake(); });
     os.addEventListener && os.addEventListener('change', function () { dirty = true; wake(); });
@@ -977,13 +1084,18 @@
       trip: function (n) { trip = n; lastTick = 0; key = ''; dirty = true; wake(); },
       fest: function (n) { festSet = n; lastTick = 0; key = ''; dirty = true; wake(); },
       today: function () { return fest; },
-      weather: function (n) { if (n) told = true; if (n && AIR[n] && n !== wx) { wx = n; key = ''; if (K) tick(true); dirty = true; busy = clock + 1; wake(); } return wx; },
+      weather: function (n, w) {
+        if (n) told = true; w = typeof w === 'number' ? clamp(w) : gale;
+        if (n && AIR.hasOwnProperty(n) && (n !== wx || w !== gale)) { wx = n; gale = w; key = ''; if (K) tick(true); dirty = true; busy = clock + 1; wake(); }
+        return wx;
+      },
+      words: words,
       day_: function (n) { dow = n; lastTick = 0; key = ''; dirty = true; wake(); },
       hold: function (v) { held = v; dirty = true; busy = clock + 3; last = performance.now(); wake(); },
       sun: function () { return sun(new Date()); },
       /* writing and projects: which one the visitor is on, and its color */
       pick: function (i, c) { if (picked.i === i && picked.c === c) return; picked = { i: i, c: c, since: clock }; busy = clock + 1; dirty = true; wake(); },
-      _: { frame: frame, L: L, get K() { return K; }, get G() { return G; }, start: start, get night() { return night; }, get cam() { return cam; }, get birds() { return birds; } }
+      _: { frame: frame, L: L, get K() { return K; }, get G() { return G; }, start: start, get night() { return night; }, get cam() { return cam; }, get birds() { return birds; }, ptr: ptr, get clock() { return clock; } }
     };
     return api;
   };
