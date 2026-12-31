@@ -67,6 +67,7 @@ html:not(.js) .skyctl { display: none; }
 }
 .skyday { color: var(--yellow); margin-right: 2ch; }
 .skyday[hidden] { display: none; }
+.skyday[hidden] + span { margin-left: 0; }
 @media (max-width: 519px) {
   /* on a holiday the greeting takes the whole line on a phone, next to the switch */
   .skyday:not([hidden]) ~ span { display: none; }
