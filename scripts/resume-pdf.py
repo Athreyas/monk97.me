@@ -74,6 +74,7 @@ BODY = '''
 <div><b><a href="https://monk97.me/writing/inference">Home GPU server</a></b><p>Runs AI models on a 16 GB RTX PRO 2000. Moving from Ollama to llama.cpp took gpt-oss 20B from 60 to 80 tokens per second on the same card.</p></div>
 <div><b><a href="https://monk97.me/lanterm">Lanterm</a></b><p>An open-source terminal dashboard for Linux servers, in Rust. It uses about 4 MB of memory, where the web page it replaced needed 1.6 GB.</p></div>
 <div><b><a href="https://monk97.me/writing/squirreel">Squirreel</a></b><p>An open-source command-line tool for the Mac, in Rust, that saves your Apple TV purchases to your own storage.</p></div>
+<div><b><a href="https://monk97.me/writing/sezit">Sezit</a></b><p>An open-source menu-bar app for the Mac, in Rust, that reads Claude Code’s replies aloud and skips the code, commands and file paths. Every word is spoken on the Mac itself.</p></div>
 <div><b>Kraken</b><p>A Go tool that gives AI coding agents a shared, searchable memory.</p></div></div>
 <h2>Skills</h2>
 <p class="kv"><b>Infrastructure</b> Bare metal, Ansible, Terraform, Docker, Temporal, Proxmox, FreeBSD, Linux, Nginx, Kubernetes (K3s, home lab)</p>
