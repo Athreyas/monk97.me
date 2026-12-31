@@ -363,7 +363,7 @@
       if (arg === 'reset') {
         if (window.__theme) { window.__theme.set('auto'); renderTheme(); }
         motionSet('auto');
-        return print('settings cleared. back to following your system.');
+        return print('settings cleared. back to following the sun.');
       }
       if (arg === 'theme') {
         if (!rest) return print('theme=' + (window.__theme ? window.__theme.get() : 'auto'));
