@@ -53,6 +53,7 @@ html:not(.js) .skyctl { display: none; }
 .skyctl { margin-inline: 2ch; color: var(--sub); white-space: nowrap; position: relative; }
 .skyctl b { color: var(--yellow); font-weight: 400; }
 .skyctl:hover { color: var(--text); }
+.skyctl:disabled { color: var(--sub); cursor: default; }
 
 @media (max-width: 899px) {
   .js .page.home {

@@ -14,8 +14,16 @@
     var hail = $('.skyday');
     sky = window.Sky({ stage: $('.sky'), mid: $('#mid'), pane: $('.page.home'),
       fest: function (name, words) { if (hail) { hail.textContent = words || ''; hail.hidden = !words; } } });
-    var ctl = $('.skyctl'), held = false;
-    ctl.onclick = function () { held = !held; sky.hold(held); $('.skyctl b').textContent = held ? 'still' : 'moving'; ctl.setAttribute('aria-pressed', held); };
+    /* the switch says what the picture is doing. Where motion is reduced, by the system or by `settings motion reduced`, it stands still whatever the switch says */
+    var ctl = $('.skyctl'), held = false, less = window.matchMedia('(prefers-reduced-motion: reduce)'), root = document.documentElement;
+    var say = function () {
+      var calm = less.matches || root.getAttribute('data-motion') === 'reduced', still = calm || held;
+      $('.skyctl b').textContent = still ? 'still' : 'moving'; ctl.setAttribute('aria-pressed', !still); ctl.disabled = calm;
+    };
+    ctl.onclick = function () { held = !held; sky.hold(held); say(); };
+    if (less.addEventListener) less.addEventListener('change', say);
+    new MutationObserver(say).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+    say();
 
     /* San Francisco's weather, for the mood of the sky: gray, wet, foggy or windy, never a number.
      * Asked once in half an hour, and not at all if the last answer is still fresh. Without one the sky is clear.

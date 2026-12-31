@@ -50,8 +50,8 @@ and projects, only the monk beside the name on the résumé.
   once in half an hour. It only changes the mood. Without an answer the sky is clear.
 - **Theme:** `auto` is light while the sun is up and dark after, by the visitor's clock
   (`theme.js`, on both sites).
-- `sky=moving` in the footer stops it, Reduce Motion gives a still picture, and it
-  rests in a hidden tab.
+- `sky=moving` in the footer stops it. Reduce Motion gives a still picture, and the
+  footer then says `sky=still`. It rests in a hidden tab.
 
 ## How the status page gets its data
 
