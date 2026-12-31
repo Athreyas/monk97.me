@@ -46,8 +46,10 @@ and projects, only the monk beside the name on the résumé.
 - **Holidays that follow the moon** are listed by year at the top of `sky-days.js`, for
   2027 and 2028. Add the next years before 2029.
 - **A new project** needs a drawing: `THING` in `sky.js` is in the order of the projects page.
-- **Weather** is San Francisco's, read by the visitor's browser from Open-Meteo at most
-  once in half an hour. It only changes the mood. Without an answer the sky is clear.
+- **Weather** is the Bay Area's: San Francisco, Oakland, San Jose and Walnut Creek
+  together, read by the visitor's browser from Open-Meteo at most once in a quarter of
+  an hour. It draws clear, partly cloudy, cloudy, fog, rain or wind. Point at `sky=` in
+  the footer to read which. Without an answer the sky is clear.
 - **Theme:** `auto` is light while the sun is up and dark after, by the visitor's clock
   (`theme.js`, on both sites).
 - `sky=moving` in the footer stops it. Reduce Motion gives a still picture, and the

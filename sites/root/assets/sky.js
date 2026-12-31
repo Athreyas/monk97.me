@@ -178,7 +178,7 @@
 
     var still = function () { return held || os.matches || root.getAttribute('data-motion') === 'reduced'; };
     var layer = function (n) { var c = document.createElement('canvas'); c.className = 'sky__' + n; stage.appendChild(c); return { c: c, x: c.getContext('2d') }; };
-    ['sky', 'far', 'h3', 'near', 'live'].forEach(function (n) { L[n] = layer(n); });
+    (opt.act ? ['sky', 'far', 'h3', 'near', 'live'] : ['sky', 'air', 'far', 'h3', 'mist', 'near', 'live']).forEach(function (n) { L[n] = layer(n); });
     var picked = { i: 0, c: null, since: -9 };
     stage.setAttribute('role', 'img');
     for (var i = 0; i < BIRDS; i++) {
@@ -280,7 +280,7 @@
         K[n] = blend(K[n], c, dayness);
       });
       /* a gray day takes the color down a little and leaves the light alone */
-      var gray = { clouds: 0.42, rain: 0.66, fog: 0.5, wind: 0.12 }[wx] || 0;
+      var gray = { some: 0.08, clouds: 0.6, rain: 0.78, fog: 0.55, wind: 0.12 }[wx] || 0;
       if (gray) NAMES.slice(0, 7).forEach(function (n, i) { var c = K[n], l = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15; K[n] = blend(c, [l * 0.95, l * 0.99, Math.min(255, l * 1.07)], gray * (i > 2 ? 0.6 : 1)); });
       night = minute < 720 ? 1 - ease((minute - q.rise + 55) / 45) : ease((minute - q.set - 8) / 45);
 
@@ -322,21 +322,9 @@
           if (!day) { var edge = Math.sqrt(Math.max(0, R * R - y * y)), side = age < 0.5 ? x : -x; v = side > edge * lit - 0.01 ? 1 : 0; if (v && rnd(x * 7 + y * 31 + 400) > 0.84) v = 0.86; }
           dab(Math.round(bx) + x, Math.round(by) + y, blend(shade, face, v ? v : 0.16), 1 - gray * 0.95);
         }
-        /* clouds: they move with the clock, so they stand still while you read */
-        var white = blend(K.low, [255, 255, 255], tm > 0.5 ? 0.12 : 0.6);
-        var veil = gray > 0.3 ? 1.35 : 1, many2 = gray > 0.3 ? (G.s ? 9 : 17) : 6; if (wx === 'rain') white = blend(white, K.h2, tm > 0.5 ? 0.35 : 0.3);
-        for (i = 0; i < many2; i++) {
-          var cw = (16 + rnd(i + 210) * 22) * (G.s ? 1.3 : 1) * veil * (i > 5 ? 1.5 : 1), cy = (i % 3 === 0 || i > 5 ? mix(0.03, i > 5 ? 0.16 : 0.09, rnd(i + 40)) : mix(0.55, 0.7, rnd(i + 41))) * G.bh + G.top, cx = ((rnd(i + 60) * (w + 60) + minute * (wx === 'wind' ? 5 : 1) * (0.16 + 0.12 * rnd(i + 61))) % (w + 80)) - 40;
-          if (G.s && i % 3 && i < 6) continue;
-          /* a flat foot, a few round heads */
-          for (x = 0; x < cw; x++) {
-            var q2 = x / cw, up2 = Math.max(Math.sqrt(Math.max(0, 1 - Math.pow((q2 - 0.36) / 0.2, 2))) * 5, Math.sqrt(Math.max(0, 1 - Math.pow((q2 - 0.62) / 0.17, 2))) * 3.4, q2 > 0.05 && q2 < 0.95 ? 1.6 : 0.8);
-            for (y = 0; y < up2; y++) dab(Math.floor(cx + x), Math.floor((cy - from) / C) - y, white, mix(y > up2 - 1.2 ? 0.62 : 0.44, 0.13, night));
-            if (q2 > 0.1 && q2 < 0.86 && x & 1) dab(Math.floor(cx + x), Math.floor((cy - from) / C) + 1, white, mix(0.4, 0.1, night));
-          }
-        }
       });
 
+      if (!opt.act) clouds();
       var rim = blend(K.glow, K.low, 0.4), end = H + H * 0.34;
       var fill = function (buf, w, h, y0, ridge, c, edge, next) {
         var top = u32(blend(c, rim, edge)), one = u32(c), two = u32(blend(c, next || c, 0.45));
@@ -800,17 +788,18 @@
     function weather(x, t, calm) {
       var i, k, px, py, white = blend(K.low, [255, 255, 255], tm > 0.5 ? 0.25 : 0.5);
       if (wx === 'rain') {
-        var n = Math.round(W * (G.bottom - G.top) / (G.s ? 2600 : 6400)), one = tm > 0.5 ? [170, 196, 240] : [86, 112, 160];
-        x.fillStyle = css(one, tm > 0.5 ? 0.4 : 0.34);
+        var n = Math.round(W * (G.bottom - G.top) / (G.s ? 1900 : 4300)), one = tm > 0.5 ? [170, 196, 240] : [70, 96, 146];
+        x.fillStyle = css(one, tm > 0.5 ? 0.5 : 0.5);
         for (i = 0; i < n; i++) { var v = 0.8 + rnd(i + 3) * 0.6; k = calm ? rnd(i + 5) : (t * v * 1.15 + rnd(i + 5)) % 1; px = (rnd(i + 7) * (W + 120) - k * 60 + W + 120) % (W + 120) - 20; py = G.top + k * (G.bottom - G.top); x.fillRect(px, py, C * 0.4, C * (2.4 + v * 1.8)); x.fillRect(px + C * 0.3, py - C * 2, C * 0.4, C * 2); }
         /* rings on the lake, drops off the hill */
         for (i = 0; i < (G.s ? 9 : 22); i++) { k = calm ? 0.5 : (t * 0.9 + rnd(i + 40)) % 1; var turn = calm ? 0 : Math.floor(t * 0.9 + rnd(i + 40)); px = G.at(rnd(i * 5 + turn)); py = G.wl + cam * 0.13 + C * (2 + rnd(i * 7 + turn) * 9); x.globalAlpha = (1 - k) * 0.6; x.fillStyle = css(white); x.fillRect(px - C * (1 + k * 2), py, C * (2 + k * 4), C * 0.5); x.globalAlpha = 1; }
       } else if (wx === 'wind') {
-        for (i = 0; i < (G.s ? 7 : 14); i++) { k = calm ? rnd(i + 5) : (t * (0.13 + rnd(i) * 0.1) + rnd(i + 5)) % 1; px = k * (W + 300) - 150; py = G.top + (0.12 + 0.8 * rnd(i + 9)) * (G.bottom - G.top) + Math.sin(k * 9 + i) * 10; if (i % 2) { x.fillStyle = css(white, 0.4 * Math.sin(Math.PI * k)); x.fillRect(px, py, 40 + rnd(i) * 60, C * 0.45); x.fillRect(px + 26, py - C * 1.4, 30, C * 0.45); } else { x.fillStyle = css(blend(K.h3, hex(i % 4 ? 'b9793f' : '5f8a45'), 0.6), 0.95); x.fillRect(px, py + Math.sin(k * 40 + i) * 7, C * (calm ? 1 : 0.6 + 0.6 * Math.abs(Math.sin(t * 6 + i))), C * 0.9); } }
+        for (i = 0; i < (G.s ? 10 : 22); i++) { k = calm ? rnd(i + 5) : (t * (0.13 + rnd(i) * 0.1) + rnd(i + 5)) % 1; px = k * (W + 300) - 150; py = G.top + (0.12 + 0.8 * rnd(i + 9)) * (G.bottom - G.top) + Math.sin(k * 9 + i) * 10; if (i % 2) { x.fillStyle = css(white, 0.75 * Math.sin(Math.PI * k)); x.fillRect(px, py, 60 + rnd(i) * 90, C * 0.5); x.fillRect(px + 34, py - C * 1.5, 46, C * 0.5); } else { x.fillStyle = css(blend(K.h3, hex(i % 4 ? 'b9793f' : '5f8a45'), 0.6), 0.95); x.fillRect(px, py + Math.sin(k * 40 + i) * 7, C * (calm ? 1 : 0.6 + 0.6 * Math.abs(Math.sin(t * 6 + i))), C * 0.9); } }
       }
     }
     function draw() {
       var x = L.live.x, r = G.r, calm = still(), t = calm ? 0 : clock; if (!K) return;
+      drift();
       x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, W, H);
       var u = G.unit * mix(1, 1.35, up), big = mix(1, 1.4, up);
 
@@ -859,6 +848,67 @@
       });
     }
 
+    /* ---- clouds: drawn once for each hour and each weather, then they drift behind the hills. Fog drifts in front of the bridge ---- */
+    /* how many high up, how many low over the hills, how big, how fast, how dark */
+    var AIR = { clear: [2, 3, 0.8, 2.5, 0], some: [5, 3, 1.3, 4, 0.14], clouds: [13, 4, 1.8, 4, 0.6], rain: [13, 4, 1.8, 7, 0.9], fog: [8, 3, 1.5, 3, 0.45], wind: [6, 4, 1.1, 34, 0.12] };
+    var WORDS = { clear: 'clear', some: 'partly cloudy', clouds: 'cloudy', rain: 'rainy', fog: 'foggy', wind: 'windy' }, told = false;
+    var puffs = [], banks = [], airKey = '', seen0 = null;
+    function sprite(w, h, dot) {
+      var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = h;
+      var im = x.createImageData(w, h), b = new Uint32Array(im.data.buffer);
+      for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) { var q = dot(i, h - 1 - j, BAYER[(j & 3) * 4 + (i & 3)]); if (q) b[j * w + i] = q; }
+      x.putImageData(im, 0, 0); return c;
+    }
+    function clouds() {
+      var A = AIR[wx], dark = tm, deep = A[4], i, wet = wx === 'rain';
+      /* lit from above, gray underneath; the hour's own colors run through both */
+      var lite = blend(blend(K.low, [255, 255, 255], 0.86 - deep * 0.42), blend(K.mid, [170, 180, 214], 0.3 + deep * 0.12), dark);
+      var foot = blend(blend(K.mid, wet ? [92, 102, 126] : [124, 134, 158], 0.26 + deep * 0.5), blend(K.top, [104, 112, 146], 0.24 + deep * 0.22), dark);
+      var tone = [0, 0.34, 0.68, 1].map(function (v) { return u32(blend(foot, lite, v)); });
+      puffs = [];
+      for (i = 0; i < 7; i++) puffs.push((function (seed) {
+        var w = Math.round((36 + rnd(seed) * 26) * A[2] * (G.s ? 0.95 : 1)), h = Math.round(w * (deep > 0.4 ? 0.34 : 0.4)), heads = [], tip = 0.34 + rnd(seed + 5) * 0.32;
+        for (var n = 0; n < 8; n++) { var q = 0.09 + 0.82 * (n + rnd(seed + n * 3) * 0.8) / 7.8, off = (q - tip) / (q < tip ? tip : 1 - tip), r = h * (0.17 + 0.43 * Math.pow(1 - off * off, 1.4) * (0.62 + 0.38 * rnd(seed + n * 7 + 1))); r = Math.min(r, q * w, (1 - q) * w); heads.push([q * w, Math.max(0, r * 0.95 - h * 0.13), r]); }
+        return sprite(w, h, function (x, y, bay) {
+          var v = -1; heads.forEach(function (o) { var dx = (x - o[0]) / o[2], dy = (y - o[1]) / o[2]; if (dx * dx + dy * dy <= 1) v = Math.max(v, 0.46 + dy * 0.5 - dx * 0.16); });
+          if (v < 0 && y < h * 0.16 && x > w * 0.04 + y * y * 0.7 && x < w * 0.96 - y * y * 0.7) v = 0.1 + y / h;
+          if (v < 0 || (y === 0 && (x & 1))) return 0;
+          v = clamp(v * (0.72 + 0.4 * y / h)) * 3; var at = Math.floor(v); return tone[Math.min(3, at + (v - at > bay ? 1 : 0))];
+        });
+      })(i * 41 + 700));
+      banks = [];
+      if (wx === 'fog') {
+        var c1 = blend(blend(K.low, [255, 255, 255], 0.62), blend(K.mid, [150, 160, 196], 0.34), dark);
+        for (i = 0; i < 4; i++) banks.push((function (seed) {
+          var w = Math.round((G.s ? 90 : 120) + rnd(seed) * 50), h = G.s ? 15 : 19;
+          return sprite(w, h, function (x, y, bay) {
+            var side = Math.min(1, Math.min(x, w - x) / (w * 0.3)), mid = h * 0.42, up = (h * 0.36 + bump(x / 13, seed) * h * 0.2 + bump(x / 5, seed + 9) * h * 0.08) * side, d = y > mid ? (y - mid) / up : (mid - y) / (h * 0.42 * side);
+            return d < 1 && (1 - d) * 1.9 > bay ? u32(c1, 226) : 0;
+          });
+        })(i * 53 + 900));
+      }
+      airKey = '';
+    }
+    function drift() {
+      if (!L.air || !puffs.length) return;
+      var A = AIR[wx], go = clock * A[3], k = [Math.round(go), Math.round(cam), W, H, wx].join(); if (k === airKey) return; airKey = k;
+      if (seen0 === null) { var d = new Date(); seen0 = (d.getHours() * 60 + d.getMinutes()) * 23; }
+      var h = Math.ceil(G.gy + H * 0.04), c = L.air.c, x = L.air.x, few = G.s ? 0.7 : 1, off = G.s ? 250 : 420, i, n, w, s, span, px, py;
+      if (c.width !== W || c.height !== h) { c.width = W; c.height = h; size(c, W, h); } else x.clearRect(0, 0, W, h);
+      x.imageSmoothingEnabled = false;
+      var row = function (n, seed, fast, y0, y1, z) {
+        span = W + off; for (i = 0; i < n; i++) {
+          s = puffs[(i * 3 + seed) % puffs.length]; w = s.width * C * z; px = ((i + rnd(i + seed) * 0.6) * span / n + seen0 * fast + go * fast) % span - off + 20;
+          py = G.top + G.bh * mix(y0, y1, rnd(i * 5 + seed + 1)) + cam * (y0 > 0.4 ? 0.06 : 0.04); x.drawImage(s, Math.round(px), Math.round(py - s.height * C * z), w, s.height * C * z);
+        }
+      };
+      row(Math.max(1, Math.round(A[1] * few)), 31, 0.5, 0.66, 0.73, 0.5);
+      n = Math.max(1, Math.round(A[0] * few)); if (n > 6) { row(n >> 1, 61, 0.7, 0.03, 0.09, 1); row(n - (n >> 1), 11, 1, 0.12, 0.2, 1); } else row(n, 11, 1, 0.07, 0.18, 1);
+      c = L.mist.c; c.style.display = banks.length ? '' : 'none'; if (!banks.length) return;
+      h = Math.ceil(G.gy + H * 0.2); x = L.mist.x; if (c.width !== W || c.height !== h) { c.width = W; c.height = h; size(c, W, h); } else x.clearRect(0, 0, W, h);
+      x.imageSmoothingEnabled = false; span = W + 700; n = G.s ? 4 : 7;
+      for (i = 0; i < n; i++) { s = banks[i % banks.length]; px = ((i + rnd(i + 90) * 0.5) * span / n + go * (i % 2 ? 2.2 : 1.4)) % span - 680; py = G.wl - G.u * (i % 2 ? 0.035 : -0.012) + cam * 0.13; x.drawImage(s, Math.round(px), Math.round(py - s.height * C * 0.55), s.width * C, s.height * C); }
+    }
     /* ---- the clock ---- */
     function tick(force) {
       var d = given === null ? new Date() : (function () { var n = new Date(); n.setHours(0, 0, 0, 0); n.setMinutes(Math.floor(given)); return n; })();
@@ -875,7 +925,7 @@
         /* the first minute of a new year belongs to the year */
         if (fest === 'newyear' && shown === 0) D = word(String(d.getMonth() ? d.getFullYear() + 1 : d.getFullYear()));
         deal();
-        stage.setAttribute('aria-label', (night > 0.5 ? 'Stars' : 'Birds') + ' in the sky show the time. The monk is ' + says(doing) + '. ' + (fest ? window.SkyDays.FEST[fest].hi + '. ' : '') + new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(shown / 60), shown % 60).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+        stage.setAttribute('aria-label', (night > 0.5 ? 'Stars' : 'Birds') + ' in the sky show the time. ' + (AIR[wx] && told ? 'The Bay Area is ' + WORDS[wx] + '. ' : '') + 'The monk is ' + says(doing) + '. ' + (fest ? window.SkyDays.FEST[fest].hi + '. ' : '') + new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(shown / 60), shown % 60).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
       }
       dirty = true;
     }
@@ -927,7 +977,7 @@
       trip: function (n) { trip = n; lastTick = 0; key = ''; dirty = true; wake(); },
       fest: function (n) { festSet = n; lastTick = 0; key = ''; dirty = true; wake(); },
       today: function () { return fest; },
-      weather: function (n) { if (n && n !== wx) { wx = n; key = ''; if (K) tick(true); dirty = true; busy = clock + 1; wake(); } return wx; },
+      weather: function (n) { if (n) told = true; if (n && AIR[n] && n !== wx) { wx = n; key = ''; if (K) tick(true); dirty = true; busy = clock + 1; wake(); } return wx; },
       day_: function (n) { dow = n; lastTick = 0; key = ''; dirty = true; wake(); },
       hold: function (v) { held = v; dirty = true; busy = clock + 3; last = performance.now(); wake(); },
       sun: function () { return sun(new Date()); },
