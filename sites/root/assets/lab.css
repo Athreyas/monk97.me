@@ -1,4 +1,4 @@
-/* lab.monk97.me: the parts only the lab has. Loaded after site.css, which carries the frame and the colors. */
+/* monk97.me/lab: the parts only the lab has. Loaded after site.css, which carries the frame and the colors. */
 /* the lab */
 .lab h1 {
   font-size: 1.45rem;
@@ -619,6 +619,7 @@
 
 /* the picture of a round, drawn by lab-picture.js */
 .pic {
+  position: relative;
   margin: 0.4rem 0 1.5rem;
 }
 .pic__svg {

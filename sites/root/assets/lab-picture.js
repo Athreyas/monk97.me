@@ -203,11 +203,12 @@
     /* his thought: the answers so far, six to a row, above his shoulder */
     function slot(i, m) { var k = G.k; return [m[0] + (40 + (i % 6) * 5.2) * k, m[1] + (1 - Math.floor(i / 6) * 5.2) * k]; }
 
+    var him = [0, 0];
     function draw() {
       if (!svg) return;
       var end = t >= T, fixed = calm(), n = now.list.length, k = G.k;
       var m = monk(end ? T : t), i, a, o, s;
-      place(P.monk, m[0], m[1]);
+      place(P.monk, m[0], m[1]); him = m; if (api.each) api.each();
       put(svg, 'data-stale', stale ? '1' : '0');
       for (i = 0; i < n; i++) {
         s = now.list[i]; a = G.ask[i]; var L = P.lamps[i], K = P.tokens[i], D = P.page[i], old = was && was.key === now.key ? was.list[i].state : s.state;
@@ -260,7 +261,7 @@
 
     /* ---- the clock ---- */
     function tick(at) {
-      raf = 0; t += Math.min(at - last, 50); last = at;
+      raf = 0; t += Math.max(0, Math.min(at - last, 50)); last = at;
       if (t >= T) { t = Infinity; run = false; }
       draw(); label();
       if (run) go(); else if (wait) { var w = wait; wait = null; api.set(w[0], w[1]); }
@@ -291,6 +292,11 @@
     document.addEventListener('visibilitychange', function () { if (document.hidden) halt(); else go(); });
 
     var api = {
+      /* for monk.js: where he is, in the picture's own pixels, and how many services answered */
+      each: null,
+      him: function () { return !svg || !now ? null : { x: him[0] + 6.5 * G.px, y: him[1], b: G.px, w: W, says: run ? 'on his round' : 'on the roof of the lab', doing: run ? 'round' : 'roof', n: stale ? 0 : now.list.filter(function (s) { return s.state === 'up'; }).length,
+        /* where there are no words: right of the names, left of the page (on a phone, under it), above the floor */
+        free: { from: G.x, to: G.small ? W - 4 : G.pX - 10, top: G.small ? 62 * G.k : 4, bottom: G.floor - (G.small ? 4 : 24 * G.k), shelf: G.top, col: G.col } }; },
       /* a new report: the page calls this each time it reads the feed */
       set: function (d, contact) {
         var next = read(d), isNew = !!now && next.at !== now.at, shape = !now || next.key !== now.key, off = contact === false;

@@ -18,9 +18,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=ba2ddc79">
+<link rel="stylesheet" href="/assets/site.css?v=3d39c32e">
 
-<script src="/assets/theme.js?v=b1db5b51"></script>
+<script src="/assets/theme.js?v=3619a9e7"></script>
 </head>
 
 <body data-page="lab-status" data-tab="writing" data-kind="piece">
@@ -34,7 +34,7 @@
   <div class="bar"><nav class="tabs" aria-label="Pages">
     <a href="/" aria-keyshortcuts="1">home <span class="key" aria-hidden="true">[1]</span></a>
     <a href="/resume" aria-keyshortcuts="2">résumé <span class="key" aria-hidden="true">[2]</span></a>
-    <a href="https://lab.monk97.me/" aria-keyshortcuts="3">lab <span class="key" aria-hidden="true">[3]</span></a>
+    <a href="/lab" aria-keyshortcuts="3">lab <span class="key" aria-hidden="true">[3]</span></a>
     <a href="/writing/" aria-current="true" aria-keyshortcuts="4">writing <span class="key" aria-hidden="true">[4]</span></a>
     <a href="/projects/" aria-keyshortcuts="5">projects <span class="key" aria-hidden="true">[5]</span></a>
   </nav><div class="sub-nav"></div></div>
@@ -45,7 +45,7 @@
   <div class="page two piece">
 <div class="main"><p class="role">Case study · a public status page for a private network</p><h1>Publishing lab health without publishing the lab.</h1><div class="meta"><span>2026-09</span>
 <span class="mins">6 min read</span>
-<a href="https://lab.monk97.me/">live page ↗</a>
+<a href="/lab">live page</a>
 <a href="https://github.com/Athreyas/monk97.me" rel="noopener noreferrer" target="_blank">source ↗</a></div>
 <article class="cs"><h2 class="doc__h" data-toc="" id="problem">problem</h2>
 <p>
@@ -100,15 +100,15 @@ collector ──POST /api/ingest──►  Worker ──► KV           GET /ap
 <li>A headless smoke test drives each of the four renderers against the fixture and counts what they draw — a syntax check proves nothing about whether a view actually renders.</li>
 <li>A CSS audit checks that every class used in the markup has a rule, after a layout was silently lost to a bad edit early on.</li>
 <li>Asset URLs carry a content hash, because the CDN caches stylesheets for hours while HTML updates instantly — an unstamped deploy shows new markup against stale styles.</li>
-<li>Shared scripts are copied between the two hosts by a script that can also just check for drift.</li>
+<li>Shared scripts were copied between two hosts by a script that could also just check for drift, until the page moved to the main site.</li>
 <li>The refusal filter is exercised against real payloads, not only the fixture — which is how its worst bug was found.</li>
 </ul>
 <h2 class="doc__h" data-toc="" id="outcome">outcome</h2>
 <p>
-    Live at <a href="https://lab.monk97.me/">lab.monk97.me</a> since 2026-09-27, fed by the collector every minute, publishing the services I chose, by category, and nothing that resolves. The page, the Worker, and the collector are all in the public repository; the file that names the real targets is not, and the repository's history was started fresh so it never was.
+    Live at <a href="/lab">monk97.me/lab</a> since 2026-09-27, fed by the collector every minute, publishing the services I chose, by category, and nothing that resolves. The page, the Worker, and the collector are all in the public repository; the file that names the real targets is not, and the repository's history was started fresh so it never was.
   </p>
 <p>
-    Uptime is <strong>counted, not estimated</strong>: one sample per service per minute, a day is its up-samples over its samples, and the figure on the live page is that same sum across every day since measurement began — captioned with the start date rather than a window it has not yet filled. No number is quoted here because it would be stale by tomorrow; <a href="https://lab.monk97.me/">the live one</a> is the measurement.
+    Uptime is <strong>counted, not estimated</strong>: one sample per service per minute, a day is its up-samples over its samples, and the figure on the live page is that same sum across every day since measurement began — captioned with the start date rather than a window it has not yet filled. No number is quoted here because it would be stale by tomorrow; <a href="/lab">the live one</a> is the measurement.
   </p>
 <h2 class="doc__h" data-toc="" id="lessons">lessons</h2>
 <p><strong>A backstop that has never fired on real data has never been tested.</strong> The first genuine push was refused by the edge: the address filter's port rule, <code>:\d{2,5}</code>, cannot tell a port from a time of day, and the push's own ISO-8601 timestamp tripped it. The fixture never went through the filter, so the bug was invisible for as long as the page served sample data. The fix was not to loosen the rule but to exempt that one field by key and validate it with something <em>stricter</em>. Fail-closed needs a named, reviewed exception path, and it is cheaper to design it on day one.</p>
@@ -136,6 +136,6 @@ collector ──POST /api/ingest──►  Worker ──► KV           GET /ap
 <!-- /frame:end -->
 
 <script src="/assets/doors.js?v=b94fe3ae" defer></script>
-<script src="/assets/site.js?v=cf54050c" defer></script>
+<script src="/assets/site.js?v=ee5f80b1" defer></script>
 </body>
 </html>

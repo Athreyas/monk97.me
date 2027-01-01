@@ -1,6 +1,4 @@
 # Cloudflare Pages — https://developers.cloudflare.com/pages/configuration/redirects/
-/lab   https://lab.monk97.me/  302
-/lab/  https://lab.monk97.me/  302
 
 # selected work is the first group in writing; the case study keeps its address
 /work   /writing/  302

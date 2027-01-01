@@ -17,22 +17,22 @@ function boot(host, files, path) {
   globalThis.window = win; Object.assign(globalThis, { location: win.location, sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}}, localStorage:{getItem:()=>null,setItem(){},removeItem(){}} });
   globalThis.document = { documentElement: mk(), querySelector: s => reg[s] ?? null, querySelectorAll: () => [], createElement: () => mk(), addEventListener(){} };
   delete win.__extraCommands; delete win.__prompt; delete win.__site; delete win.__labView;
-  if (host.startsWith('lab.')) { let cur='rows'; const all=['rows','terminal','table','cards']; win.__labView = { get:()=>cur, set:(v)=>all.includes(v)&&(cur=v,true), next(){ cur=all[(all.indexOf(cur)+1)%4]; }, all }; }
+  if (path === '/lab') { let cur='rows'; const all=['rows','terminal','table','cards']; win.__labView = { get:()=>cur, set:(v)=>all.includes(v)&&(cur=v,true), next(){ cur=all[(all.indexOf(cur)+1)%4]; }, all }; }
   for (const f of files) eval(fs.readFileSync(f,'utf8'));
   return { out, run: (l)=>{ globalThis.window = win; globalThis.location = win.location; out._h=''; win.__prompt.run(l); last = out._h; return out._h; }, names: win.__prompt.names() };
 }
 const root = boot('monk97.me', ['sites/root/assets/site.js']);
-const lab  = boot('lab.monk97.me', ['sites/lab/assets/lab.js', 'sites/lab/assets/site.js']);
+const lab  = boot('monk97.me', ['sites/root/assets/lab.js', 'sites/root/assets/site.js'], '/lab');
 let fail = 0; const chk = (ok, msg) => { console.log(`  ${ok?'ok  ':'FAIL'} ${msg}${ok?'':'\n        got: '+JSON.stringify(last).slice(0,160)}`); if(!ok) fail=1; };
 const onlyLab = lab.names.filter(n=>!root.names.includes(n)), onlyRoot = root.names.filter(n=>!lab.names.includes(n));
 chk(root.names.length >= 25, `root has ${root.names.length} commands`);
 chk(onlyRoot.length === 0, `every root command exists on the lab (missing: ${onlyRoot.join(',')||'none'})`);
 chk(onlyLab.join(',') === 'view', `lab extras: ${onlyLab.join(',')}`);
 chk(lab.run('help').includes('weather') && lab.run('help').includes('view'), 'lab help lists shared + extra commands');
-chk(lab.run('ls').includes('rows*'), 'lab ls is overridden (lists views)');
+chk(lab.run('ls').includes('lab*'), 'ls stars the lab');
 chk(lab.run('view table').includes('view=table'), 'lab view command works');
-chk(lab.run('pwd').includes('lab.monk97.me/'), 'pwd shows the host');
-chk(lab.run('lab').includes('you are in it'), 'lab knows it is the lab');
+chk(lab.run('pwd').includes('monk97.me/lab'), 'pwd shows the address');
+chk(lab.run('lab').includes('looking at it'), 'lab knows it is the lab');
 chk(root.run('lab').includes('opening lab'), 'root lab opens the lab');
 chk(lab.run('man view').includes('laid out'), 'man reads lab extras');
 await new Promise(r=>setTimeout(r,50));
@@ -40,7 +40,7 @@ chk(lab.run('definitelynotaword') === '$ definitelynotaword'.replace('$','<span 
 
 /* Every page runs the same engine; page-dependent commands must not depend
  * on the page. Boot it at each real path and compare against the front page. */
-const PATHS = ['/', '/writing/', '/writing/gpu', '/projects/', '/resume', '/nope'];
+const PATHS = ['/', '/lab', '/writing/', '/writing/gpu', '/projects/', '/resume', '/nope'];
 const SAME = ['github', 'linkedin', 'email', 'contact', 'source', 'tree', 'ls'];
 const at = PATHS.map(p => ({ p, b: boot('monk97.me', ['sites/root/assets/site.js'], p) }));
 const on = (p) => at.find(x => x.p === p).b;
@@ -65,5 +65,5 @@ chk(lab.run('4').includes('opening writing'), 'the numbers work from the lab');
   globalThis.window.__doors = JSON.parse(fs.readFileSync('sites/root/assets/doors.js', 'utf8').match(/\[.*\]/)[0]);
   b.run('notaword'); await new Promise(r => setTimeout(r, 80)); last = b.out._h;
   chk(last.includes('not found') && !last.includes('open.'), 'a word that opens nothing is just not found'); }
-chk(lab.run('resume').includes('opening resume'), 'the lab sends resume to monk97.me');
+chk(lab.run('resume').includes('opening resume'), 'the lab goes to the résumé');
 process.exit(fail);

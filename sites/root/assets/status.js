@@ -6,8 +6,8 @@
 (function () {
   'use strict';
 
-  var FEED     = '/api/status';   /* the Worker: latest push, or the fixture if none */
-  var FALLBACK = '/status.json';  /* local preview has no Worker */
+  var FEED     = '/api/status';   /* _worker.js: the collector's latest push */
+  var FALLBACK = '/assets/status.json';   /* the sample: local preview has no Worker */
   var REFRESH = 45000;            /* page -> worker */
   var DELAYED = 10 * 60 * 1000;   /* collector pushes at least every 5m */
   var STALE   = 60 * 60 * 1000;
@@ -543,6 +543,7 @@
   /* the monk's round (lab-picture.js) replays each new report */
   var pictureBox = $('[data-picture]');
   var picture = pictureBox && window.LabPicture ? window.LabPicture(pictureBox) : null;
+  if (picture && window.Monk) window.Monk({ page: 'lab', who: picture, host: pictureBox, at: function (h) { return { x: h.x, y: h.y, free: h.free }; } });
 
   function render(d) {
     data = d;

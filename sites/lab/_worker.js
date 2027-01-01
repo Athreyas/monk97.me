@@ -1,8 +1,13 @@
-/* lab.monk97.me — the thin edge in front of the static page.
+/* The lab's other half: the collector pushes here, and everybody else is sent on to
+ * the page, which is monk97.me/lab.
  *
- *   GET  /api/status   latest collector push from KV, or the shipped fixture
- *   POST /api/ingest   the collector, with a bearer token, replaces it
- *   *                  static assets, untouched
+ *   POST /api/ingest   the collector, with a bearer token, replaces the report
+ *   GET  /api/status   the latest report, for whoever still reads it here
+ *   icons, robots.txt  as they are
+ *   *                  302 to monk97.me/lab
+ *
+ * The forward is never a permanent one and is never kept. Inside the network this
+ * name is another site, and a browser that remembered the forward could not open it.
  *
  * The feed carries labels, states and numbers. A push is refused outright
  * if anything in it looks like an address — the page must never be able to
@@ -27,6 +32,16 @@ function hideVersion(doc) {
   return doc;
 }
 
+const KEPT = /^\/(?:robots\.txt|favicon\.ico|assets\/(?:favicon\.svg|apple-touch-icon\.png))$/;
+
+/* Where the page is. A preview of this project, named after its branch, leads to the
+ * same branch of the site, so that the forward can be tried before it is live. */
+export function page(url) {
+  const branch = /^(.+)\.monk97-lab\.pages\.dev$/.exec(url.hostname);
+  const site = branch && !/^[0-9a-f]{8}$/.test(branch[1]) ? `https://${branch[1]}.monk97-root.pages.dev` : 'https://monk97.me';
+  return site + '/lab' + url.search;
+}
+
 function timingSafeEqual(a, b) {
   if (a.length !== b.length) return false;
   let r = 0;
@@ -42,11 +57,7 @@ export default {
       if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'method' }, 405);
       const latest = await env.LAB_STATUS.get('latest');
       if (latest) return json(hideVersion(JSON.parse(latest)), 200, { 'x-lab-source': 'collector' });
-      const fx = await env.ASSETS.fetch(new Request(new URL('/status.json', url), { method: 'GET' }));
-      return new Response(fx.body, {
-        status: fx.status,
-        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-lab-source': 'fixture' },
-      });
+      return json({ error: 'nothing stored yet' }, 503);
     }
 
     if (url.pathname === '/api/ingest') {
@@ -84,6 +95,8 @@ export default {
       return json({ ok: true, at: doc.generated_at });
     }
 
-    return env.ASSETS.fetch(request);
+    if (url.pathname.startsWith('/api/')) return json({ error: 'not found' }, 404);
+    if (KEPT.test(url.pathname)) return env.ASSETS.fetch(request);
+    return new Response(null, { status: 302, headers: { location: page(url), 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
   },
 };

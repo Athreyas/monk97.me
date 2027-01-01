@@ -2,7 +2,7 @@
 """sync-frame.py — the top, the bottom, the prompt and the help are the same on every page.
 
 There is no build step: each page is a complete file. This keeps the parts they share
-in one place and writes them between the markers in every page of both sites:
+in one place and writes them between the markers in every page:
 
     <!-- frame:top --> … <!-- /frame:top -->      skip link, logo, path, buttons, tabs
     <!-- frame:end --> … <!-- /frame:end -->      footer, prompt, help
@@ -18,8 +18,7 @@ A new post: copy a recent one, change its head, body attributes, words and sub-n
 import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LAB = 'https://lab.monk97.me/'
-TABS = [('home', 'home', '/'), ('resume', 'résumé', '/resume'), ('lab', 'lab', LAB), ('writing', 'writing', '/writing/'), ('projects', 'projects', '/projects/')]
+TABS = [('home', 'home', '/'), ('resume', 'résumé', '/resume'), ('lab', 'lab', '/lab'), ('writing', 'writing', '/writing/'), ('projects', 'projects', '/projects/')]
 HINTS = {
     'page':  [('teal', '/', 'prompt'), ('lav', 'h', 'help'), ('blue', '1-5', 'pages'), ('mauve', '↑↓', 'scroll')],
     'list':  [('teal', '/', 'prompt'), ('lav', 'h', 'help'), ('blue', '1-5', 'pages'), ('mauve', '↑↓', 'move'), ('green', 'enter', 'open')],
@@ -42,17 +41,16 @@ CONSOLE = '''<div class="console" aria-hidden="true" inert>
 </div>'''
 
 
-def top(page, tab, kind, sub, base):
-    to = lambda p: p if p.startswith('https:') else base + p
-    up = f'<span class="sep">/</span><a href="{to("/writing/")}">writing</a>' if kind == 'piece' else ''
+def top(page, tab, kind, sub):
+    up = f'<span class="sep">/</span><a href="/writing/">writing</a>' if kind == 'piece' else ''
     path = '' if page == 'home' else f'{up}<span class="sep">/</span><span class="here">{page}</span>'
     tabs = ''.join(
-        f'\n    <a href="{to(p)}"' + (f' aria-current="{"page" if key == page else "true"}"' if key == tab else '')
+        f'\n    <a href="{p}"' + (f' aria-current="{"page" if key == page else "true"}"' if key == tab else '')
         + f' aria-keyshortcuts="{i}">{name} <span class="key" aria-hidden="true">[{i}]</span></a>' for i, (key, name, p) in enumerate(TABS, 1))
     return f'''<a class="skip" href="#mid">Skip to the page</a>
 <header id="head">
-  <a class="logo" href="{to('/')}" aria-label="monk97.me, home">{LOGO}</a>
-  <div class="frame"><nav class="path" aria-label="Where you are"><span class="lav" aria-hidden="true">~</span> <a href="{to('/')}">monk97.me</a>{path}</nav>
+  <a class="logo" href="/" aria-label="monk97.me, home">{LOGO}</a>
+  <div class="frame"><nav class="path" aria-label="Where you are"><span class="lav" aria-hidden="true">~</span> <a href="/">monk97.me</a>{path}</nav>
     <div class="ctl"><button type="button" class="theme"><span class="theme__k">theme=</span><span class="theme__val">auto</span></button><button type="button" class="pill teal" id="b-prompt"><span>/</span> prompt</button><button type="button" class="pill lavbg" id="b-help" aria-haspopup="dialog"><span>h</span> help</button></div></div>
   <div class="bar"><nav class="tabs" aria-label="Pages">{tabs}
   </nav>{sub}</div>
@@ -69,19 +67,18 @@ def end(own_prompt, kind, page=''):
 
 def main():
     check, behind = '--check' in sys.argv, 0
-    for site, base in (('root', ''), ('lab', 'https://monk97.me')):
-        for f in sorted((ROOT / 'sites' / site).rglob('*.html')):
-            old = f.read_text()
-            m = re.search(r'<body data-page="([^"]*)" data-tab="([^"]*)" data-kind="([^"]*)"', old)
-            sub = re.search(r'<div class="sub-nav"[^>]*>.*?</div>', old, re.S)
-            if not (m and sub and old.count('<!-- frame:top -->') == 1 and old.count('<!-- frame:end -->') == 1):
-                print(f'  FAIL {f.relative_to(ROOT)}: no frame markers, sub-nav or body attributes'); behind += 1; continue
-            page, tab, kind = m.groups(); new = old
-            for name, text in (('top', top(page, tab, kind, sub[0], base)), ('end', end('console--home' in old, kind, page))):
-                new = re.sub(rf'(<!-- frame:{name} -->\n).*?(<!-- /frame:{name} -->)', lambda x: x[1] + text + '\n' + x[2], new, flags=re.S)
-            if new == old: continue
-            behind += 1; print(f'  {"behind" if check else "wrote"} {f.relative_to(ROOT)}')
-            if not check: f.write_text(new)
+    for f in sorted((ROOT / 'sites/root').rglob('*.html')):
+        old = f.read_text()
+        m = re.search(r'<body data-page="([^"]*)" data-tab="([^"]*)" data-kind="([^"]*)"', old)
+        sub = re.search(r'<div class="sub-nav"[^>]*>.*?</div>', old, re.S)
+        if not (m and sub and old.count('<!-- frame:top -->') == 1 and old.count('<!-- frame:end -->') == 1):
+            print(f'  FAIL {f.relative_to(ROOT)}: no frame markers, sub-nav or body attributes'); behind += 1; continue
+        page, tab, kind = m.groups(); new = old
+        for name, text in (('top', top(page, tab, kind, sub[0])), ('end', end('console--home' in old, kind, page))):
+            new = re.sub(rf'(<!-- frame:{name} -->\n).*?(<!-- /frame:{name} -->)', lambda x: x[1] + text + '\n' + x[2], new, flags=re.S)
+        if new == old: continue
+        behind += 1; print(f'  {"behind" if check else "wrote"} {f.relative_to(ROOT)}')
+        if not check: f.write_text(new)
     print('frame: every page is in step' if not behind else f'frame: {behind} page(s) {"behind" if check else "written"}')
     return 1 if check and behind else 0
 

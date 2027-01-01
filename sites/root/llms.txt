@@ -36,7 +36,7 @@ private home lab he writes about.
   Code's replies aloud on a Mac.
 - [Home GPU server](https://monk97.me/writing/inference) — local AI models on
   one 16 GB card.
-- [lab.monk97.me](https://lab.monk97.me) — status page for the home lab.
+- [monk97.me/lab](https://monk97.me/lab) — status page for the home lab.
 - [Vault HQ](https://github.com/Athreyas/vault-hq) — local front end for
   markdown notes. Kraken, similar, in Go: shared memory for AI coding agents.
 - [splitsheet](https://github.com/Athreyas/splitsheet) — shared-expense tracker

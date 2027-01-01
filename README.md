@@ -3,15 +3,16 @@
 A personal site, a public status page for a home lab, and the collector that
 feeds it. Static HTML and stdlib Python — no framework, no build step.
 
-Live: **[monk97.me](https://monk97.me)** · **[lab.monk97.me](https://lab.monk97.me)**
+Live: **[monk97.me](https://monk97.me)** · **[monk97.me/lab](https://monk97.me/lab)**
 
 ## Layout
 
-    sites/root/      monk97.me — home, résumé, writing (with selected work), projects
-    sites/lab/       lab.monk97.me — status page + the Worker in front of it
+    sites/root/      monk97.me — home, résumé, lab, writing (with selected work), projects
+    sites/lab/       the Worker that takes the lab's pushes and forwards its old address to /lab
     collector/       labpush — runs inside the network, pushes out
     scripts/         local preview, fixture generator, pre-deploy checks
-    deploy/lab/      wrangler config for the lab Pages project
+    deploy/root/     wrangler config for monk97.me
+    deploy/lab/      wrangler config for the Worker in sites/lab
     deploy/names/    resume, writing and projects.monk97.me: short names that lead to the pages
 
 ## How a page is made
@@ -19,9 +20,8 @@ Live: **[monk97.me](https://monk97.me)** · **[lab.monk97.me](https://lab.monk97
 Every page is a complete HTML file. What they share is written into each one
 between markers, so there is still nothing to build:
 
-- `sites/root/assets/site.css`, `site.js`, `theme.js`, `doors.js` belong to
-  the root site; `sync-shared.sh` copies them to the lab, which adds `lab.css`,
-  `status.js`, `lab.js` and `lab-picture.js`.
+- Every page loads `site.css`, `site.js`, `theme.js` and `doors.js`. The lab adds
+  `lab.css`, `status.js`, `lab.js` and `lab-picture.js`.
 - The top, the footer, the prompt and the help come from
   `scripts/sync-frame.py`. Change them there and run it.
 - A new post: copy a recent one in `sites/root/writing/`, change its head, the
@@ -56,12 +56,27 @@ and projects, only the monk beside the name on the résumé.
   force one: localStorage `monk97:bay` (or `monk97:hyd`) =
   `{"at":<now in ms>,"is":"clear","wind":1}` (clear, some, clouds, fog, drizzle, rain,
   storm, snow; wind from 0 to 1), then reload.
-- **Birds** fly off when a mouse moves near them, come back within two seconds and leave
-  it alone for the next seven to ten.
+- **Birds** fly off when a mouse moves near them, come back within about two seconds and
+  then stay in place for four to five.
 - **Theme:** `auto` is light while the sun is up and dark after, by the visitor's clock
-  (`theme.js`, on both sites).
+  (`theme.js`).
 - `sky=moving` in the footer stops it. Reduce Motion gives a still picture, and the
   footer then says `sky=still`. It rests in a hidden tab.
+
+## The monk
+
+Click him, or type `monk` in the prompt, and he says something.
+
+- **So that people know:** a few seconds after a page opens he says hey, once a visit, then turns
+  around and waves every half minute or so. Until he has been clicked, up to three of those come
+  with a word. On the résumé he only waves. With reduced motion he says hey and stands still.
+
+- **His words** are all in `monk-lines.js`: by page, by what he's doing, by the weather, and a few
+  questions. `monk.js` picks them, follows him with a real button, and reads the newest piece from
+  the writing page's own list, so nothing has to be updated by hand when a piece is added.
+- **The uptime run** (`run.js`) starts from his bubble on the home page or with `run`. It is fetched
+  only then. Space, a click or a tap jumps; the sky spells how long he has been up. The best time
+  stays in the visitor's browser (`monk97:uptime`). With reduced motion he asks first.
 
 ## How the status page gets its data
 
@@ -69,7 +84,9 @@ The page is static. A collector inside the network pushes to the edge; the
 page reads whatever landed last.
 
     host ──POST /api/ingest (bearer)──► KV ──GET /api/status──► page
-                                         └─ falls back to the shipped fixture
+           sites/lab/_worker.js              sites/root/_worker.js
+
+With nothing to read, the page shows `assets/status.json`, marked as sample data.
 
 Two properties are deliberate:
 
@@ -87,7 +104,6 @@ separate private repo.
 ## Local preview
 
     ./scripts/serve.sh           # monk97.me on :8080
-    ./scripts/serve.sh lab 8081  # lab.monk97.me on :8081
 
 `serve.sh` mirrors Cloudflare Pages' routing (extensionless URLs, custom 404)
 so links behave locally the way they will in production.
@@ -98,9 +114,9 @@ so links behave locally the way they will in production.
     python3 scripts/check-css.py       # every class in the HTML has a rule
     node    scripts/check-render.mjs   # each status view actually draws
     node    scripts/check-prompt.mjs   # the `/` prompt answers the same on every page
-    bash    scripts/sync-shared.sh     # copy the shared files to the lab (--check to verify)
+    node    scripts/check-edge.mjs     # pushes are taken or refused, /lab gets its numbers, the old address forwards
     python3 scripts/sync-frame.py      # write the shared top and bottom into every page (--check to verify)
-    python3 scripts/icons.py           # draw the icons for both sites and the short names from favicon.svg (--check to verify)
+    python3 scripts/icons.py           # draw the icons for every name from favicon.svg (--check to verify)
     python3 scripts/stamp-assets.py    # content-hash asset and icon URLs (before deploy)
 
 The résumé PDF (`sites/root/athreyas-yelishetti-resume.pdf`) is built by
@@ -111,7 +127,12 @@ pages.
 
 ## Deploy
 
+    (cd deploy/root && npx wrangler pages deploy --branch=production)
     (cd deploy/lab && npx wrangler pages deploy --branch=production)
+
+Deploy them in that order when `/lab` or the forward changes, and go back in the
+opposite one. Before January 2027 monk97.me/lab forwarded to the other address, so an
+old root with the new forward would send a visitor in a circle.
 
 The short names are a small Worker of their own, deployed only when they change
 (`node scripts/check-names.mjs` first):

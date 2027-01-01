@@ -1,0 +1,11 @@
+# Cloudflare Pages project for monk97.me. Lives in deploy/root so that it is never uploaded as a page. Deploy with:
+#   (cd deploy/root && npx wrangler pages deploy --branch=production)
+# This file decides the project's settings, in place of the ones in the dashboard.
+name = "monk97-root"
+pages_build_output_dir = "../../sites/root"
+compatibility_date = "2026-10-01"
+
+# the same store the collector's pushes land in (deploy/lab); this site only reads it
+[[kv_namespaces]]
+binding = "LAB_STATUS"
+id = "124e65eab63c4a42a89e4eb980f3d900"
