@@ -1572,6 +1572,15 @@ figcaption {
   background: var(--panel);
   clip-path: polygon(6px 0, 18px 0, 18px 3px, 15px 3px, 15px 6px, 12px 6px, 12px 6px, 9px 6px, 9px 3px, 6px 3px);
 }
+/* under him, in the lab's picture: the tail points up. Beside him: no tail */
+.bubble[data-way="under"] .bubble__tail {
+  top: auto;
+  bottom: 100%;
+  transform: scaleY(-1);
+}
+.bubble[data-way="side"] .bubble__tail {
+  display: none;
+}
 /* his hey: small, and clicking it is clicking him */
 .bubble--call {
   padding: 0.2rem 1.2ch 0.25rem;

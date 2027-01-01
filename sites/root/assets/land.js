@@ -86,7 +86,7 @@
   /* and he can be talked to. On the résumé he answers from beside himself, elsewhere from above */
   var mid = $('#mid');
   if (window.Monk) window.Monk({ page: page, who: sky, host: page === 'resume' ? box : mid, at: function (h) {
-    if (page === 'resume') return { x: h.x, y: h.y, right: h.small };
+    if (page === 'resume') return { x: h.x, y: h.y, right: h.small, end: h.small ? h.h : 0 };
     if (page === 'home') return { x: h.x, y: h.y - h.top + mid.scrollTop, from: h.left + 10, to: h.w - 14 };
     return { x: h.x, y: mid.clientHeight - h.h + h.y + mid.scrollTop, from: h.small ? 10 : h.left, to: h.w - 16 };
   } });

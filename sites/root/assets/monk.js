@@ -28,20 +28,38 @@
 
     /* ---- he's followed ---- */
     var P = null, size = [0, 0], put = function (e, k, v) { v = Math.round(v) + 'px'; if (e.style[k] !== v) e.style[k] = v; };
+    /* in the lab's picture he's among labels, so there a bubble goes beside him, or over or under him where
+       only lamps are (P.free, from lab-picture.js). way() picks one as it opens, free() keeps it there */
+    function way(e) {
+      var f = P && P.free, h = who.him(); if (!f) return;
+      var room = f.to - f.col - 13 * h.b - 14; e.way = room >= 210 ? 'side' : 'under'; if (e === box) e.style.maxWidth = 'min(36ch, ' + Math.floor(e.way === 'side' ? room : f.to - f.from) + 'px)';
+    }
+    function free(e, n, s, h) {
+      var f = P.free, b = h.b, x, y;
+      if (e.way === 'side') { x = P.x + 6.5 * b + 14; y = clamp(P.y + 6 * b - s[1] / 2, f.top, Math.max(f.top, f.bottom - s[1])); if (y + s[1] > f.shelf - 4) x = Math.max(x, f.col); x = Math.min(x, f.to - s[0]); }
+      else {
+        var low = P.y + 13 * b + 16, high = P.y - s[1] - 16, fits = { under: low + s[1] <= f.bottom, over: high >= f.top };
+        if (!fits[e.way]) e.way = fits.under || (!fits.over && f.bottom - low > P.y - f.top) ? 'under' : 'over';
+        y = e.way === 'under' ? Math.min(low, f.bottom - s[1]) : Math.max(high, f.top); x = clamp(P.x - s[0] / 2, f.from, Math.max(f.from, f.to - s[0]));
+        put(n, 'left', clamp(P.x - x, 16, s[0] - 16) - 12);
+      }
+      e.setAttribute('data-way', e.way); put(e, 'left', x); put(e, 'top', y);
+    }
     function follow() {
       var h = who.him(); if (!h) return;
       P = o.at(h); var w = Math.max(44, 13 * h.b + 10), t = Math.max(44, 13 * h.b + 8), says = 'The monk is ' + h.says + '. Say hi';
       put(btn, 'left', P.x - w / 2); put(btn, 'top', P.y + 13 * h.b / 2 - t / 2); put(btn, 'width', w); put(btn, 'height', t);
       if (btn.getAttribute('aria-label') !== says) btn.setAttribute('aria-label', says);
+      if (P.free) { if (!call.hidden) free(call, nib, wide, h); if (!box.hidden) free(box, tail, size, h); return; }
       if (!call.hidden) { var l = clamp(P.x - wide[0] / 2, P.from, Math.max(P.from, P.to - wide[0])); put(call, 'left', l); put(call, 'top', P.y - wide[1] - 15 - 1.5 * h.b); put(nib, 'left', clamp(P.x - l, 16, wide[0] - 16) - 12); }
       if (box.hidden) return;
-      if (side) { put(box, 'top', P.y + 6 * h.b - size[1] / 2); put(box, 'left', P.right ? P.x + 10 * h.b + 16 : P.x - 20 * h.b - 16 - size[0]); return; }
+      if (side) { var level = P.y + 6 * h.b - size[1] / 2; put(box, 'top', P.end ? Math.min(level, P.end - size[1] - 4) : level); put(box, 'left', P.right ? P.x + 10 * h.b + 16 : P.x - 20 * h.b - 16 - size[0]); return; }
       var left = clamp(P.x - size[0] * 0.5, P.from, Math.max(P.from, P.to - size[0]));
       put(box, 'left', left); put(box, 'top', P.y - size[1] - 15); put(tail, 'left', clamp(P.x - left, 16, size[0] - 16) - 12);
     }
 
     /* ---- he speaks ---- */
-    var timer = 0, over = false, done = null;
+    var timer = 0, over = false, done = null, said = -1e4;
     function hush(back) { clearTimeout(timer); if (box.hidden) return; var inside = box.contains(document.activeElement); box.hidden = true; if (inside && back !== false) btn.focus({ preventScroll: true }); var d = done; done = null; if (d) d(); }
     function wait(ms) { clearTimeout(timer); timer = setTimeout(function () { if (over || box.contains(document.activeElement)) return wait(1500); hush(); }, ms); }
     /* s: {text, link: [words, address], picks: [[words, what to do]], stay} */
@@ -51,7 +69,7 @@
       if (s.link) { var a = make('a', '', s.link[0]); a.href = s.link[1]; live.appendChild(a); }
       (s.picks || []).forEach(function (p) { var b = make('button', 'bubble__pick', p[0]); b.type = 'button'; b.onclick = function (e) { e.stopPropagation(); p[1](); }; more.appendChild(b); });
       more.hidden = !more.firstChild;
-      size = [box.offsetWidth, box.offsetHeight]; follow();
+      said = performance.now(); way(box); size = [box.offsetWidth, box.offsetHeight]; follow();
       if (box.animate && !calm()) box.animate([{ opacity: 0, transform: side ? 'none' : 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: 'cubic-bezier(0.215,0.61,0.355,1)' });
       clearTimeout(timer); if (!s.stay) wait(Math.max(4200, 1600 + s.text.length * 75) + (s.picks || s.link ? 6000 : 0));
       done = s.done || null;
@@ -60,7 +78,8 @@
     /* Esc closes him first, and only then does what it does on the page */
     window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden && !running()) { e.stopPropagation(); e.preventDefault(); hush(); } }, true);
     document.addEventListener('pointerdown', function (e) { if (!box.hidden && !running() && !box.contains(e.target) && e.target !== btn) hush(false); });
-    if (mid && page !== 'resume') { var was = 0; mid.addEventListener('scroll', function () { follow(); if (!running() && Math.abs(mid.scrollTop - was) > 24) { hush(false); quiet(); } if (box.hidden && call.hidden) was = mid.scrollTop; }, { passive: true }); }
+    /* scrolling away closes him. The prompt scrolls the page too when it answers, and that doesn't count */
+    if (mid && page !== 'resume') { var was = 0; mid.addEventListener('scroll', function () { follow(); if (performance.now() - said < 700) was = mid.scrollTop; if (!running() && Math.abs(mid.scrollTop - was) > 24) { hush(false); quiet(); } if (box.hidden && call.hidden) was = mid.scrollTop; }, { passive: true }); }
 
     /* ---- what he says ---- */
     var decks = {};
@@ -120,7 +139,7 @@
     var wide = [0, 0], off = 0, shouts = 0, met = false, keep = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
     try { met = !!localStorage.getItem('monk97:met'); } catch (e) {}
     function quiet() { clearTimeout(off); call.hidden = true; }
-    function shout(text, ms) { words.textContent = text; call.hidden = false; wide = [call.offsetWidth, call.offsetHeight]; follow(); if (call.animate && !calm()) call.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: 'cubic-bezier(0.215,0.61,0.355,1)' }); clearTimeout(off); off = setTimeout(quiet, ms); }
+    function shout(text, ms) { words.textContent = text; call.hidden = false; way(call); wide = [call.offsetWidth, call.offsetHeight]; follow(); if (call.animate && !calm()) call.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: 'cubic-bezier(0.215,0.61,0.355,1)' }); clearTimeout(off); off = setTimeout(quiet, ms); }
     /* in sight: not under the page on a phone, not scrolled away, and nobody is busy typing or playing */
     function seen() {
       if (document.hidden || running() || loading || !box.hidden || document.querySelector('dialog[open], .console.is-open')) return false;
@@ -148,7 +167,12 @@
     function running() { return !!(game && game.on); }
     function start(sure) {
       if (page !== 'home' || running() || loading) return;
-      if (calm() && sure !== true) return say({ text: L.calm, picks: [['yes', function () { start(true); }], ['no, thanks', function () { hush(); }]] });
+      if (calm() && sure !== true) {
+        if (who.him().small) mid.scrollTop = 0;
+        say({ text: L.calm, stay: true, picks: [['yes', function () { start(true); }], ['no, thanks', function () { hush(); }]] });
+        /* not at once: the Enter that typed "run" would press it */
+        return setTimeout(function () { var b = more.firstChild; if (b && !box.hidden) b.focus({ preventScroll: true }); }, 250);
+      }
       hush(false); quiet();
       var go = function () { loading = false; game = game || window.UptimeRun({ sky: who, say: say, hush: hush, lines: L, host: o.host, mid: mid, over: function (at) { btn.hidden = false; follow(); if (!at || !/^(INPUT|A)$/.test(at.tagName)) btn.focus({ preventScroll: true }); } }); btn.hidden = true; game.start(); };
       if (window.UptimeRun) return go();

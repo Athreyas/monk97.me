@@ -602,7 +602,7 @@
              seconds they've seen it before, and one that only rests there never bothers them */
           if (!kind && b.job !== 'away') {
             var qx = b.x - ptr.x, qy = b.y - ptr.y, q = Math.hypot(qx, qy) || 1;
-            if (q < 64 && clock - ptr.t < 0.25 && clock > (b.calm || 0)) { b.shy = clock + 0.9 + rnd(b.id + 21) * 0.7; b.calm = b.shy + 4 + rnd(b.id + 31); b.fx = qx / q; b.vy -= 190; b.vx += b.fx * 170; if (b.job === 'seat') b.y -= 8; }
+            if (q < 64 && clock - ptr.t < 0.25 && clock > (b.calm || 0)) { b.shy = clock + 0.9 + rnd(b.id + 21) * 0.7; b.calm = b.shy + 5.2 + rnd(b.id + 31) * 0.8; b.fx = qx / q; b.vy -= 190; b.vx += b.fx * 170; if (b.job === 'seat') b.y -= 8; }
           }
           b.vx += ax * dt; b.vy += ay * dt; b.x += b.vx * dt; b.y += b.vy * dt;
           if (b.job !== 'away' || b.x < W + 40) most = Math.max(most, Math.hypot(b.vx, b.vy));
@@ -1069,7 +1069,7 @@
     var lastTick = 0, nap = 0;
     function frame(now) {
       raf = 0; if (document.hidden || !W) return;                                    /* not measured yet: start() calls again */
-      var gap = Math.min((now - last) / 1000, 0.05), calm = still(), rest = calm && !own;
+      var gap = Math.max(0, Math.min((now - last) / 1000, 0.05)), calm = still(), rest = calm && !own;
       if (now - lastTick > 250) { lastTick = now; tick(); }
       if (tm !== tmTo) { tm = calm ? tmTo : tmTo > tm ? Math.min(tmTo, tm + gap / 0.7) : Math.max(tmTo, tm - gap / 0.7); tick(true); }
       look();

@@ -543,7 +543,7 @@
   /* the monk's round (lab-picture.js) replays each new report */
   var pictureBox = $('[data-picture]');
   var picture = pictureBox && window.LabPicture ? window.LabPicture(pictureBox) : null;
-  if (picture && window.Monk) window.Monk({ page: 'lab', who: picture, host: pictureBox, at: function (h) { return { x: h.x, y: h.y, from: 4, to: h.w - 4 }; } });
+  if (picture && window.Monk) window.Monk({ page: 'lab', who: picture, host: pictureBox, at: function (h) { return { x: h.x, y: h.y, free: h.free }; } });
 
   function render(d) {
     data = d;
