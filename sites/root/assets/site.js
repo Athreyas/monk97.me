@@ -2,7 +2,6 @@
  *
  * All of this is enhancement. With JS off every page is complete and every
  * link still works; the prompt, the theme button and the help are not shown.
- * The lab runs this same file (scripts/sync-shared.sh copies it).
  */
 (function () {
   'use strict';
@@ -29,34 +28,14 @@
   var remember = function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} };
   var recall = function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
 
-  /* The five pages, in the order of the tabs, the keys 1 to 5 and `ls`.
-   * Paths belong to monk97.me; the lab lives on its own address. */
+  /* The five pages, in the order of the tabs, the keys 1 to 5 and `ls`. */
   var PAGES = [
     ['home',     '/',          'the front page'],
     ['resume',   '/resume',    'the long version'],
-    ['lab',      'https://lab.monk97.me/', 'live service health'],
+    ['lab',      '/lab',       'live service health'],
     ['writing',  '/writing/',  'the home lab, rebuilt, as a series, and selected work'],
     ['projects', '/projects/', 'things built on the side']
   ];
-  var HOME = function () { return (window.__site && window.__site.home) || ''; };   /* another host, or this one */
-  var address = function (p) { return stay(/^https:/.test(p[1]) ? p[1] : HOME() + p[1]); };
-
-  /* A preview is two addresses too, named after its branch. Links between the
-   * site and the lab lead to the live ones, so on a preview they are turned to
-   * its other half. Anywhere else this does nothing. */
-  var preview = /^(.+)\.monk97-(?:root|lab)\.pages\.dev$/.exec(location.hostname);
-  if (preview && /^[0-9a-f]{8}$/.test(preview[1])) preview = null;      /* one upload, not a branch */
-  var stay = function (url) {
-    return !preview ? url : url.replace(/^https:\/\/(lab\.)?monk97\.me(?=\/|$)/, function (_, lab) {
-      return 'https://' + preview[1] + '.monk97-' + (lab ? 'lab' : 'root') + '.pages.dev';
-    });
-  };
-  if (preview) ['click', 'auxclick'].forEach(function (t) {
-    document.addEventListener(t, function (e) {
-      var a = e.target.closest && e.target.closest('a[href]');
-      if (a && stay(a.href) !== a.href) a.href = stay(a.href);
-    }, true);
-  });
 
   /* ── theme ─────────────────────────────────────────────────────── */
 
@@ -193,7 +172,7 @@
     source:   'https://github.com/Athreyas/monk97.me'
   };
   var norm = function (p) { return p.replace(/(index)?\.html$/, '').replace(/\/$/, '') || '/'; };
-  var isHere = function (path) { return !HOME() && norm(location.pathname) === norm(path); };
+  var isHere = function (path) { return norm(location.pathname) === norm(path); };
   /* 1 to 5 are the pages, as the keys are; work is part of writing now */
   var named = function (w) { return /^[1-5]$/.test(w) ? PAGES[w - 1][0] : w === 'work' ? 'writing' : w; };
   var page = function (name) {
@@ -204,7 +183,7 @@
     var p = page(name);
     if (isHere(p[1])) { toTop(); return print('you are looking at it.'); }
     print('opening ' + name + '…');
-    setTimeout(function () { location.href = address(p); }, 350);
+    setTimeout(function () { location.href = p[1]; }, 350);
   };
 
   var openLink = function (which) {
@@ -244,6 +223,8 @@
     cowsay:   'cowsay <words> — a cow says them. Load-bearing.',
     tree:     'tree — what is actually on this domain.',
     ping:     'ping — times a real round trip to this page.',
+    monk:     'monk — he says something. Clicking him does the same.',
+    run:      'run — the uptime run. Pagers come along the hill, he jumps, and the sky counts how long he stays up.',
     sudo:     'sudo — no.'
   };
 
@@ -280,7 +261,6 @@
       if (!arg || arg === '.') { toTop(); return print('→ top'); }
       var name = String(arg).toLowerCase().replace(/^[~\/.]+|\/+$/g, '') || 'home';
       name = named(name);
-      if (name === 'lab') return COMMANDS.lab();
       if (!page(name)) return print('cd: no page named ' + esc(arg) + '. try `ls`.');
       goTo(name);
     },
@@ -296,6 +276,7 @@
       var secs = Math.round((Date.now() - BOOTED) / 1000);
       var days = Math.floor((Date.now() - new Date('2026-01-01T00:00:00Z')) / 86400000);
       print('this tab: ' + secs + 's · this domain: ' + days + ' days, give or take');
+      print('  <span class="console__dim">`run` if you want to keep the monk\'s</span>');
     },
     neofetch: function () {
       print(
@@ -320,12 +301,7 @@
     github:   function () { openLink('github'); },
     linkedin: function () { openLink('linkedin'); },
     email:    function () { openLink('email'); },
-    lab: function () {
-      if (location.hostname.indexOf('lab.') === 0) return print('you are in it.');
-      print('opening lab.monk97.me\u2026');
-      print('  <span class="console__dim">live service health for the home lab.</span>');
-      setTimeout(function () { location.href = address(page('lab')); }, 350);
-    },
+    lab:      function () { goTo('lab'); },
 
     /* One place to change how the site behaves, rather than a command each. */
     settings: function (arg, all) {
@@ -423,9 +399,9 @@
     },
 
     tree: function () {
-      print('monk97.me\n' + PAGES.filter(function (p) { return p[0] !== 'lab'; }).map(function (p) {
-        return '├── ' + (p[1] + '            ').slice(0, 13) + p[2];
-      }).join('\n') + '\n└── lab.         live service health <span class="console__dim">(`lab`)</span>');
+      print('monk97.me\n' + PAGES.map(function (p, i) {
+        return (i < PAGES.length - 1 ? '├── ' : '└── ') + (p[1] + '            ').slice(0, 13) + p[2];
+      }).join('\n'));
     },
 
     ping: function () {
@@ -515,6 +491,17 @@
           done = true; clearTimeout(giveUp);
           print('weather: could not reach the sky.');
         });
+    },
+
+    /* he lives in monk.js, on the pages that show him. Anywhere else he's only a voice */
+    monk: function () {
+      if (!window.__monk) return print('monk: ' + FORTUNES[Math.floor(Math.random() * FORTUNES.length)]);
+      window.__monk.talk(function (text, link) { print('monk: ' + esc(text) + (link ? '<a href="' + esc(link[1]) + '">' + esc(link[0]) + '</a>' : '')); });
+    },
+    run: function () {
+      if (window.__monk && window.__monk.run) { print('keep him up. space jumps, esc ends it.'); closeConsole(); return window.__monk.run(); }
+      print('to the hill…');
+      setTimeout(function () { location.href = '/#run'; }, 350);
     },
 
     sudo:  function () { print('nice try.'); },
@@ -739,7 +726,7 @@
     if (k === 'h' || k === '?') { stop(); return toggleHelp(); }
     if (help && help.open) return;
     if (k === '/') { stop(); return openConsole(); }
-    if (k >= '1' && k <= '5') { location.href = address(PAGES[k - 1]); return; }
+    if (k >= '1' && k <= '5') { location.href = PAGES[k - 1][1]; return; }
 
     var smooth = calm() ? 'auto' : 'smooth', list = rows.length && wide.matches;
     if (k === 'g') { stop(); if (list) pick(0, true); return toTop(); }
@@ -752,7 +739,7 @@
     /* the lab adds its own: view, open or close all, look back */
     if (window.__labKeys && window.__labKeys(k)) return stop();
 
-    if (k === 'Escape') { if (here !== 'home') location.href = kind === 'piece' ? '/writing/' : address(PAGES[0]); return; }
+    if (k === 'Escape') { if (here !== 'home') location.href = kind === 'piece' ? '/writing/' : '/'; return; }
     var by = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 }[k];
     if (by && list) { stop(); return pick(at + by, true); }
     if ((k === 'j' || k === 'k') && spots().length) {

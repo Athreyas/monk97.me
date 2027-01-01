@@ -50,7 +50,7 @@
   /* across the ridge, out of sight, and back; inside, his feet are at (5.5, foot) */
   function roam(E, secs, foot, fn) {
     var G = E.G, b = E.b, x = E.x, from = G.s ? -30 : G.left - 70, to = E.W + 30, u = E.calm ? 0.5 : (E.t / secs) % 2, back = u > 1, px = E.calm ? G.mx : back ? to - (u - 1) * (to - from) : from + u * (to - from), py = Math.min(E.ground(px - 8), E.ground(px + 8));
-    x.save(); x.translate(px, py); x.scale(back ? -1 : 1, 1); x.translate(-E.mx - 5.5 * b, -E.my - foot * b); fn(); x.restore();
+    E.at(px, py - 12 * b); x.save(); x.translate(px, py); x.scale(back ? -1 : 1, 1); x.translate(-E.mx - 5.5 * b, -E.my - foot * b); fn(); x.restore();
   }
   /* a drawing on the near hill, in the landscape's own blocks: q across the scene, one letter per block */
   function put(E, q, art, pal, up, z) {
@@ -151,7 +151,7 @@
     kayak: function (E) {
       /* out on the water, his cushion and sandals left on the hill */
       E.B('v', 2, 12, 9, 1); E.B('n', 12, 12.3, 1.4, 0.7); E.B('n', 14, 12.3, 1.4, 0.7);
-      var G = E.G, x = E.x, z = Math.max(G.C * 0.85, E.b * 0.66), u = E.calm ? 0.4 : (E.t / 46) % 2, back = u > 1, k = back ? 2 - u : u, px = G.at(0.31 + 0.36 * E.ease(k)), py = G.wl + E.cam * 0.13 + G.C * 8 + (E.calm ? 0 : Math.sin(E.t * 1.6) * z * 0.3), w = E.calm ? 0.5 : Math.sin(E.t * 2.4), s = E.b;
+      var G = E.G, x = E.x, z = Math.max(G.C * 0.85, E.b * 0.66), u = E.calm ? 0.4 : (E.t / 46) % 2, back = u > 1, k = back ? 2 - u : u, px = G.at(0.31 + 0.36 * E.ease(k)), py = G.wl + E.cam * 0.13 + G.C * 8 + (E.calm ? 0 : Math.sin(E.t * 1.6) * z * 0.3), w = E.calm ? 0.5 : Math.sin(E.t * 2.4), s = E.b; E.at(px, py - 9 * z);
       var B = function (c, a, q, w, h) { dot(E, c, px + a * z * (back ? -1 : 1) - (back ? w * z : 0), py + q * z, w * z + 0.3, h * z + 0.3); };
       for (var i = 0; i < 4; i++) { var f = E.calm ? 0.4 : (E.t * 0.5 + i / 4) % 1; E.x.globalAlpha = 1; dot(E, E.blend(E.K.low, [255, 255, 255], 0.4), px + (back ? 1 : -1) * (8 + f * 9) * z - z, py + (1.2 + i % 2 * 0.9) * z, 3 * z, 0.5 * z, (1 - f) * 0.7); }
       B('t', -1.4, -7.4, 2.8, 3); B('n', -2.4, -8, 4.8, 0.8); B('n', -1.4, -8.8, 2.8, 0.9); B('p', -1.8, -4.4, 3.6, 4); B('y', -1.8, -4, 3.6, 2.2);

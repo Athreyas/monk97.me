@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rewrite the references to styles, scripts and icons in each site's HTML to
+"""Rewrite the references to styles, scripts and icons in the site's HTML to
 carry a short content hash (?v=abcd1234).
 
 Pages serves assets with max-age=14400, so a browser keeps a stylesheet for
@@ -11,7 +11,7 @@ idempotent.
 """
 import hashlib, pathlib, re, sys
 
-SITES = ['sites/root', 'sites/lab']
+SITES = ['sites/root']
 REF = re.compile(r'(?P<pre>(?:href|src)=")(?P<path>/(?:assets/[\w./-]+\.(?:css|js|svg|png)|favicon\.ico))(?:\?v=[0-9a-f]+)?(?P<post>")')
 
 changed = 0

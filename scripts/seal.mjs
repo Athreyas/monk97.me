@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const OUT = join(HERE, '..', 'sites', 'lab', 'assets', 'sealed.js');
+const OUT = join(HERE, '..', 'sites', 'root', 'assets', 'sealed.js');
 
 const MAGIC = 'ts:';                       // proves a correct decryption
 const door = process.argv[2] === '--door';
@@ -60,7 +60,7 @@ if (door) {
   const had = existsSync(file) ? readFileSync(file, 'utf8').match(/[0-9a-f]{20,}/g) || [] : [];
   const all = [...new Set([...had, cipher.toString('hex')])];
   writeFileSync(file, `window.__doors=${JSON.stringify(all)};\n`);
-  console.log(`sealed ${plain.length} bytes → ${file}, ${all.length} in all. Now run scripts/sync-shared.sh.`);
+  console.log(`sealed ${plain.length} bytes → ${file}, ${all.length} in all. Now run scripts/stamp-assets.py.`);
   process.exit(0);
 }
 
@@ -71,4 +71,4 @@ writeFileSync(OUT, `window.__sealed='${cipher.toString('hex')}';\n`);
 console.log(`sealed ${plain.length} bytes → ${OUT}`);
 console.log(`  command : ${command}`);
 console.log(`  target  : ${url}`);
-console.log(`\n  Type "/" on lab.monk97.me, then "${command}".`);
+console.log(`\n  Type "/" on monk97.me/lab, then "${command}".`);

@@ -84,8 +84,9 @@
     s.split('').forEach(function (ch, n) { FONT[ch].split(' ').forEach(function (row, y) { for (var i = 0; i < 5; i++) if (row[i] === '1') list.push({ gx: n * 6 + i - w / 2, gy: y - 3, colon: 0 }); }); });
     return list;
   }
-  function dots(h, m) {
-    var hh = String(TWELVE ? h % 12 || 12 : h), s = (TWELVE ? hh : ('0' + hh).slice(-2)) + ':' + ('0' + m).slice(-2), list = [], x = 0;
+  function dots(h, m) { var hh = String(TWELVE ? h % 12 || 12 : h); return figures((TWELVE ? hh : ('0' + hh).slice(-2)) + ':' + ('0' + m).slice(-2)); }
+  function figures(s) {
+    var list = [], x = 0;
     s.split('').forEach(function (ch) {
       if (ch === ':') { list.push([x, 2, 1], [x, 4, 1]); x += 2; return; }
       FONT[ch].split(' ').forEach(function (row, y) { for (var i = 0; i < 5; i++) if (row[i] === '1') list.push([x + i, y, 0]); });
@@ -129,7 +130,7 @@
     return own || (at !== 'traffic' && at !== 'trip' && m >= sunset - 55 && m < sunset + 8 ? 'photo' : at);
   }
   var SAYS = { sleep: 'asleep', meditate: 'meditating', workout: 'lifting weights', run: 'out for a run', traffic: 'stuck in traffic', desk: 'at the desk', walk: 'walking to lunch', eat: 'eating', nerd: 'nerding out',
-    cook: 'cooking', tv: 'watching TV', book: 'reading', phone: 'scrolling', lazy: 'lazing about', photo: 'taking photos', write: 'writing', build: 'building something' };
+    cook: 'cooking', tv: 'watching TV', book: 'reading', phone: 'scrolling', lazy: 'lazing about', photo: 'taking photos', write: 'writing', build: 'building something', race: 'keeping his uptime' };
   var says = function (k) { return SAYS[k] || (window.SkyDays && window.SkyDays.SAYS[k]) || k; };
   /* poses, one letter per block: t skin, p robe, s steel, n wood, b blue, w white, k dark */
   var POSE = {
@@ -180,6 +181,11 @@
     var layer = function (n) { var c = document.createElement('canvas'); c.className = 'sky__' + n; stage.appendChild(c); return { c: c, x: c.getContext('2d') }; };
     (opt.act ? ['sky', 'far', 'h3', 'near', 'live'] : ['sky', 'air', 'far', 'h3', 'mist', 'near', 'live']).forEach(function (n) { L[n] = layer(n); });
     var picked = { i: 0, c: null, since: -9 };
+    /* run.js drives him for a while: what it draws instead. And where he is, for whoever wants to talk to him */
+    var own = null, him = { x: 0, y: 0 };
+    /* now and then he turns around and waves: since when, and which part is being drawn (1 only his things, 2 only him).
+       Whoever is on the move, or has his hands full, doesn't */
+    var waved = -99, WAVE = 2.7, part = 0, SITS = /^(meditate|eat|book|tv|write|camp|sleep|phone|lazy)$/, WAVES = /^(meditate|eat|book|tv|write|camp|sleep|phone|lazy|desk|nerd|cook|build|photo|workout)$/;
     stage.setAttribute('role', 'img');
     for (var i = 0; i < BIRDS; i++) {
       birds.push({ x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, dot: null, job: 'away', wait: 0, id: i, a: 1 });
@@ -613,14 +619,14 @@
     }
     /* what sky-days.js draws with */
     function kit(x, mx, my, b, lift, t, C2, B) {
-      return { x: x, mx: mx, my: my, b: b, lift: lift, t: t, C2: C2, B: B, G: G, K: K, W: W, H: H, NEAR: NEAR, cam: cam, up: up, tm: tm, night: night, calm: still(), blend: blend, css: css, rnd: rnd, ease: ease, clamp: clamp, mix: mix,
+      return { x: x, mx: mx, my: my, b: b, lift: lift, t: t, C2: C2, B: B, G: G, K: K, W: W, H: H, NEAR: NEAR, cam: cam, up: up, tm: tm, night: night, calm: still(), at: function (px, py) { him.x = px; him.y = py; }, blend: blend, css: css, rnd: rnd, ease: ease, clamp: clamp, mix: mix,
         ground: function (px) { return G.near[clamp(Math.round(px / C), 0, G.cols - 1)] + cam * NEAR; } };
     }
     /* he, and what he is up to */
     function monk(what, x, mx, my, b, lift, t, bar) {
       var calm = still(), dark = tm > 0.5, i, j, k, C2 = tints();
       C2.d = blend(C2.p, K.near, 0.28);
-      var B = function (c, a, q, w, h, up) { x.fillStyle = css(typeof c === 'string' ? C2[c] : c); x.fillRect(mx + a * b, my + q * b + (up ? lift : 0), w * b + 0.3, h * b + 0.3); };
+      var B = function (c, a, q, w, h, up) { if (part && (part === 1) === (c === 't' || c === 'p' || c === 'd')) return; x.fillStyle = css(typeof c === 'string' ? C2[c] : c); x.fillRect(mx + a * b, my + q * b + (up ? lift : 0), w * b + 0.3, h * b + 0.3); };
       var pose = function (g, a, q) { g.forEach(function (row, y) { for (var i = 0; i < row.length; i++) if (row[i] !== '.') B(row[i], a + i, q + y, 1, 1); }); };
       var seated = function () { B('v', 2, 12, 9, 1); bar(MONK_R, C2.p); bar(MONK_T, C2.t); };
       var steam = function (a, q, n, c) { for (var i = 0; i < n; i++) { var k = calm ? (i + 1) / (n + 1) : (t * 0.35 + i / n) % 1; x.globalAlpha = Math.sin(Math.PI * k) * 0.7; B(c || (dark ? K.ink : [255, 255, 255]), a + Math.sin(k * 6 + i * 2) * 0.8, q - k * 4.6, 0.8, 0.8); } x.globalAlpha = 1; };
@@ -634,6 +640,15 @@
       var ground = function (px) { return G.near[clamp(Math.round(px / C), 0, G.cols - 1)] + cam * NEAR; };
 
       var X = window.SkyDays, E = kit(x, mx, my, b, lift, t, C2, B); E.pose = pose; E.POSE = POSE; E.seated = seated; E.steam = steam; E.glow = glow; E.bar = bar;
+      if (own) { own.draw(E); return; }
+      if (what === 'wave') {
+        /* facing you, one hand up */
+        var wag = Math.sin((clock - waved) * 11) * 0.7, face = dark ? 'k' : 'w', low = 0;
+        if (SITS.test(doing)) { bar(MONK_R, C2.p); bar(MONK_T, C2.t); low = lift / b; } else pose(POSE.stand, 1, 0);
+        B('p', 9.6, 3 + low, 1.7, 3); B('p', 10.2 + wag * 0.3, 1.6 + low, 1.4, 2); B('t', 10 + wag, -0.2 + low, 1.8, 1.9);
+        var wink = (clock - waved) % 1.9 > 1.75 ? 0.25 : 0.9; B(face, 5.1, 1.2 + low + (0.9 - wink) / 2, 0.7, wink); B(face, 7.2, 1.2 + low + (0.9 - wink) / 2, 0.7, wink); B('r', 4.4, 2.3 + low, 0.7, 0.45); B('r', 7.9, 2.3 + low, 0.7, 0.45);
+        return;
+      }
       if (X && X.act[what]) { X.act[what](E); return; }
       if (what === 'meditate') {
         lamp(); seated();
@@ -645,6 +660,7 @@
         lamp(); B('v', -1, 12, 16, 1); var br = calm ? 0 : -0.25 * (1 - Math.cos(2 * Math.PI * t / 7));
         B(dark ? [166, 173, 200] : [233, 235, 243], -0.8, 10.4, 4.6, 1.6); B('t', 0.3, 7.4, 2.6, 3.6); B('t', -0.2, 7.9, 3.6, 2.6);
         B('p', 3.2, 9, 11, 3); B('p', 4.5, 8.2 + br, 7.5, 1.2 - br); B('d', 3.2, 11, 11, 1);
+        if (part) return;
         if (what === 'sleep') for (i = 0; i < 3; i++) {
           k = calm ? (i + 1) / 4 : (t / 5 + i / 3) % 1; x.globalAlpha = Math.sin(Math.PI * k) * 0.9; var z = 0.42 + k * 0.3, zx = 3 + k * 4, zy = 6.4 - k * 9;
           B(K.ink, zx, zy, 4 * z, z); B(K.ink, zx + 2 * z, zy + z, z, z); B(K.ink, zx + z, zy + 2 * z, z, z); B(K.ink, zx, zy + 3 * z, 4 * z, z); x.globalAlpha = 1;
@@ -660,14 +676,14 @@
       } else if (what === 'run') {
         /* along the ridge, out of sight, and back */
         var from = G.s ? -20 : G.left - 60, to = W + 20, lap = (to - from) / (G.s ? 62 : 92), u = calm ? 0.5 : (t % (lap * 2)) / lap, back = u > 1, rx = calm ? G.mx : back ? to - (u - 1) * (to - from) : from + u * (to - from), ry = Math.min(ground(rx - 6), ground(rx + 6));
-        x.save(); x.translate(rx, ry); x.scale(back ? -1 : 1, 1); x.translate(-mx - 5.5 * b, -my - 12 * b);
+        E.at(rx, ry - 12 * b); x.save(); x.translate(rx, ry); x.scale(back ? -1 : 1, 1); x.translate(-mx - 5.5 * b, -my - 12 * b);
         i = calm ? 1 : Math.floor(t * 9) % 4; pose(POSE.run[i], 0, i % 2 ? -0.5 : 0);
         if (!calm) for (j = 0; j < 3; j++) { k = (t * 2.4 + j / 3) % 1; x.globalAlpha = (1 - k) * 0.5; B(blend(K.near, K.low, 0.5), -1 - k * 4, 11.4 - k * 1.6, 1 - k * 0.4, 1 - k * 0.4); } x.globalAlpha = 1;
         x.restore();
       } else if (what === 'walk') {
         /* off for food and back again */
         var wide = Math.min(G.w * 0.2, 130), w4 = calm ? 0 : t * 0.22, side = Math.sin(w4) * wide, dir = Math.cos(w4) < 0 ? -1 : 1, ox = G.mx + side, oy = Math.min(ground(ox - 6), ground(ox + 6));
-        x.save(); x.translate(ox, oy); x.scale(dir, 1); x.translate(-mx - 5.5 * b, -my - 12 * b);
+        E.at(ox, oy - 12 * b); x.save(); x.translate(ox, oy); x.scale(dir, 1); x.translate(-mx - 5.5 * b, -my - 12 * b);
         pose(POSE.walk[calm ? 0 : Math.floor(t * 3.4) % 2], 0, 0); B('n', 8, 8.4, 3.4, 3); B('w', 8.6, 7.6, 2, 1); steam(9.4, 7, 2); x.restore();
       } else if (what === 'desk') {
         /* from behind: two screens, the chair, and the back of his head */
@@ -908,17 +924,26 @@
 
       /* the monk and his cushion, on top of the near hill */
       var bx = G.px, mx = Math.round(G.mx - 6.5 * bx), my = Math.round((G.gy + cam * NEAR - 13 * bx)), lift = calm ? 0 : -0.45 * (1 - Math.cos(2 * Math.PI * t / 7)) * bx;
-      var bar = function (list, c) { x.fillStyle = css(c); list.forEach(function (q) { x.fillRect(mx + q[0] * bx, my + q[1] * bx + lift, q[2] * bx, bx + 0.4); }); };
+      var bar = function (list, c) { if (part === 1) return; x.fillStyle = css(c); list.forEach(function (q) { x.fillRect(mx + q[0] * bx, my + q[1] * bx + lift, q[2] * bx, bx + 0.4); }); };
       var X = window.SkyDays, F = X && fest && !opt.act ? X.FEST[fest] : null, C2 = F ? tints() : null, E = F ? kit(x, mx, my, bx, lift, t, C2, function (c, a, q, w, h, up) { x.fillStyle = css(typeof c === 'string' ? C2[c] : c); x.fillRect(mx + a * bx, my + q * bx + (up ? lift : 0), w * bx + 0.3, h * bx + 0.3); }) : null;
       if (!opt.act) behind(x, t, calm);
       if (F && F.back) F.back(E);
-      if (F && F.front && doing !== 'traffic' && doing !== 'trip') F.front(E);
-      if (my < H + 40) {
+      if (F && F.front && !own && doing !== 'traffic' && doing !== 'trip') F.front(E);
+      him.x = G.mx; him.y = my;
+      if (own) monk('', x, mx, my, bx, lift, t, bar);
+      else if (my < H + 40) {
         /* from one thing to the next he ducks down and comes up again */
         var turn = calm || !was ? 1 : clamp((clock - since) / 0.7), who = turn < 0.5 ? was : doing, tall = turn >= 1 ? 1 : ease(Math.abs(turn - 0.5) * 2), foot = my + 13 * bx;
         x.save(); if (tall < 1) { x.translate(0, foot); x.scale(1, Math.max(0.02, tall)); x.translate(0, -foot); }
         if (gale > 0.1 && !/^(traffic|trip|run|sleep|phone|lazy)$/.test(who)) { x.translate(0, foot); x.transform(1, 0, -gale * (0.15 + (calm ? 0 : 0.035 * Math.sin(t * 4.3) + 0.02 * Math.sin(t * 9))), 1, 0, 0); x.translate(0, -foot); }
-        monk(who, x, mx, my, bx, lift, t, bar);
+        var w = clock - waved;
+        if (calm || turn < 1 || w >= WAVE || !WAVES.test(who)) monk(who, x, mx, my, bx, lift, t, bar);
+        else {
+          /* he turns on the spot: thin, then wide again with his face to you. What he was busy with stays where it is */
+          var k = Math.min(w, WAVE - w) / 0.15, things = function () { if (who === 'photo' || who === 'workout') return; part = 1; monk(who, x, mx, my, bx, lift, t, bar); part = 0; };
+          var body = function () { var cx = mx + 6.5 * bx; x.save(); x.translate(cx, 0); x.scale(Math.max(0.06, Math.abs(1 - Math.min(k, 2))), 1); x.translate(-cx, 0); if (k < 1) { part = 2; monk(who, x, mx, my, bx, lift, t, bar); part = 0; } else monk('wave', x, mx, my, bx, lift, t, bar); x.restore(); };
+          if (who === 'desk') { things(); body(); } else { body(); things(); }
+        }
         x.restore();
       }
       if (opt.act) return;
@@ -1020,14 +1045,14 @@
     function tick(force) {
       var d = given === null ? new Date() : (function () { var n = new Date(); n.setHours(0, 0, 0, 0); n.setMinutes(Math.floor(given)); return n; })();
       var m = given === null ? d.getHours() * 60 + d.getMinutes() : clamp(given, 0, 1439.99), shown = Math.floor(m / step) * step;
-      sun_ = sun(d); fest = festSet !== undefined ? festSet : window.SkyDays ? window.SkyDays.fest(d, india) : null; var now2 = Array.isArray(opt.act) ? opt.act[Math.floor(clock / 9) % opt.act.length] : opt.act || plan(m, d);
+      sun_ = sun(d); fest = festSet !== undefined ? festSet : window.SkyDays ? window.SkyDays.fest(d, india) : null; var now2 = Array.isArray(opt.act) ? opt.act[Math.floor(clock / 9) % opt.act.length] : own ? 'race' : opt.act || plan(m, d);
       if (now2 !== doing) { was = doing; doing = now2; since = clock; busy = clock + 1.2; dirty = true; if (opt.doing) opt.doing(doing, says(doing)); }
       if (opt.fest && api.hi !== fest) { api.hi = fest; opt.fest(fest, fest && window.SkyDays.FEST[fest].hi); }
       var is = m >= sun_.rise && m < sun_.set; if (opt.day && api.day !== is) { api.day = is; opt.day(is); }
       var k = shown + '|' + place + wx + fest + W + '|' + H; if (!force && k === key && drawn === m) return;
       var other = k !== key; key = k; drawn = m; paint(d, m);
       if (opt.act) { stage.setAttribute('aria-label', 'The monk is ' + says(doing) + '.'); dirty = true; return; }
-      if (other || (night > 0 && night < 1)) {
+      if (!own && (other || (night > 0 && night < 1))) {
         D = dots(Math.floor(shown / 60), shown % 60);
         /* the first minute of a new year belongs to the year */
         if (fest === 'newyear' && shown === 0) D = word(String(d.getMonth() ? d.getFullYear() + 1 : d.getFullYear()));
@@ -1044,19 +1069,20 @@
     var lastTick = 0, nap = 0;
     function frame(now) {
       raf = 0; if (document.hidden || !W) return;                                    /* not measured yet: start() calls again */
-      var gap = Math.min((now - last) / 1000, 0.05), calm = still();
+      var gap = Math.min((now - last) / 1000, 0.05), calm = still(), rest = calm && !own;
       if (now - lastTick > 250) { lastTick = now; tick(); }
       if (tm !== tmTo) { tm = calm ? tmTo : tmTo > tm ? Math.min(tmTo, tm + gap / 0.7) : Math.max(tmTo, tm - gap / 0.7); tick(true); }
       look();
       /* sixty a second while something travels, thirty while it only breathes */
-      if (calm ? dirty : clock < busy || now - last > 30) {
-        clock += calm ? 0 : gap; last = now;
+      if (rest ? dirty : own || clock < busy || now - last > 30) {
+        clock += rest ? 0 : gap; last = now;
         if (!calm) { blown = (blown + gap * (AIR[wx][3] + gale * gale * 95)) % 1e6; spin += gap * (0.35 + gale * 6.5); }
         var v = 0, n = Math.max(1, Math.ceil(gap / 0.017)); for (var i = 0; i < n; i++) v = move(gap / n);
         if (v > 30) busy = clock + 0.4;
-        draw(); dirty = false;
+        if (own) own.step(gap);
+        draw(); dirty = false; if (api.each) api.each();
       }
-      if (!calm) return wake();
+      if (!rest || own) return wake();
       clearTimeout(nap); nap = setTimeout(wake, 200);                                                       /* standing still: only the minute is watched */
     }
     function wake() { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); }
@@ -1069,8 +1095,8 @@
     }
     var again; new ResizeObserver(function () { clearTimeout(again); again = setTimeout(function () { var first = !K; if (first) return start(); if (measure()) { key = ''; tick(true); dirty = true; wake(); } }, K ? 90 : 0); }).observe(stage);
     if (mid) mid.addEventListener('scroll', function () { if (!still()) return; look(); dirty = true; wake(); }, { passive: true });
-    window.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { var b = stage.getBoundingClientRect(); ptr.x = e.clientX - b.left; ptr.y = e.clientY - b.top; ptr.t = clock; } }, { passive: true });
-    window.addEventListener('pointerdown', function (e) { var b = stage.getBoundingClientRect(); ptr.x = e.clientX - b.left; ptr.y = e.clientY - b.top; ptr.t = clock; if (e.pointerType !== 'mouse') setTimeout(function () { ptr.x = -999; }, 350); }, { passive: true });
+    window.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && !own) { var b = stage.getBoundingClientRect(); ptr.x = e.clientX - b.left; ptr.y = e.clientY - b.top; ptr.t = clock; } }, { passive: true });
+    window.addEventListener('pointerdown', function (e) { if (own) return; var b = stage.getBoundingClientRect(); ptr.x = e.clientX - b.left; ptr.y = e.clientY - b.top; ptr.t = clock; if (e.pointerType !== 'mouse') setTimeout(function () { ptr.x = -999; }, 350); }, { passive: true });
     root.addEventListener('pointerleave', function () { ptr.x = -999; });
     document.addEventListener('visibilitychange', function () { last = performance.now(); wake(); });
     os.addEventListener && os.addEventListener('change', function () { dirty = true; wake(); });
@@ -1096,6 +1122,16 @@
       sun: function () { return sun(new Date()); },
       /* writing and projects: which one the visitor is on, and its color */
       pick: function (i, c) { if (picked.i === i && picked.c === c) return; picked = { i: i, c: c, since: clock }; busy = clock + 1; dirty = true; wake(); },
+      /* for monk.js: where he is (his middle and the top of his head), what he's doing, and the room around him */
+      him: function () { return !K ? null : { x: him.x, y: him.y, b: G.px, w: W, h: H, left: G.left, top: G.top, bottom: G.bottom, small: G.s, doing: doing, says: says(doing), weather: wx, wind: gale, night: night, fest: fest, pick: picked.i }; },
+      each: null,
+      /* true if he can just now */
+      wave: function () { if (own || !K || still() || clock - waved < WAVE || !WAVES.test(doing) || clock - since < 1) return false; waved = clock; busy = clock + WAVE + 0.3; dirty = true; wake(); return true; },
+      /* for run.js: draw(E) and step(seconds) in his place, until it's given null */
+      own: function (o) { own = o; lastTick = 0; key = ''; if (K) tick(true); dirty = true; busy = clock + 2; last = performance.now(); wake(); },
+      /* other numbers for the birds or the stars to hold */
+      spell: function (s, words) { if (!own) return; D = figures(s); deal(); if (words) stage.setAttribute('aria-label', words); },
+      scatter: function () { if (!still()) birds.forEach(function (b) { if (b.job === 'away') return; b.shy = clock + 0.5 + rnd(b.id) * 0.5; b.fx = b.id % 2 ? 1 : -1; b.vx += b.fx * 220; b.vy -= 200; }); },
       _: { frame: frame, L: L, get K() { return K; }, get G() { return G; }, start: start, get night() { return night; }, get cam() { return cam; }, get birds() { return birds; }, ptr: ptr, get clock() { return clock; } }
     };
     return api;

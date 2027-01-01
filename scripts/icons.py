@@ -7,7 +7,7 @@ screen, so this writes, for both sites:
 
   favicon.ico                  16, 32 and 48 px, also asked for without a link
   assets/apple-touch-icon.png  180 px, full square: the phone rounds it itself
-  assets/favicon.svg           the drawing, copied to the lab
+  assets/favicon.svg           the drawing, copied for lab.monk97.me
 
 and the first two again in deploy/names/icons, for resume, writing and
 projects.monk97.me. Those names have no page that could link to an icon, so

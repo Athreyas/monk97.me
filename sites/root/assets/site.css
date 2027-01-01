@@ -1,8 +1,7 @@
-/* monk97.me and lab.monk97.me: one frame, one set of colors.
+/* monk97.me: one frame, one set of colors.
  *
  * It looks like a terminal that keeps its top and
- * bottom in place and scrolls only the middle. This file belongs to sites/root;
- * scripts/sync-shared.sh copies it to the lab, which adds lab.css for its own parts.
+ * bottom in place and scrolls only the middle. lab.css adds the parts only the lab has.
  *
  * Nothing here may need an inline style: the security policy in _headers refuses them.
  */
@@ -1505,6 +1504,177 @@ figcaption {
 .lost .name {
   --c: var(--red);
   font-size: 2rem;
+}
+
+/* ---- the monk: a button that follows him, what he says, and the uptime run (monk.js, run.js) ---- */
+.him {
+  position: absolute;
+  z-index: 2;
+  pointer-events: auto;
+  border-radius: var(--radius-card);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.bubble {
+  --line: var(--text);
+  position: absolute;
+  z-index: 3;
+  width: max-content;
+  max-width: min(36ch, calc(100vw - 20px));
+  padding: 0.5rem 1.4ch 0.55rem;
+  pointer-events: auto;
+  background: var(--panel);
+  color: var(--text);
+  line-height: 1.45;
+  /* a frame of blocks, with its corners missing */
+  box-shadow:
+    0 -3px 0 var(--line),
+    0 3px 0 var(--line),
+    -3px 0 0 var(--line),
+    3px 0 0 var(--line);
+}
+.bubble__p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.bubble__p a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.bubble__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1ch;
+  margin-top: 0.5rem;
+}
+.bubble__pick {
+  padding: 0.1rem 1.1ch;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-control);
+}
+.bubble__pick:hover {
+  border-color: var(--lav);
+  color: var(--lav);
+}
+.bubble__tail {
+  position: absolute;
+  top: 100%;
+  width: 24px;
+  height: 12px;
+  background: var(--line);
+  clip-path: polygon(0 0, 100% 0, 100% 3px, 21px 3px, 21px 6px, 18px 6px, 18px 9px, 15px 9px, 15px 12px, 9px 12px, 9px 9px, 6px 9px, 6px 6px, 3px 6px, 3px 3px, 0 3px);
+}
+.bubble__tail::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--panel);
+  clip-path: polygon(6px 0, 18px 0, 18px 3px, 15px 3px, 15px 6px, 12px 6px, 12px 6px, 9px 6px, 9px 3px, 6px 3px);
+}
+/* his hey: small, and clicking it is clicking him */
+.bubble--call {
+  padding: 0.2rem 1.2ch 0.25rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bubble--side {
+  max-width: 30ch;
+}
+.bubble--side .bubble__tail {
+  display: none;
+}
+.run {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2.5ch;
+  height: 2.9rem;
+  padding-inline: 2ch;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  border-block: 1px solid var(--rule);
+  color: var(--sub);
+  white-space: nowrap;
+}
+.run b {
+  color: var(--yellow);
+  font-weight: 400;
+}
+.run__how {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.run button {
+  margin-left: auto;
+  padding: 0.15rem 1.2ch;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-control);
+  color: var(--text);
+}
+.run button:hover {
+  border-color: var(--lav);
+}
+#mid.is-run {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@media (hover: hover) {
+  /* pointing at him: he notices */
+  .him::after {
+    content: "…";
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    padding: 0 1ch;
+    transform: translateX(-50%);
+    background: var(--panel);
+    color: var(--text);
+    border-radius: var(--radius-chip);
+    opacity: 0;
+    transition: opacity var(--time-fade);
+  }
+  .him:hover::after {
+    opacity: 1;
+  }
+  .him:has(~ .bubble:not([hidden]))::after {
+    opacity: 0;
+  }
+}
+@media (max-width: 899px) {
+  /* on a phone the page is a sheet that slides over him, so his button goes under it too */
+  .him {
+    z-index: 0;
+  }
+  .js .page.home,
+  .ground .page {
+    position: relative;
+    z-index: 1;
+  }
+  .three .him {
+    z-index: 2;
+  }
+  .bubble__pick,
+  .run button {
+    min-height: 36px;
+    padding-inline: 1.6ch;
+  }
+  .run {
+    gap: 1.6ch;
+    height: 3.4rem;
+  }
+  .bubble--side {
+    max-width: min(24ch, calc(100vw - 150px));
+  }
+}
+@media print {
+  .him,
+  .bubble,
+  .run {
+    display: none;
+  }
 }
 
 /* ---- bottom ---- */

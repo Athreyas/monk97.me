@@ -7,9 +7,8 @@
  * data-theme before the first paint or the page flashes the wrong
  * colours on load. It is small enough that blocking costs nothing.
  *
- * The site and the lab are two addresses, and localStorage belongs to one, so
- * a choice made on either used to stay there. It is a cookie on monk97.me now,
- * read by both. Nothing is stored until someone picks light or dark.
+ * The choice is a cookie on monk97.me, so every name under it can read it.
+ * Nothing is stored until someone picks light or dark.
  */
 (function () {
   var KEY = 'monk97-theme';

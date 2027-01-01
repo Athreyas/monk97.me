@@ -37,10 +37,10 @@ global.addEventListener = ()=>{};
 global.setInterval = ()=>0;
 global.window = global;
 global.location = { hash: '' };
-const feed = JSON.parse(fs.readFileSync('sites/lab/status.json','utf8'));
+const feed = JSON.parse(fs.readFileSync('sites/root/assets/status.json','utf8'));
 global.fetch = async () => ({ ok:true, json: async()=>feed });
 
-eval(fs.readFileSync('sites/lab/assets/status.js','utf8'));
+eval(fs.readFileSync('sites/root/assets/status.js','utf8'));
 
 function countNodes(n){ return 1 + n.children.reduce((a,c)=>a+countNodes(c),0); }
 await new Promise(r=>setTimeout(r,60));

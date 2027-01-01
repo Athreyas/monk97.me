@@ -1,9 +1,8 @@
-/* lab.monk97.me — what this page adds to the shared prompt.
+/* what the lab page adds to the prompt.
  *
  * The prompt itself (open on "/", help, man, history, tab, every common
- * command) is site.js, the same file the root site runs. This file only
- * registers the lab's extras: the layout switch, a couple of overrides,
- * and the one thing that is deliberately not documented — the prompt will
+ * command) is site.js, as on every page. This file only registers the
+ * lab's extras: the layout switch, and the one thing that is deliberately not documented — the prompt will
  * unseal a destination if you type the right word into it. See
  * scripts/seal.mjs for what that is and, more importantly, what it isn't.
  */
@@ -12,9 +11,6 @@
 
   var $ = function (s) { return document.querySelector(s); };
   var state = $('.waiting');
-
-  /* tells the shared engine where "home" is from here */
-  window.__site = { name: 'lab', home: 'https://monk97.me' };
 
   /* ── unsealing ─────────────────────────────────────────────────── */
 
@@ -122,20 +118,6 @@
       api.print('view=' + V.get());
     },
 
-    /* here, `ls` lists the ways to look at the page rather than sections */
-    ls: function (arg, rest, api) {
-      var V = VIEWS();
-      api.print(V ? V.all.map(function (v) { return v === V.get() ? v + '*' : v; }).join('  ')
-                  : '(nothing here)');
-      api.print('  <span class="console__dim">`view &lt;name&gt;` to switch · * is current</span>');
-    },
-
-    tree: function (arg, rest, api) {
-      api.print('lab.monk97.me\n' +
-                '├── /            this page — live service health\n' +
-                '└── monk97.me    <span class="console__dim">the way back (`home`)</span>');
-    },
-
     /* Anything unrecognised gets tried against the seal before it is
      * refused, so a wrong guess and a wrong command look identical. */
     __fallback: function (word, api) {
@@ -151,9 +133,7 @@
     },
 
     __man: {
-      view: 'view [rows|terminal|table|cards] — how the health data is laid out. No argument cycles.',
-      ls:   'ls — the available layouts; the current one is starred.',
-      tree: 'tree — there is not much of one.'
+      view: 'view [rows|terminal|table|cards] — how the health data is laid out. No argument cycles.'
     }
   };
 

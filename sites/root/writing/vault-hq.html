@@ -18,9 +18,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=ba2ddc79">
+<link rel="stylesheet" href="/assets/site.css?v=f4b16835">
 
-<script src="/assets/theme.js?v=b1db5b51"></script>
+<script src="/assets/theme.js?v=3619a9e7"></script>
 </head>
 
 <body data-page="vault-hq" data-tab="writing" data-kind="piece">
@@ -34,7 +34,7 @@
   <div class="bar"><nav class="tabs" aria-label="Pages">
     <a href="/" aria-keyshortcuts="1">home <span class="key" aria-hidden="true">[1]</span></a>
     <a href="/resume" aria-keyshortcuts="2">résumé <span class="key" aria-hidden="true">[2]</span></a>
-    <a href="https://lab.monk97.me/" aria-keyshortcuts="3">lab <span class="key" aria-hidden="true">[3]</span></a>
+    <a href="/lab" aria-keyshortcuts="3">lab <span class="key" aria-hidden="true">[3]</span></a>
     <a href="/writing/" aria-current="true" aria-keyshortcuts="4">writing <span class="key" aria-hidden="true">[4]</span></a>
     <a href="/projects/" aria-keyshortcuts="5">projects <span class="key" aria-hidden="true">[5]</span></a>
   </nav><div class="sub-nav"><a href="/writing/with-claude" aria-keyshortcuts="ArrowRight" title="Building the lab with an agent in the loop">with-claude <span class="key" aria-hidden="true">[→]</span><span class="arrow"> ›</span></a></div></div>
@@ -134,7 +134,7 @@ AGENTS.md        <span class="c"># the contract every writer reads first</span><
 <ul>
 <li><strong>Claude Code hooks.</strong> When a session ends or its context is compacted, a digest of the session goes into <code>00-Inbox/</code>, with a short summary written by a model, and a line goes into the day's agent log. Only prompts added since the last capture are written, so running it again never duplicates anything.</li>
 <li><strong>A two-way Taskwarrior sync.</strong> Checkboxes in notes are the tasks, and Taskwarrior is the fast way to work through them. Each synced checkbox carries an id (<code>🆔 a1b2c3</code>) that matches a field on the Taskwarrior task. Conflicts are resolved three ways against the last synced snapshot. A field changed on one side wins. Changed on both sides, the vault wins. A Taskwarrior hook runs the sync after every change, so a task finished in the terminal is ticked in its note within seconds.</li>
-<li><strong>Daily metrics.</strong> A script writes numbers into the frontmatter of each daily note: vault and task counts, the lab's health (read from this site's public <a href="https://lab.monk97.me/">status feed</a>), and photo-sorting progress on the NAS. The collectors are deterministic, with no model involved, so one note is one row of a time series and one property is one column.</li>
+<li><strong>Daily metrics.</strong> A script writes numbers into the frontmatter of each daily note: vault and task counts, the lab's health (read from this site's public <a href="/lab">status feed</a>), and photo-sorting progress on the NAS. The collectors are deterministic, with no model involved, so one note is one row of a time series and one property is one column.</li>
 <li><strong>A launchd tick</strong> every 5 minutes runs the task sync, and runs the metrics when the last run is over 55 minutes old. macOS privacy controls refuse bare launchd jobs a listing of iCloud Drive, so the tick runs inside a small helper app that holds the needed permission, and everything it starts inherits it.</li>
 </ul>
 <p>
@@ -418,6 +418,6 @@ Show me the draft and a list of folders you were unsure about. Write nothing unt
 <!-- /frame:end -->
 
 <script src="/assets/doors.js?v=b94fe3ae" defer></script>
-<script src="/assets/site.js?v=cf54050c" defer></script>
+<script src="/assets/site.js?v=ee5f80b1" defer></script>
 </body>
 </html>

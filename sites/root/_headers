@@ -10,6 +10,14 @@
 /assets/*
   Cache-Control: public, max-age=3600, must-revalidate
 
+# the lab: kept out of search, and its prompt may ask a private page whether it can be reached
+/lab
+  ! Content-Security-Policy
+  ! Referrer-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://get.geojs.io https://api.open-meteo.com https://*.monk97.me; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+
 # the résumé PDF: browsers' built-in viewers can render blank under the
 # site-wide default-src 'none' and frame-ancestors 'none'. It is a static
 # file with no scripts, so it gets neither.

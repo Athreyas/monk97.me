@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate sites/lab/status.json — the design fixture and schema reference.
+"""Generate sites/root/assets/status.json — the design fixture and schema reference.
 
 This is the exact shape the collector must emit. Note what is absent:
 no hostname, no IP, no port, no version, no monitor name from Kuma.
@@ -106,7 +106,7 @@ doc = {
     ],
 }
 
-with open("sites/lab/status.json", "w") as f:
+with open("sites/root/assets/status.json", "w") as f:
     json.dump(doc, f, separators=(",", ":"))   # generated feed, not hand-read
     f.write("\n")
 print(f"{total_svcs} services / {len(cats)} categories / {WINDOW} beats each")

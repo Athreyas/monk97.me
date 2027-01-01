@@ -6,7 +6,6 @@
 # locally even when they are correct. This closes that gap.
 #
 #   ./scripts/serve.sh           # root site on :8080
-#   ./scripts/serve.sh lab  8081 # public lab dead end
 #   ./scripts/serve.sh dash 8082 # internal dashboard (never deploy this one)
 
 set -euo pipefail

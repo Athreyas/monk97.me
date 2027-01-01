@@ -61,6 +61,5 @@ def check(site_dir, *css_names):
              else f" ({len(cls)} checked)"))
 
 print("css sanity")
-check('sites/lab', 'site.css', 'lab.css')
-check('sites/root', 'site.css', 'sezit.css', 'sky.css', 'land.css')
+check('sites/root', 'site.css', 'sezit.css', 'sky.css', 'land.css', 'lab.css')
 sys.exit(FAIL)
