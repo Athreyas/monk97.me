@@ -1,8 +1,8 @@
 /* reach.js: a short message from any page, straight to the inbox. site.js fetches it the first time somebody asks.
  *
  * While you write, a small letter in the corner fills up with your words, and an address puts a stamp on it. Send
- * folds it into a bird. The bird hovers until the far end (deploy/reach) has really answered: then it flies off, or it
- * comes back and unfolds, with every word still there. With reduced motion the same things happen without moving.
+ * folds it, and the dog (dog.js) takes it in his mouth. He waits until the far end (deploy/reach) has really answered:
+ * then he runs off with it, or he brings it back and it unfolds, with every word still there. With reduced motion the same things happen without moving.
  */
 (function () {
   'use strict';
@@ -19,15 +19,9 @@
   var SLIPS = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'hotmial.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com', 'yaho.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'iclod.com': 'icloud.com', 'icloud.con': 'icloud.com' };
 
   /* ---- the picture: 24 by 18 blocks ---- */
-  var W = 24, H = 18, PW = 18, PH = 16, PX = 3, PY = 1, COLS = 14, ROWS = 5;
-  /* p paper, e its edge, k a crease, b beak, i eye */
+  var W = 24, H = 18, PW = 18, PH = 16, PX = 3, PY = 1, COLS = 14, ROWS = 5, DX = 5, DY = 2;
+  /* p paper, e its edge, k a crease */
   var ENV = ['eeeeeeeeeeeeeeeeee', 'ekppppppppppppppke', 'epkppppppppppppkpe', 'eppkppppppppppkppe', 'epppkkppppppkkpppe', 'epppppkkppkkpppppe', 'epppppppkkpppppppe', 'eppppppppppppppppe', 'eppppppppppppppppe', 'eppppppppppppppppe', 'eeeeeeeeeeeeeeeeee'];
-  var BIRD = [
-    ['.....ee.........', '....eppe........', '....epppe.......', '.....epppe......', '.....eppppe.....', '......epppee....', 'ee....eppppeeee.', 'eppeeeepppppppipe', '.eppppppppppppppbb', '..eeppppppppppe..', '....eeeeeeeeee...'],
-    ['................', '................', '................', '................', '..eeeeeee.......', '..epppppppee....', 'ee.eeppppppeeee.', 'eppeeeepppppppipe', '.eppppppppppppppbb', '..eeppppppppppe..', '....eeeeeeeeee...'],
-    ['................', '................', '................', '................', '................', '...........eeee.', 'ee.......eeppppe.', 'eppeeeeeepppppipe', '.epppppppppppppbb', '..eeepppppppppe..', '....epppppeeee...', '...epppppe.......', '...eppppe........', '...eppee.........', '....ee...........']
-  ];
-  var FLAP = [0, 1, 2, 1];
 
   /* every word as [line, where it starts, how long], in blocks: a page that looks like yours, too small to read */
   var ink = function (text) {
@@ -43,13 +37,13 @@
     return out;
   };
 
-  /* s: {words, inked, line, stamp, cursor, stage} */
+  /* s: {words, inked, line, stamp, cursor, stage, dog} */
   var paint = function (c, b, s, C) {
     var box = function (x, y, w, h, color) { c.fillStyle = color; c.fillRect(Math.round(x * b), Math.round(y * b), Math.round((x + w) * b) - Math.round(x * b), Math.round((y + h) * b) - Math.round(y * b)); };
     var sprite = function (rows, x, y) { rows.forEach(function (r, j) { for (var i = 0; i < r.length; i++) if (C[r[i]]) box(x + i, y + j, 1, 1, C[r[i]]); }); };
     var stamp = function (x, y) { box(x, y, 3, 4, C.s); box(x + 1, y + 1, 1, 1, C.p); };
     c.clearRect(0, 0, W * b, H * b);
-    if (s.bird != null) return sprite(BIRD[s.bird], PX, 2 + (s.bob || 0));
+    if (s.dog) return window.__dog && window.__dog.paint(c, b, s.dog, DX + (s.dog.x || 0), DY);
     if (s.stage >= 3) { sprite(ENV, PX, 4); if (s.stamp) stamp(PX + 13, 6); return; }
     /* the sheet, folded in thirds from the bottom */
     var h = [PH, 11, 6][s.stage || 0], y = PY + (s.stage ? [0, 2, 5][s.stage] : 0);
@@ -99,15 +93,15 @@
     [top, words, trap, end].forEach(function (e) { form.appendChild(e); });
     var done = make('div', 'reach__done'), thanks = make('p', 'reach__thanks'), back = make('p', 'sub'), more = make('div', 'reach__more'), again = make('button', 'reach__again', 'write another'), bye = make('button', 'reach__go', 'close');
     thanks.tabIndex = -1; again.type = bye.type = 'button'; more.appendChild(again); more.appendChild(bye); done.appendChild(thanks); done.appendChild(back); done.appendChild(more); done.hidden = true;
-    var bird = make('canvas', 'reach__bird'); bird.setAttribute('aria-hidden', 'true'); bird.hidden = true;
-    [cap, shut, form, done, bird].forEach(function (e) { box.appendChild(e); });
+    var runner = make('canvas', 'reach__runner'); runner.setAttribute('aria-hidden', 'true'); runner.hidden = true;
+    [cap, shut, form, done, runner].forEach(function (e) { box.appendChild(e); });
     document.body.appendChild(box);
 
     /* ---- the letter is drawn only while something on it changes ---- */
-    var s = { words: [], inked: 0, line: 0, stamp: 0, cursor: true, stage: 0, bird: null }, busy = false, raf = 0, last = 0, colors = null, size = [0, 0];
+    var s = { words: [], inked: 0, line: 0, stamp: 0, cursor: true, stage: 0, dog: null }, busy = false, raf = 0, last = 0, colors = null, size = [0, 0];
     var palette = function () {
       var v = getComputedStyle(box), g = function (n, or) { return v.getPropertyValue(n).trim() || or; };
-      colors = { p: g('--paper', '#fff'), e: g('--paper-edge', '#889'), k: g('--paper-fold', '#bbc'), n: g('--ink', '#4a57c9'), s: g('--stamp', '#ab4205'), b: g('--peach', '#fab387'), i: g('--ink', '#4a57c9') };
+      colors = { p: g('--paper', '#fff'), e: g('--paper-edge', '#889'), k: g('--paper-fold', '#bbc'), n: g('--ink', '#4a57c9'), s: g('--stamp', '#c2541b') };
     };
     /* block: in CSS pixels */
     var fit = function (canvas, block) { var d = Math.min(3, window.devicePixelRatio || 1), b = Math.max(1, Math.round(block * d)); if (canvas.width !== W * b || canvas.height !== H * b) { canvas.width = W * b; canvas.height = H * b; } return b; };
@@ -127,35 +121,39 @@
 
     /* plays stages one after the other */
     var play = function (list, ms) { return list.reduce(function (p, f) { return p.then(function () { f(); draw(); return after(ms); }); }, Promise.resolve()); };
-    var stage = function (n) { return function () { s.stage = n; s.bird = null; }; }, wing = function (n) { return function () { s.bird = n; s.bob = 0; }; };
+    var stage = function (n) { return function () { s.stage = n; s.dog = null; }; };
+    /* he comes in from the right: x blocks away, with or without the letter */
+    var trot = function (x, letter) { return function () { s.dog = x ? { x: x, run: x / 4, letter: letter } : { letter: letter, tail: 1 }; }; };
     var hover = 0;
     var fold = function () {
       cancelAnimationFrame(raf); raf = 0; settle(); s.cursor = false;
       if (calm()) { s.stage = 3; draw(); return Promise.resolve(); }
-      return play([stage(0), stage(1), stage(2), stage(3), stage(3), stage(3), wing(1), wing(0)], 85).then(function () {
-        var n = 0; hover = setInterval(function () { n++; s.bird = FLAP[n % 4]; s.bob = [0, 1, 0, 0][n % 4]; draw(); }, 130);
+      return play([stage(0), stage(1), stage(2), stage(3), stage(3), stage(3), trot(16, true), trot(12, true), trot(8, true), trot(4, true), trot(0, true)], 85).then(function () {
+        var n = 0; hover = setInterval(function () { n++; s.dog = { letter: true, tail: [1, 2, 1, 0][n % 4] }; draw(); }, 110);
       });
     };
     var unfold = function () {
-      clearInterval(hover); if (calm()) { s.stage = 0; s.bird = null; s.cursor = true; draw(); return Promise.resolve(); }
-      return play([wing(1), stage(3), stage(3), stage(2), stage(1), stage(0)], 85).then(function () { s.cursor = true; draw(); });
+      clearInterval(hover); if (calm()) { s.stage = 0; s.dog = null; s.cursor = true; draw(); return Promise.resolve(); }
+      return play([trot(0, true), trot(0, true), trot(4, false), trot(8, false), stage(3), stage(3), stage(2), stage(1), stage(0)], 85).then(function () { s.cursor = true; draw(); });
     };
-    /* out of the panel, a little dip, then up and away past the top right corner */
-    var fly = function () {
-      clearInterval(hover); if (calm()) return Promise.resolve();
-      var r = art.getBoundingClientRect(), b0 = block(), c = bird.getContext && bird.getContext('2d'); if (!c || !r.width) return Promise.resolve();
-      var w = window.innerWidth, h = window.innerHeight, p = [[r.left, r.top], [r.left - Math.min(170, r.left * 0.6), r.top + 90], [r.left - Math.min(60, r.left * 0.2), r.top - h * 0.28], [w + 30, -120]];
-      var at = function (t, k) { var u = 1 - t; return u * u * u * p[0][k] + 3 * u * u * t * p[1][k] + 3 * u * t * t * p[2][k] + t * t * t * p[3][k]; };
-      s.stage = 9; art.getContext('2d').clearRect(0, 0, art.width, art.height);
-      var b = fit(bird, b0); bird.style.width = W * b0 + 'px'; bird.style.height = H * b0 + 'px'; bird.hidden = false;
+    /* up onto the edge of the card, along it, and off the end of it */
+    var carry = function () {
+      clearInterval(hover); if (calm() || !window.__dog) return Promise.resolve();
+      var r = art.getBoundingClientRect(), p = box.getBoundingClientRect(), b0 = block(), c = runner.getContext && runner.getContext('2d'); if (!c || !r.width) return Promise.resolve();
+      var h = window.innerHeight, edge = p.top - (DY + window.__dog.H) * b0, from = r.left - 10 * b0, end = Math.min(p.left - (DX + 9) * b0, from);
+      art.getContext('2d').clearRect(0, 0, art.width, art.height); s.dog = null; s.stage = 9;
+      var b = fit(runner, b0); runner.style.width = W * b0 + 'px'; runner.style.height = H * b0 + 'px'; runner.hidden = false;
       return new Promise(function (finish) {
-        var t0 = performance.now(), ms = 1500, over = false;
-        var stop = function () { if (over) return; over = true; bird.hidden = true; finish(); };
+        var t0 = performance.now(), ms = 1900, over = false;
+        var stop = function () { if (over) return; over = true; runner.hidden = true; finish(); };
         setTimeout(stop, ms + 400);   /* a hidden tab draws no frames */
         var f = function (now) {
-          if (over) return; var q = clamp((now - t0) / ms, 0, 1), t = q * q * (3 - 2 * q) * 0.55 + q * q * 0.45, back = at(Math.min(1, t + 0.01), 0) < at(t, 0);
-          paint(c, b, { bird: q > 0.72 ? 1 : FLAP[Math.floor((now - t0) / 75) % 4] }, colors);
-          var k = 1 - 0.45 * t; bird.style.transform = 'translate(' + at(t, 0).toFixed(1) + 'px,' + at(t, 1).toFixed(1) + 'px) scale(' + (back ? -k : k).toFixed(3) + ',' + k.toFixed(3) + ')';
+          if (over) return; var q = clamp((now - t0) / ms, 0, 1), x, y, k;
+          if (q < 0.2) { k = q / 0.2; x = r.left + (from - r.left) * k; y = r.top + (edge - r.top) * k - Math.sin(k * Math.PI) * 26; }
+          else if (q < 0.74) { k = (q - 0.2) / 0.54; x = from + (end - from) * k; y = edge; }
+          else { k = (q - 0.74) / 0.26; x = end - k * Math.max(260, (from - end) * 0.5); y = edge - Math.sin(Math.min(1, k * 1.6) * Math.PI) * 30 + k * k * (h - edge) * 1.05; }
+          c.clearRect(0, 0, W * b, H * b); window.__dog.paint(c, b, { run: q >= 0.2 && q < 0.74 ? Math.floor((now - t0) / 95) : 0, letter: true }, DX, DY);
+          runner.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
           if (q >= 1) return stop(); requestAnimationFrame(f);
         };
         requestAnimationFrame(f);
@@ -230,18 +228,19 @@
     var sent = function (v) {
       go.textContent = '✓'; go.classList.add('is-done'); try { sessionStorage.removeItem(KEY); } catch (e) {}
       if (window.__prompt && window.__prompt.say) window.__prompt.say('sent. thank you.');
-      return fly().then(function () {
+      return carry().then(function () {
         var h = box.offsetHeight; form.hidden = true; done.hidden = false; thanks.textContent = 'sent. thank you.'; back.textContent = v ? 'when I write back, it goes to ' + v + '.' : 'you left no address, so I can\'t write back.';
         if (!calm() && box.animate && h) { box.animate([{ height: h + 'px' }, { height: box.offsetHeight + 'px' }], { duration: 300, easing: EASE }); done.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: EASE }); }
         thanks.focus({ preventScroll: true }); fresh();
       });
     };
-    var fresh = function () { lock(false); from.value = words.value = trap.value = ''; words.style.height = ''; go.textContent = 'send'; go.classList.remove('is-done'); say.textContent = ''; sure = false; ticket = null; s.stage = 0; s.bird = null; s.cursor = true; s.words = []; tell(HINT); left(); settle(); };
+    var fresh = function () { lock(false); from.value = words.value = trap.value = ''; words.style.height = ''; go.textContent = 'send'; go.classList.remove('is-done'); say.textContent = ''; sure = false; ticket = null; s.stage = 0; s.dog = null; s.cursor = true; s.words = []; tell(HINT); left(); settle(); };
 
     var show = function () { form.hidden = false; done.hidden = true; if (!ticket) fetchTicket(); };
     again.onclick = function () { show(); palette(); settle(); words.focus(); };
     /* a letter that's on its way is seen off first: a few seconds at most, and then you know */
     var close = function () { if (!busy) box.close(); };
+    box.addEventListener('close', function () { if (window.__dog) window.__dog.letter(true); });
     box.addEventListener('cancel', function (e) { if (busy) e.preventDefault(); });
     shut.onclick = bye.onclick = close;
     box.addEventListener('click', function (e) { if (e.target === box && !busy) { var r = box.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); } });
@@ -256,7 +255,7 @@
     var open = function (text, button) {
       if (box.open) return; if (!box.showModal) { location.href = LINKEDIN; return; }
       if (!busy) show(); if (text) words.value = text;
-      box.showModal(); palette(); s.words = ink(words.value); if (!busy) { s.inked = 0; grow(); left(); if (calm()) settle(); else { draw(); touch(); } }
+      box.showModal(); if (window.__dog) window.__dog.letter(false); palette(); s.words = ink(words.value); if (!busy) { s.inked = 0; grow(); left(); if (calm()) settle(); else { draw(); touch(); } }
       var b = box.getBoundingClientRect(), a = button && button.getBoundingClientRect ? button.getBoundingClientRect() : null;
       if (!calm() && box.animate && b.width) box.animate([a && a.width ? { transform: 'translate(' + (a.left + a.width / 2 - b.left - b.width / 2) + 'px,' + (a.top + a.height / 2 - b.top - b.height / 2) + 'px) scale(' + a.width / b.width + ',' + a.height / b.height + ')', opacity: 0.3 } : { transform: 'translateY(14px) scale(.985)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: EASE });
       (text && !from.value ? from : words).focus({ preventScroll: true }); words.setSelectionRange(words.value.length, words.value.length);

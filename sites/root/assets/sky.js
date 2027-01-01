@@ -1124,6 +1124,8 @@
       pick: function (i, c) { if (picked.i === i && picked.c === c) return; picked = { i: i, c: c, since: clock }; busy = clock + 1; dirty = true; wake(); },
       /* for monk.js: where he is (his middle and the top of his head), what he's doing, and the room around him */
       him: function () { return !K ? null : { x: him.x, y: him.y, b: G.px, w: W, h: H, left: G.left, top: G.top, bottom: G.bottom, small: G.s, doing: doing, says: says(doing), weather: wx, wind: gale, night: night, fest: fest, pick: picked.i }; },
+      /* where the hill is under a place on the screen: for dog.js, who sits on it */
+      ground: function (px) { return G.near[clamp(Math.round(px / C), 0, G.cols - 1)] + (opt.act ? 0 : cam * NEAR); },
       each: null,
       /* true if he can just now */
       wave: function () { if (own || !K || still() || clock - waved < WAVE || !WAVES.test(doing) || clock - since < 1) return false; waved = clock; busy = clock + WAVE + 0.3; dirty = true; wake(); return true; },

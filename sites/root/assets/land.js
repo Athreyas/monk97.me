@@ -95,4 +95,12 @@
     if (page === 'home') return { x: h.x, y: h.y - h.top + mid.scrollTop, from: h.left + 10, to: h.w - 14 };
     return { x: h.x, y: mid.clientHeight - h.h + h.y + mid.scrollTop, from: h.small ? 10 : h.left, to: h.w - 16 };
   } });
+
+  /* the dog, to the right of him: clear of the desk, the workbench, and at home of most of what he gets up to */
+  if (window.__dog && page !== 'resume') window.__dog.put({ host: mid, who: sky, at: function () {
+    var h = sky.him(); if (!h) return null;
+    var b = Math.max(3, Math.round(h.b * 0.8)), x = page === 'home' ? h.x + 0.36 * (h.w - h.left) : h.x + (page === 'projects' ? 22 : 12) * h.b + 8 * b;
+    x = Math.min(x, h.w - 8 * b - 14); var y = sky.ground(x) + b; if (h.small) y = Math.min(y, h.y + 16 * h.b);   /* a phone's strip of hill ends soon */
+    return { x: x, y: page === 'home' ? y - h.top + mid.scrollTop : mid.clientHeight - h.h + y + mid.scrollTop, b: b };
+  } });
 })();

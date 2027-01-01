@@ -53,6 +53,11 @@ window.MONK_LINES = {
     day:     ['the birds know what time it is. i just ask them.']
   },
 
+  /* his dog takes the letters (dog.js). The first is for writing, the rest for everywhere */
+  dog: { writing: ['something in here you\'d like to talk about? tell my dog. he brings me the mail.'],
+    any: ['want to reach me? talk to my dog. he carries letters.', 'my dog knows how to reach me. go on, he\'s friendly.', 'no form, no ticket. hand my dog a letter.'],
+    pick: 'give him a letter' },
+
   any: ['it was fine when i went to sleep. it was fine when i woke up. i trust neither.',
     'the best monitoring is a neighbor with opinions.',
     'there are two kinds of disks: failed, and not yet.',

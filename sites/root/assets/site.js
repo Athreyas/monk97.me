@@ -629,6 +629,7 @@
     window.__prompt = { run: run, names: allNames, say: print };
   }
 
+  window.__letter = reach;                    /* for dog.js and monk.js */
   /* a link to #reach opens the letter, from this page or from another */
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href="#reach"]');
@@ -730,6 +731,35 @@
       r.addEventListener('focus', function () { pick(i); });
       r.addEventListener('click', function () { pick(i); });
       if (!cards.length) r.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && at !== i) pick(i); });
+    });
+  }
+
+  /* ── the feed: a small card that grows out of its link ─────────── */
+
+  var feed = $('a.feed'), slip = null;
+  var fold = function (back) { if (!slip || slip.hidden) return; slip.hidden = true; feed.setAttribute('aria-expanded', 'false'); if (back) feed.focus(); };
+  if (feed) {
+    feed.setAttribute('aria-expanded', 'false');
+    feed.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      if (slip && !slip.hidden) return fold();
+      if (!slip) {
+        slip = make('div', 'slip'); slip.setAttribute('role', 'group'); slip.setAttribute('aria-label', 'RSS feed');
+        var url = location.origin.indexOf('http') ? 'https://monk97.me/feed.xml' : new URL(feed.getAttribute('href'), location.href).href;
+        var line = make('p', 'slip__row'), copy = make('button', 'copy', 'copy'), look = make('a', '', 'see the file');
+        copy.type = 'button'; look.href = feed.getAttribute('href'); line.appendChild(make('code', '', url.replace('https://', ''))); line.appendChild(copy);
+        copy.addEventListener('click', function () {
+          if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { copy.textContent = '✓'; copy.classList.add('done'); setTimeout(function () { copy.textContent = 'copy'; copy.classList.remove('done'); }, 1200); }, function () {});
+        });
+        [make('p', '', 'New pieces, in your own reader app. Nothing to sign up for.'), line, look].forEach(function (x) { slip.appendChild(x); });
+        feed.parentNode.appendChild(slip);
+        document.addEventListener('pointerdown', function (x) { if (!slip.contains(x.target) && !feed.contains(x.target)) fold(); });
+        document.addEventListener('keydown', function (x) { if (x.key === 'Escape' && !slip.hidden) { x.stopPropagation(); fold(true); } }, true);
+      }
+      slip.hidden = false; feed.setAttribute('aria-expanded', 'true');
+      move(slip, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], 300);
+      $('.copy', slip).focus({ preventScroll: true });
     });
   }
 

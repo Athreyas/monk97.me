@@ -1654,7 +1654,8 @@ figcaption {
 }
 @media (max-width: 899px) {
   /* on a phone the page is a sheet that slides over him, so his button goes under it too */
-  .him {
+  .him,
+  .dog--free {
     z-index: 0;
   }
   .js .page.home,
@@ -1681,6 +1682,8 @@ figcaption {
 @media print {
   .him,
   .bubble,
+  .dog,
+  .feed,
   .run {
     display: none;
   }
@@ -2030,7 +2033,7 @@ dialog h2:not(:first-child) {
 .reach__again:hover {
   border-color: var(--lav);
 }
-.reach__bird {
+.reach__runner {
   position: fixed;
   left: 0;
   top: 0;
@@ -2046,8 +2049,132 @@ dialog h2:not(:first-child) {
     min-height: 4.4rem;
   }
 }
-.write-me {
-  margin: -0.6rem 0 1.4rem;
+/* ---- the dog: on the hill, in the lab and beside the words, always with a letter (dog.js) ---- */
+.dog {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4ch;
+  min-width: 48px;
+  min-height: 44px;
+  border-radius: var(--radius-card);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dog__art {
+  display: block;
+  image-rendering: pixelated;
+}
+.dog__tag {
+  color: var(--sub);
+  white-space: nowrap;
+}
+.dog:hover .dog__tag {
+  color: var(--text);
+}
+/* on the hill his tag only shows when he's pointed at, or once to say what he's for */
+.dog--free {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  min-height: 0;
+  pointer-events: auto;
+}
+.dog--free .dog__tag {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 2px);
+  padding: 0 1ch;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-chip);
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition:
+    opacity var(--time-fade),
+    transform var(--time-fade) var(--ease);
+}
+.dog--free:hover .dog__tag,
+.dog--free:focus-visible .dog__tag,
+.dog--free.is-told .dog__tag {
+  opacity: 1;
+  transform: none;
+}
+.is-run .dog {
+  display: none;
+}
+.stay > .dog {
+  margin-top: 1.6rem;
+}
+.page > .dog {
+  margin-top: 1.8rem;
+}
+.contact {
+  position: relative;
+}
+.contact > .dog {
+  position: absolute;
+  right: 0;
+  bottom: -4px;
+}
+.contact > .dog .dog__tag {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+}
+/* the feed: a quiet word, and a card that opens under it */
+.top {
+  position: relative;
+}
+.feed {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8ch;
+  color: var(--sub);
+}
+.feed svg {
+  width: 0.8em;
+  height: 0.8em;
+  fill: var(--peach);
+}
+.feed:hover {
+  color: var(--text);
+}
+.slip {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 3;
+  width: min(46ch, 100%);
+  margin-top: 0.5rem;
+  padding: 0.8rem 2ch 0.9rem;
+  background: var(--panel);
+  border: 1px solid var(--lav);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-tip);
+  transform-origin: 96% 0;
+}
+.top .slip p {
+  color: var(--text);
+  margin: 0;
+}
+.top .slip .slip__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2ch;
+  margin: 0.5rem 0;
+}
+.slip .copy {
+  position: static;
+}
+.slip a {
+  color: var(--lav);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 html:not(.js) .ls__reach {
   display: none;
@@ -2338,7 +2465,7 @@ html:not(.js) .ls__reach {
   }
   /* near the top, so a phone's keyboard doesn't cover it */
   .reach {
-    margin-top: 1.6rem;
+    margin-top: 4rem;
     padding: 1.3rem 2ch 1.1rem;
   }
   .reach__top {

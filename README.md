@@ -82,7 +82,7 @@ Click him, or type `monk` in the prompt, and he says something.
 
 ## A message from a visitor
 
-`message` in the list on the home page, `reach` in the prompt of any page, or a link to `#reach`
+The dog on any page, `message` in the list on the home page, `reach` in the prompt of any page, or a link to `#reach`
 opens a letter (`reach.js`, fetched only then): an address to write back to, and up to 500 characters.
 It goes to `monk97.me/api/reach`, a Worker of its own in `deploy/reach/` in front of the static
 site, which mails it on with Cloudflare Email Sending.
@@ -93,8 +93,9 @@ site, which mails it on with Cloudflare Email Sending.
 - **Spam.** A ticket that is a few seconds old and works once, a field that people never see, five a
   day per visitor and fifty in total. A script that takes its time can still use up the fifty.
 - **Nothing is kept** but the day's counts, under hashes that are deleted at the end of the UTC day.
-- **The bird** flies off only once the mail has really been handed over. Otherwise it comes back and
-  unfolds, and the words are still there.
+- **The dog** (`dog.js`) is the way in on every page: he has a letter in his mouth, and a click on him
+  opens it. Send it and he runs off with it, but only once the mail has really been handed over.
+  Otherwise he brings it back and the words are still there. The monk talks about him now and then.
 - **Once, in the dashboard:** the sending subdomain and the destination address. Email Routing stays
   off for monk97.me, because it would take over the mail records.
 - **To switch it off,** delete the Worker's route. The letter then says it didn't go out.
