@@ -27,7 +27,8 @@
     if (side) box.classList.add('bubble--side');
 
     /* ---- he's followed ---- */
-    var P = null, size = [0, 0], put = function (e, k, v) { v = Math.round(v) + 'px'; if (e.style[k] !== v) e.style[k] = v; };
+    /* up: on the résumé, over his head, when the name is in the way beside him */
+    var P = null, up = false, size = [0, 0], put = function (e, k, v) { v = Math.round(v) + 'px'; if (e.style[k] !== v) e.style[k] = v; };
     /* in the lab's picture he's among labels, so there a bubble goes beside him, or over or under him where
        only lamps are (P.free, from lab-picture.js). way() picks one as it opens, free() keeps it there */
     function way(e) {
@@ -47,12 +48,13 @@
     }
     function follow() {
       var h = who.him(); if (!h) return;
-      P = o.at(h); var w = Math.max(44, 13 * h.b + 10), t = Math.max(44, 13 * h.b + 8), says = 'The monk is ' + h.says + '. Say hi';
+      P = o.at(h); P.b = h.b; var w = Math.max(44, 13 * h.b + 10), t = Math.max(44, 13 * h.b + 8), says = 'The monk is ' + h.says + '. Say hi';
       put(btn, 'left', P.x - w / 2); put(btn, 'top', P.y + 13 * h.b / 2 - t / 2); put(btn, 'width', w); put(btn, 'height', t);
       if (btn.getAttribute('aria-label') !== says) btn.setAttribute('aria-label', says);
       if (P.free) { if (!call.hidden) free(call, nib, wide, h); if (!box.hidden) free(box, tail, size, h); return; }
       if (!call.hidden) { var l = clamp(P.x - wide[0] / 2, P.from, Math.max(P.from, P.to - wide[0])); put(call, 'left', l); put(call, 'top', P.y - wide[1] - 15 - 1.5 * h.b); put(nib, 'left', clamp(P.x - l, 16, wide[0] - 16) - 12); }
       if (box.hidden) return;
+      if (side && up && P.words) { put(box, 'left', P.w - size[0]); put(box, 'top', Math.max(-5, P.y - size[1] - 4)); return; }
       if (side) { var level = P.y + 6 * h.b - size[1] / 2; put(box, 'top', P.end ? Math.min(level, P.end - size[1] - 4) : level); put(box, 'left', P.right ? P.x + 10 * h.b + 16 : P.x - 20 * h.b - 16 - size[0]); return; }
       var left = clamp(P.x - size[0] * 0.5, P.from, Math.max(P.from, P.to - size[0]));
       put(box, 'left', left); put(box, 'top', P.y - size[1] - 15); put(tail, 'left', clamp(P.x - left, 16, size[0] - 16) - 12);
@@ -69,7 +71,7 @@
       if (s.link) { var a = make('a', '', s.link[0]); a.href = s.link[1]; live.appendChild(a); }
       (s.picks || []).forEach(function (p) { var b = make('button', 'bubble__pick', p[0]); b.type = 'button'; b.onclick = function (e) { e.stopPropagation(); p[1](); }; more.appendChild(b); });
       more.hidden = !more.firstChild;
-      said = performance.now(); way(box); size = [box.offsetWidth, box.offsetHeight]; follow();
+      said = performance.now(); way(box); size = [box.offsetWidth, box.offsetHeight]; up = side && !!P && !!P.words && P.x - 20 * P.b - 16 - size[0] < P.words() + 10; follow();
       if (box.animate && !calm()) box.animate([{ opacity: 0, transform: side ? 'none' : 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: 'cubic-bezier(0.215,0.61,0.355,1)' });
       clearTimeout(timer); if (!s.stay) wait(Math.max(4200, 1600 + s.text.length * 75) + (s.picks || s.link ? 6000 : 0));
       done = s.done || null;
