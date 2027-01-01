@@ -85,8 +85,13 @@
 
   /* and he can be talked to. On the résumé he answers from beside himself, elsewhere from above */
   var mid = $('#mid');
+  /* how far the name and the role reach, seen from his box: in a narrow window there's no room left of him */
+  var words = function () {
+    var r = document.createRange(), x = box.getBoundingClientRect().left;
+    return Math.max.apply(null, [].map.call(box.parentNode.querySelectorAll('h1, .role'), function (e) { r.selectNodeContents(e); return r.getBoundingClientRect().right - x; }));
+  };
   if (window.Monk) window.Monk({ page: page, who: sky, host: page === 'resume' ? box : mid, at: function (h) {
-    if (page === 'resume') return { x: h.x, y: h.y, right: h.small, end: h.small ? h.h : 0 };
+    if (page === 'resume') return { x: h.x, y: h.y, right: h.small, end: h.small ? h.h : 0, w: h.w, words: h.small ? null : words };
     if (page === 'home') return { x: h.x, y: h.y - h.top + mid.scrollTop, from: h.left + 10, to: h.w - 14 };
     return { x: h.x, y: mid.clientHeight - h.h + h.y + mid.scrollTop, from: h.small ? 10 : h.left, to: h.w - 16 };
   } });
