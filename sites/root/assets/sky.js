@@ -602,7 +602,7 @@
              seconds they've seen it before, and one that only rests there never bothers them */
           if (!kind && b.job !== 'away') {
             var qx = b.x - ptr.x, qy = b.y - ptr.y, q = Math.hypot(qx, qy) || 1;
-            if (q < 64 && clock - ptr.t < 0.25 && clock > (b.calm || 0)) { b.shy = clock + 0.9 + rnd(b.id + 21) * 0.7; b.calm = b.shy + 7 + rnd(b.id + 31) * 3; b.fx = qx / q; b.vy -= 190; b.vx += b.fx * 170; if (b.job === 'seat') b.y -= 8; }
+            if (q < 64 && clock - ptr.t < 0.25 && clock > (b.calm || 0)) { b.shy = clock + 0.9 + rnd(b.id + 21) * 0.7; b.calm = b.shy + 4 + rnd(b.id + 31); b.fx = qx / q; b.vy -= 190; b.vx += b.fx * 170; if (b.job === 'seat') b.y -= 8; }
           }
           b.vx += ax * dt; b.vy += ay * dt; b.x += b.vx * dt; b.y += b.vy * dt;
           if (b.job !== 'away' || b.x < W + 40) most = Math.max(most, Math.hypot(b.vx, b.vy));

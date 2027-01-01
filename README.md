@@ -57,7 +57,7 @@ and projects, only the monk beside the name on the résumé.
   `{"at":<now in ms>,"is":"clear","wind":1}` (clear, some, clouds, fog, drizzle, rain,
   storm, snow; wind from 0 to 1), then reload.
 - **Birds** fly off when a mouse moves near them, come back within two seconds and leave
-  it alone for the next seven to ten.
+  it alone for the next four to five.
 - **Theme:** `auto` is light while the sun is up and dark after, by the visitor's clock
   (`theme.js`).
 - `sky=moving` in the footer stops it. Reduce Motion gives a still picture, and the
