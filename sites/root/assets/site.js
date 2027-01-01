@@ -7,6 +7,7 @@
   'use strict';
 
   var root = document.documentElement;
+  var me = document.currentScript;
   var $  = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -192,6 +193,20 @@
     else window.open(LINKS[which], '_blank', 'noopener');
   };
 
+  /* reach: a letter that opens over the page (reach.js), fetched the first time somebody wants it */
+  var letter = null, coming = null;
+  var reach = function (text, button) {
+    if (letter) return letter.open(text, button);
+    var src = me && me.getAttribute('data-src');
+    if (!src) return print('message: not on this page.');
+    if (!coming) coming = new Promise(function (ok, no) {
+      var s = make('script'); s.src = src; s.onload = ok; s.onerror = function () { coming = null; s.remove(); no(); };
+      document.head.appendChild(s);
+    });
+    coming.then(function () { letter = letter || window.Reach(); letter.open(text, button); },
+      function () { print('the letter paper didn\'t load. `linkedin` always works.'); openConsole(); });
+  };
+
   var BOOTED = Date.now();
 
   var MAN = {
@@ -217,6 +232,8 @@
     weather:  'weather — conditions where you are. Geolocated from your IP by geojs, read from Open-Meteo; nothing is stored.',
     fortune:  'fortune — a dry line, chosen at random.',
     whois:    'whois — the registration facts, such as they are.',
+    reach:    'reach [words] — a short message to me, from right here. Leave an email address and I can write back. `message` does the same.',
+    message:  'message [words] — the same as `reach`.',
     contact:  'contact — the fastest way to reach a human here.',
     hire:     'hire — contact, with the subtext made text.',
     ask:      'ask <question> — not wired up yet. It will be.',
@@ -421,9 +438,14 @@
             '\n        \\   ^__^\n         \\  (oo)\\_______\n            (__)\\       )\\/\\\n                ||----w |\n                ||     ||');
     },
 
+    /* on other pages the prompt is a panel, and two at once is one too many */
+    reach:   function (arg, rest) { print('unfolding some paper…'); if (!atHome) closeConsole(); reach((rest || '').trim()); },
+    message: function (arg, rest) { COMMANDS.reach(arg, rest); },
+
     contact: function () {
       print('email is the fastest. I read it, eventually.');
       print('  <a href="' + LINKS.email + '">' + esc(LINKS.email.replace('mailto:', '')) + '</a>');
+      print('  <span class="console__dim">`reach` sends me a short message from right here</span>');
       print('  <span class="console__dim">`resume` for the long version · `linkedin` if you must</span>');
     },
 
@@ -603,8 +625,18 @@
 
     $$('[data-console-close]').forEach(function (el) { el.addEventListener('click', closeConsole); });
 
-    /* for the headless check in scripts/check-prompt.mjs */
-    window.__prompt = { run: run, names: allNames };
+    /* for the headless check in scripts/check-prompt.mjs, and for reach.js, which reports back here */
+    window.__prompt = { run: run, names: allNames, say: print };
+  }
+
+  /* a link to #reach opens the letter, from this page or from another */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#reach"]');
+    if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); reach('', a); }
+  });
+  if (location.hash === '#reach') {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    setTimeout(reach, 500, '');
   }
 
   /* ── help grows out of its button ──────────────────────────────── */
