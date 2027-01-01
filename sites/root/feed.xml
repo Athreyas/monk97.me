@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>monk97.me, writing</title>
+    <link>https://monk97.me/writing/</link>
+    <description>Notes from building things, with the commands left in.</description>
+    <language>en</language>
+    <lastBuildDate>Wed, 30 Dec 2026 04:09:39 -0800</lastBuildDate>
+    <atom:link href="https://monk97.me/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Claude Code writes it, Sezit says it</title>
+      <link>https://monk97.me/writing/sezit</link>
+      <guid isPermaLink="true">https://monk97.me/writing/sezit</guid>
+      <pubDate>Wed, 30 Dec 2026 04:09:39 -0800</pubDate>
+      <description>A small Mac app that reads Claude Code's replies aloud: how four loose pieces became Claudible and then Sezit, what it leaves out, why everything happens on the Mac, how to keep each conversation in a folder, and four prompts to set it up.</description>
+    </item>
+    <item>
+      <title>Where to start with AI and machine learning</title>
+      <link>https://monk97.me/writing/learn-ai</link>
+      <guid isPermaLink="true">https://monk97.me/writing/learn-ai</guid>
+      <pubDate>Wed, 30 Dec 2026 00:40:39 -0800</pubDate>
+      <description>A short list of courses for each level: what each one teaches, how long it takes and what it costs, plus the paid Stanford ones and two exams.</description>
+    </item>
+    <item>
+      <title>One front door for my home lab</title>
+      <link>https://monk97.me/writing/sign-in</link>
+      <guid isPermaLink="true">https://monk97.me/writing/sign-in</guid>
+      <pubDate>Fri, 25 Dec 2026 19:45:31 -0800</pubDate>
+      <description>I connect to Tailscale, sign in on one page, and land on a portal with a tile for each app: how Tailscale, a proxy and authentik fit together, one sign-in followed step by step, and a prompt to plan your own.</description>
+    </item>
+    <item>
+      <title>From 1.6 GB to 4 MB: a lab dashboard for everyone</title>
+      <link>https://monk97.me/writing/lanterm</link>
+      <guid isPermaLink="true">https://monk97.me/writing/lanterm</guid>
+      <pubDate>Thu, 24 Dec 2026 18:39:33 -0800</pubDate>
+      <description>The status page on my TV needed 1.6 GB of memory, so I replaced it with a small Rust terminal app that anyone can run: why I switched, what it finds by itself, how to make it yours, and six prompts to set it up with an AI agent.</description>
+    </item>
+    <item>
+      <title>The home lab, start to finish</title>
+      <link>https://monk97.me/writing/home-lab</link>
+      <guid isPermaLink="true">https://monk97.me/writing/home-lab</guid>
+      <pubDate>Wed, 23 Dec 2026 00:54:51 -0800</pubDate>
+      <description>The short version of the whole series: why it started, what changed at each step and the main reason why, how its health is published, and where the Mac Mini fits.</description>
+    </item>
+    <item>
+      <title>1,500 Apple TV purchases, stashed on a NAS</title>
+      <link>https://monk97.me/writing/squirreel</link>
+      <guid isPermaLink="true">https://monk97.me/writing/squirreel</guid>
+      <pubDate>Sat, 12 Dec 2026 21:13:45 -0800</pubDate>
+      <description>A Rust app that drives Apple's own TV app to download every purchase onto a NAS: how it works, the two-day run, the last fourteen titles, what I learned, and six prompts to set it all up with an AI agent.</description>
+    </item>
+    <item>
+      <title>A TV that took a minute and a half to turn on</title>
+      <link>https://monk97.me/writing/tv-quick-start</link>
+      <guid isPermaLink="true">https://monk97.me/writing/tv-quick-start</guid>
+      <pubDate>Tue, 10 Nov 2026 22:55:24 -0800</pubDate>
+      <description>A 2017 Vizio that took up to a minute and a half to turn on. No custom firmware exists, so the fix was one setting found through the TV's local API, and two dashboard keys that switch its inputs.</description>
+    </item>
+    <item>
+      <title>Keeping the notes, replacing the app</title>
+      <link>https://monk97.me/writing/vault-hq</link>
+      <guid isPermaLink="true">https://monk97.me/writing/vault-hq</guid>
+      <pubDate>Mon, 02 Nov 2026 23:45:46 -0800</pubDate>
+      <description>A local, terminal-style front end over a folder of markdown that people and agents both write to: the conventions underneath, a rule-based decision queue, search on local models only, and saving a note without clobbering another writer.</description>
+    </item>
+    <item>
+      <title>From a browser kiosk to a 3 MB TUI</title>
+      <link>https://monk97.me/writing/tv-dashboard</link>
+      <guid isPermaLink="true">https://monk97.me/writing/tv-dashboard</guid>
+      <pubDate>Sun, 25 Oct 2026 15:22:24 -0700</pubDate>
+      <description>Putting the lab's status on the TV: a GPU that would not drive the screen, a status page that had been wrong for ten days, a browser kiosk that kept losing the signal, and the Rust TUI that replaced it.</description>
+    </item>
+    <item>
+      <title>One GPU, three containers, one owner</title>
+      <link>https://monk97.me/writing/inference</link>
+      <guid isPermaLink="true">https://monk97.me/writing/inference</guid>
+      <pubDate>Thu, 15 Oct 2026 02:49:27 -0700</pubDate>
+      <description>Splitting one crowded AI container into three: an inference box that owns the GPU, a chat front end with none, and a notebook workbench. How the engines were evaluated, what was measured, and how it was built.</description>
+    </item>
+    <item>
+      <title>The lab, as built</title>
+      <link>https://monk97.me/writing/architecture</link>
+      <guid isPermaLink="true">https://monk97.me/writing/architecture</guid>
+      <pubDate>Thu, 08 Oct 2026 01:50:55 -0700</pubDate>
+      <description>One map of where the series ended up: the network, the host and its guests, where data lives, and how a request finds a service. Products and roles, never addresses.</description>
+    </item>
+    <item>
+      <title>It started with a Raspberry Pi</title>
+      <link>https://monk97.me/writing/raspberry-pi</link>
+      <guid isPermaLink="true">https://monk97.me/writing/raspberry-pi</guid>
+      <pubDate>Thu, 08 Oct 2026 01:50:55 -0700</pubDate>
+      <description>Why the home lab exists at all: Homebridge on a Raspberry Pi to bring everything into Apple Home, a Pi that could not keep up, and how one bigger machine grew a service at a time.</description>
+    </item>
+    <item>
+      <title>One Ubuntu box and a macvlan network</title>
+      <link>https://monk97.me/writing/docker-macvlan</link>
+      <guid isPermaLink="true">https://monk97.me/writing/docker-macvlan</guid>
+      <pubDate>Thu, 08 Oct 2026 01:03:07 -0700</pubDate>
+      <description>How the home lab started: one Ubuntu desktop running every service in Docker, with macvlan giving each container its own LAN address, and the shim, routes and DNS that took.</description>
+    </item>
+    <item>
+      <title>Moving to Proxmox, one service per container</title>
+      <link>https://monk97.me/writing/proxmox</link>
+      <guid isPermaLink="true">https://monk97.me/writing/proxmox</guid>
+      <pubDate>Thu, 08 Oct 2026 01:03:07 -0700</pubDate>
+      <description>Replacing a Docker host with Proxmox VE: LXC containers instead of macvlan, a bridge instead of a shim, and keeping the old install intact until the new one proved itself.</description>
+    </item>
+    <item>
+      <title>Four cores to sixteen</title>
+      <link>https://monk97.me/writing/cpu-upgrade</link>
+      <guid isPermaLink="true">https://monk97.me/writing/cpu-upgrade</guid>
+      <pubDate>Thu, 08 Oct 2026 01:03:07 -0700</pubDate>
+      <description>Swapping a 4-core Xeon for a 16-core E5-2697A v4 in a Dell Precision 7810, once the lab's guests were waiting on CPU rather than memory or disk.</description>
+    </item>
+    <item>
+      <title>Sixteen days of backups that weren't</title>
+      <link>https://monk97.me/writing/backups</link>
+      <guid isPermaLink="true">https://monk97.me/writing/backups</guid>
+      <pubDate>Thu, 08 Oct 2026 01:03:07 -0700</pubDate>
+      <description>Proxmox Backup Server on a NAS share: the job, the retention, the quota that silently stopped every backup for sixteen days, and the alert added so it cannot happen quietly again.</description>
+    </item>
+    <item>
+      <title>Choosing a 70-watt GPU</title>
+      <link>https://monk97.me/writing/gpu</link>
+      <guid isPermaLink="true">https://monk97.me/writing/gpu</guid>
+      <pubDate>Thu, 08 Oct 2026 01:03:07 -0700</pubDate>
+      <description>Why 8 GB of VRAM was the ceiling for local AI, the cards considered under a single-cable power budget, and why a slot-powered RTX PRO 2000 Blackwell won.</description>
+    </item>
+    <item>
+      <title>Twelve cores and most of a GPU</title>
+      <link>https://monk97.me/writing/ollama</link>
+      <guid isPermaLink="true">https://monk97.me/writing/ollama</guid>
+      <pubDate>Thu, 08 Oct 2026 01:03:07 -0700</pubDate>
+      <description>Passing a GPU into an unprivileged LXC container and tuning Ollama in it: persistence mode, twelve cores, models on fast storage, and the tokens per second each change bought.</description>
+    </item>
+    <item>
+      <title>Building the lab with an agent in the loop</title>
+      <link>https://monk97.me/writing/with-claude</link>
+      <guid isPermaLink="true">https://monk97.me/writing/with-claude</guid>
+      <pubDate>Thu, 08 Oct 2026 01:03:07 -0700</pubDate>
+      <description>How an AI coding agent was used across the lab's rebuild: audits, runbooks and diagnosis it did well, the wrong assumptions it made, and the steps that stayed with a human.</description>
+    </item>
+    <item>
+      <title>Publishing lab health without publishing the lab</title>
+      <link>https://monk97.me/work/lab-status</link>
+      <guid isPermaLink="true">https://monk97.me/work/lab-status</guid>
+      <pubDate>Sat, 03 Oct 2026 01:47:08 -0700</pubDate>
+      <description>A public, measured status page for a private network — with no hostname, IP or port anywhere in the page, the feed, or the repository. Collector inside pushes out to the Cloudflare edge; labels are an explicit allowlist; anything address-shaped is refused twice, and fails closed. Source, live page, and the bugs the first real push surfaced.</description>
+    </item>
+  </channel>
+</rss>

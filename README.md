@@ -29,6 +29,7 @@ between markers, so there is still nothing to build:
   attributes on `<body>`, the words and the `sub-nav`, add its row to
   `writing/index.html`, then run the scripts below. `scripts/reading-time.py`
   writes how long it takes to read, there and in the list.
+  `scripts/feed.py` adds it to the RSS feed (`/feed.xml`).
 - The security policy in `_headers` refuses inline styles, so bars and small
   charts are SVG with percentages.
 
@@ -138,6 +139,7 @@ so links behave locally the way they will in production.
     node    scripts/check-edge.mjs     # pushes are taken or refused, /lab gets its numbers, the old address forwards
     node    scripts/check-reach.mjs    # messages: limits, tickets, a fixed recipient, nothing kept
     python3 scripts/sync-frame.py      # write the shared top and bottom into every page (--check to verify)
+    python3 scripts/feed.py            # write the RSS feed from the writing page (--check to verify)
     python3 scripts/icons.py           # draw the icons for every name from favicon.svg (--check to verify)
     python3 scripts/stamp-assets.py    # content-hash asset and icon URLs (before deploy)
 
