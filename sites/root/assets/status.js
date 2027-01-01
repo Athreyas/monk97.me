@@ -544,8 +544,6 @@
   var pictureBox = $('[data-picture]');
   var picture = pictureBox && window.LabPicture ? window.LabPicture(pictureBox) : null;
   if (picture && window.Monk) window.Monk({ page: 'lab', who: picture, host: pictureBox, at: function (h) { return { x: h.x, y: h.y, free: h.free }; } });
-  /* and the dog, on the floor beside the rack */
-  if (picture && window.__dog) window.__dog.put({ host: pictureBox, who: picture, at: function () { var h = picture.him(), f = h && h.free; return f ? { x: f.to - 27, y: f.floor, b: 3 } : null; } });
 
   function render(d) {
     data = d;

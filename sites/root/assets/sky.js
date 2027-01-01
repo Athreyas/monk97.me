@@ -182,7 +182,7 @@
     (opt.act ? ['sky', 'far', 'h3', 'near', 'live'] : ['sky', 'air', 'far', 'h3', 'mist', 'near', 'live']).forEach(function (n) { L[n] = layer(n); });
     var picked = { i: 0, c: null, since: -9 };
     /* run.js drives him for a while: what it draws instead. And where he is, for whoever wants to talk to him */
-    var own = null, him = { x: 0, y: 0 };
+    var own = null, him = { x: 0, y: 0, far: false, ride: null };
     /* now and then he turns around and waves: since when, and which part is being drawn (1 only his things, 2 only him).
        Whoever is on the move, or has his hands full, doesn't */
     var waved = -99, WAVE = 2.7, part = 0, SITS = /^(meditate|eat|book|tv|write|camp|sleep|phone|lazy)$/, WAVES = /^(meditate|eat|book|tv|write|camp|sleep|phone|lazy|desk|nerd|cook|build|photo|workout)$/;
@@ -617,9 +617,11 @@
         g: dark ? [166, 227, 161] : [64, 140, 52], c: dark ? [148, 226, 213] : [13, 110, 117], m: dark ? [203, 166, 247] : [122, 48, 208], v: dark ? [180, 190, 254] : [74, 87, 201]
       };
     }
+    /* a place for the dog in whatever he's driving: where his collar goes, and which way he looks */
+    function ride(px, py, b, right) { him.ride = { x: px, y: py, b: b, right: right }; }
     /* what sky-days.js draws with */
     function kit(x, mx, my, b, lift, t, C2, B) {
-      return { x: x, mx: mx, my: my, b: b, lift: lift, t: t, C2: C2, B: B, G: G, K: K, W: W, H: H, NEAR: NEAR, cam: cam, up: up, tm: tm, night: night, calm: still(), at: function (px, py) { him.x = px; him.y = py; }, blend: blend, css: css, rnd: rnd, ease: ease, clamp: clamp, mix: mix,
+      return { x: x, mx: mx, my: my, b: b, lift: lift, t: t, C2: C2, B: B, G: G, K: K, W: W, H: H, NEAR: NEAR, cam: cam, up: up, tm: tm, night: night, calm: still(), at: function (px, py) { him.x = px; him.y = py; him.far = true; }, ride: ride, blend: blend, css: css, rnd: rnd, ease: ease, clamp: clamp, mix: mix,
         ground: function (px) { return G.near[clamp(Math.round(px / C), 0, G.cols - 1)] + cam * NEAR; } };
     }
     /* he, and what he is up to */
@@ -822,6 +824,7 @@
       /* his car: roof down, so you can see how it's going */
       var a = -3; car(['...................', '...................', '...r........rr.....', '.rrrrrrrrrrrrrrrr..', 'errrrrrrrrrrrrrrrry', 'rrrrrrrrrrrrrrrrrrr', '..kkk........kkk...', '..kkk........kkk...'], a, C2.p, true, 0);
       var nod = calm ? 0 : Math.sin(t * 1.3) * 0.25; B(blend(C2.p, K.near, 0.35), a + 5.4, y0 - 6.6, 5.6, 1.7); B('t', a + 6.6, y0 - 10.9 + nod, 3.2, 4.2); B('t', a + 6, y0 - 10.2 + nod, 4.4, 2.8); B('t', a + 11, y0 - 6.4, 1.6, 0.9); B('k', a + 12.4, y0 - 7, 0.6, 2);
+      ride(mx + (a + 3.1) * b, my + (y0 - 4.9) * b, b, false);
       /* what he thinks of it */
       k = calm ? 0.5 : (t % 5) / 5; x.globalAlpha = Math.min(1, k * 8, (1 - k) * 5); for (i = 0; i < 3; i++) if (k > i * 0.13) B(K.ink, a + 6.2 + i * 1.7, y0 - 13.4, 0.9, 0.9); x.globalAlpha = 1;
       if (!calm && t % 7 < 0.9) { B('y', a + 21.4, y0 - 9.4, 0.6, 1.6); B('y', a + 22.8, y0 - 8.4, 1.6, 0.6); B('y', a + 22.4, y0 - 10.2, 1.1, 0.6); }
@@ -929,7 +932,7 @@
       if (!opt.act) behind(x, t, calm);
       if (F && F.back) F.back(E);
       if (F && F.front && !own && doing !== 'traffic' && doing !== 'trip') F.front(E);
-      him.x = G.mx; him.y = my;
+      him.x = G.mx; him.y = my; him.far = false; him.ride = null;
       if (own) monk('', x, mx, my, bx, lift, t, bar);
       else if (my < H + 40) {
         /* from one thing to the next he ducks down and comes up again */
@@ -1123,7 +1126,7 @@
       /* writing and projects: which one the visitor is on, and its color */
       pick: function (i, c) { if (picked.i === i && picked.c === c) return; picked = { i: i, c: c, since: clock }; busy = clock + 1; dirty = true; wake(); },
       /* for monk.js: where he is (his middle and the top of his head), what he's doing, and the room around him */
-      him: function () { return !K ? null : { x: him.x, y: him.y, b: G.px, w: W, h: H, left: G.left, top: G.top, bottom: G.bottom, small: G.s, doing: doing, says: says(doing), weather: wx, wind: gale, night: night, fest: fest, pick: picked.i }; },
+      him: function () { return !K ? null : { x: him.x, y: him.y, b: G.px, w: W, h: H, left: G.left, top: G.top, bottom: G.bottom, small: G.s, doing: doing, says: says(doing), far: him.far && !still(), still: still(), ride: him.ride, weather: wx, wind: gale, night: night, fest: fest, pick: picked.i }; },
       /* where the hill is under a place on the screen: for dog.js, who sits on it */
       ground: function (px) { return G.near[clamp(Math.round(px / C), 0, G.cols - 1)] + (opt.act ? 0 : cam * NEAR); },
       each: null,

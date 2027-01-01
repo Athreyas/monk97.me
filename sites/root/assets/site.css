@@ -1683,6 +1683,7 @@ figcaption {
   .him,
   .bubble,
   .dog,
+  .dog-floor,
   .feed,
   .run {
     display: none;
@@ -2065,6 +2066,12 @@ dialog h2:not(:first-child) {
   display: block;
   image-rendering: pixelated;
 }
+.dog.is-riding {
+  min-height: 44px;
+}
+.dog.is-right .dog__art {
+  transform: scaleX(-1);
+}
 .dog__tag {
   color: var(--sub);
   white-space: nowrap;
@@ -2110,6 +2117,40 @@ dialog h2:not(:first-child) {
 }
 .page > .dog {
   margin-top: 1.8rem;
+}
+/* in the lab he sits on the line over monk97.me, in the corner. The words beside the page end above his floor, and on a phone the page does */
+.lab > .side {
+  display: flex;
+  flex-direction: column;
+}
+.dog-floor {
+  display: flex;
+  justify-content: flex-end;
+  margin: auto 0 -1.5rem;
+  padding-top: 1.2rem;
+}
+.dog-floor > .dog {
+  flex-direction: row-reverse;
+}
+@media (min-width: 900px) {
+  .dog-floor {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding-top: 0.5rem;
+    background: var(--bg);
+  }
+  .dog-floor::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 100%;
+    height: 1.2rem;
+    background: linear-gradient(to top, var(--bg), transparent);
+    pointer-events: none;
+  }
+  #mid:has(.dog-floor) {
+    scroll-padding-bottom: 5rem;
+  }
 }
 .contact {
   position: relative;

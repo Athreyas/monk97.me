@@ -169,6 +169,7 @@
       var van = ['...cccccccccccccccc.....', '.....n..n.....n..n......', '..wwwwwwwwwwwwwwwwww....', '.wgggwggggwggggwggggw...', '.wgggwggggwggggwggggww..', '.wgggwggggwggggwggggwww.', '.wwwwwwwwwwwwwwwwwwwwww.', '.ppppppppppppppppppppppp', 'epppppppppppppppppppppyy', '.ppppppppppppppppppppppp', '...kkk...........kkk....', '...kkk...........kkk....'], bob = E.calm ? 0 : Math.floor(E.t * 5) % 2 * 0.25, a = -6, glass = E.blend(E.K.mid, E.C2.k, dark ? 0.62 : 0.4), P = { c: 'c', n: 'n', w: 'w', g: glass, p: 'p', e: [220, 50, 58], y: [255, 236, 170], k: [34, 35, 50] };
       if (E.night > 0) { x.globalAlpha = 0.14 * E.night; B([255, 244, 200], a + 24, y0 - 5, 11, 4); x.globalAlpha = 1; }
       van.forEach(function (r, y) { for (var i = 0; i < r.length; i++) if (P[r[i]]) B(P[r[i]], a + i, y0 - 12 + y - (y < 10 ? bob : 0), 1, 1); });
+      E.ride(E.mx + (a + 8.2) * b, E.my + (y0 - 5.6 - bob) * b, b, true);
       B('r', a + 3, y0 - 13 - bob, 5, 1); B('g', a + 9, y0 - 13.6 - bob, 4, 1.6);
       B('t', a + 16.4, y0 - 9.2 - bob, 2.8, 3.2); B('k', a + 17.4, y0 - 8.4 - bob, 2, 0.7); B('s', a + 4, y0 - 1.5, 1, 1); B('s', a + 18, y0 - 1.5, 1, 1);
       for (i = 0; i < 3; i++) { k = E.calm ? 0.4 : (E.t * 1.4 + i / 3) % 1; x.globalAlpha = (1 - k) * 0.4; B([210, 210, 220], a - 1 - k * 5, y0 - 2 - k * 1.5, 1.2 + k, 1.2 + k); } x.globalAlpha = 1;

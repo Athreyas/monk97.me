@@ -110,7 +110,7 @@
         G.wall = mix(G.col + 72 * k, G.pX, 0.52); G.gate = [G.wall, 27 * k];
         el('path', 'pic__wall', svg, { d: 'M' + G.wall + ' 0V' + (G.gate[1] - 14 * k) + 'M' + G.wall + ' ' + (G.gate[1] + 14 * k) + 'V' + G.floor });
         el('text', 'pic__sub', svg, { x: G.wall - 8 * k, y: G.floor - 6 * k, 'text-anchor': 'end' }).textContent = G.wall - G.col > 160 * k ? 'home network' : 'home';
-        el('text', 'pic__sub', svg, { x: G.wall + 8 * k, y: G.floor - 6 * k }).textContent = G.pX - G.wall > 112 * k ? 'internet' : '';
+        el('text', 'pic__sub', svg, { x: G.wall + 8 * k, y: G.floor - 6 * k }).textContent = G.pX - G.wall > 80 * k ? 'internet' : '';
       }
       /* outward only: two small arrows at the opening */
       var a = 3.5 * k, arrow = small ? 'M' + -a + ' ' + a / 2 + 'L0 ' + -a / 2 + 'L' + a + ' ' + a / 2 : 'M' + -a / 2 + ' ' + -a + 'L' + a / 2 + ' 0L' + -a / 2 + ' ' + a;
@@ -296,7 +296,7 @@
       each: null,
       him: function () { return !svg || !now ? null : { x: him[0] + 6.5 * G.px, y: him[1], b: G.px, w: W, says: run ? 'on his round' : 'on the roof of the lab', doing: run ? 'round' : 'roof', n: stale ? 0 : now.list.filter(function (s) { return s.state === 'up'; }).length,
         /* where there are no words: right of the names, left of the page (on a phone, under it), above the floor */
-        free: { from: G.x, to: G.small ? W - 4 : G.pX - 10, top: G.small ? 62 * G.k : 4, bottom: G.floor - (G.small ? 4 : 24 * G.k), shelf: G.top, col: G.col, floor: G.floor, k: G.k } }; },
+        free: { from: G.x, to: G.small ? W - 4 : G.pX - 10, top: G.small ? 62 * G.k : 4, bottom: G.floor - (G.small ? 4 : 24 * G.k), shelf: G.top, col: G.col } }; },
       /* a new report: the page calls this each time it reads the feed */
       set: function (d, contact) {
         var next = read(d), isNew = !!now && next.at !== now.at, shape = !now || next.key !== now.key, off = contact === false;
