@@ -1654,8 +1654,7 @@ figcaption {
 }
 @media (max-width: 899px) {
   /* on a phone the page is a sheet that slides over him, so his button goes under it too */
-  .him,
-  .dog--free {
+  .him {
     z-index: 0;
   }
   .js .page.home,
@@ -2086,6 +2085,16 @@ dialog h2:not(:first-child) {
   display: block;
   min-height: 0;
   pointer-events: auto;
+}
+/* under the words: where they reach down to him, and on a phone always, where the page is a sheet that slides over the hill */
+.dog--free.is-behind {
+  z-index: -1;
+}
+@media (max-width: 899px) {
+  .dog--free,
+  .dog--free.is-behind {
+    z-index: 0;
+  }
 }
 .dog--free .dog__tag {
   position: absolute;

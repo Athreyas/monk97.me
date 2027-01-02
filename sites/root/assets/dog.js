@@ -65,11 +65,12 @@
 
   /* o.host: what he sits in. o.who: calls each() after every picture. o.at(): x, where he'd like to be, between from and to;
    * floor(x), the ground there; b, how big a block is; moves, while the monk is out and about; or ride, a seat in a car.
+   * o.words: what he may never sit on. Where it reaches down to him he goes behind it.
    * He goes there on his own legs, looking the way he goes, and sits down when there's nowhere to go. Point at him and he waits for you */
   var put = function (o) {
     btn.classList.toggle('dog--free', !!o.at); o.host.appendChild(btn); draw();
     if (!o.at) return rest();
-    var x = null, key = '', last = 0, go = false, dir = -1, far = 0, legs = 0, pace = 0, was = '', look = '';
+    var x = null, key = '', last = 0, go = false, dir = -1, far = 0, legs = 0, pace = 0, was = '', look = '', seen = -1e3;
     var place = function () {
       var p = o.at(), now = performance.now(), dt = Math.min(0.1, (now - last) / 1000), long = now - last > 800, r, b, l, t; if (!p) return; last = now; r = p.ride;
       if (r) {
@@ -90,6 +91,10 @@
       var is = [b, s.run, s.slow, s.head].join(); if (is !== look) { look = is; block = b; draw(); }
       btn.classList.toggle('is-right', dir > 0); btn.classList.toggle('is-riding', !!r);
       l = Math.round(l); t = Math.round(t); is = l + ' ' + t; if (is !== was) { was = is; btn.style.left = l + 'px'; btn.style.top = t + 'px'; }
+      if (o.words && now - seen > 300) {
+        seen = now; var me = btn.getBoundingClientRect();
+        btn.classList.toggle('is-behind', [].some.call(document.querySelectorAll(o.words), function (e) { var q = e.getBoundingClientRect(); return q.height && q.bottom > me.top && q.top < me.bottom && q.right > me.left && q.left < me.right; }));
+      }
     };
     var first = o.who.each; o.who.each = function () { if (first) first(); place(); }; window.addEventListener('resize', function () { setTimeout(place, 220); }, { passive: true }); place(); rest();
     /* once a visit he says what he's for, after the monk has said hey */

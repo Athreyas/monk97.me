@@ -140,7 +140,7 @@
     var carry = function () {
       clearInterval(hover); if (calm() || !window.__dog) return Promise.resolve();
       var r = art.getBoundingClientRect(), p = box.getBoundingClientRect(), b0 = block(), c = runner.getContext && runner.getContext('2d'); if (!c || !r.width) return Promise.resolve();
-      var h = window.innerHeight, edge = p.top - (DY + window.__dog.H) * b0, from = r.left - 10 * b0, end = Math.min(p.left - (DX + 9) * b0, from);
+      var h = window.innerHeight, edge = Math.max(4 - DY * b0, p.top - (DY + window.__dog.H) * b0), from = r.left - 10 * b0, end = Math.min(p.left - (DX + 9) * b0, from);
       art.getContext('2d').clearRect(0, 0, art.width, art.height); s.dog = null; s.stage = 9;
       var b = fit(runner, b0); runner.style.width = W * b0 + 'px'; runner.style.height = H * b0 + 'px'; runner.hidden = false;
       return new Promise(function (finish) {

@@ -98,7 +98,7 @@
 
   /* the dog, to the right of him: clear of the desk, the workbench, and at home of most of what he gets up to. When he's out
    * running, biking or walking the dog keeps up with him, and when he drives the dog rides along */
-  if (window.__dog && page !== 'resume') window.__dog.put({ host: mid, who: sky, at: function () {
+  if (window.__dog && page !== 'resume') window.__dog.put({ host: mid, who: sky, words: '.peek, .card, .rows .row', at: function () {
     var h = sky.him(); if (!h) return null;
     var top = function (y) { return page === 'home' ? y - h.top + mid.scrollTop : mid.clientHeight - h.h + y + mid.scrollTop; };
     if (h.ride) return { ride: { x: h.ride.x, y: top(h.ride.y), b: h.ride.b * 0.62, right: h.ride.right }, still: h.still };
