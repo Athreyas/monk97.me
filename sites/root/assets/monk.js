@@ -103,8 +103,8 @@
       return post;
     }
     var TURNS = {
-      home: ['hello', 'doing', 'invite', 'ask', 'sky', 'post', 'doing', 'any', 'ask', 'invite', 'sky', 'any'],
-      writing: ['post', 'writing', 'ask', 'writing', 'any'], projects: ['projects', 'post', 'ask', 'any'], resume: ['resume'], lab: ['lab', 'post', 'lab', 'ask', 'any']
+      home: ['hello', 'doing', 'invite', 'ask', 'dog', 'sky', 'post', 'doing', 'any', 'ask', 'invite', 'sky', 'any'],
+      writing: ['post', 'writing', 'dog', 'ask', 'writing', 'any'], projects: ['projects', 'post', 'dog', 'ask', 'any'], resume: ['resume', 'dog'], lab: ['lab', 'post', 'lab', 'dog', 'ask', 'any']
     }[page], KEY = 'monk97:monk:' + page, turn = +recall(KEY) || 0;
     function line(kind, h) {
       var t, s = L.sky;
@@ -112,6 +112,7 @@
       if (kind === 'sky') { var k = h.wind > 0.1 ? 'wind' : h.night > 0.5 && (h.weather === 'clear' || h.weather === 'some') ? 'night' : h.weather === 'some' ? 'day' : h.weather; return (t = draw('sky ' + k, s[k])) && { text: t }; }
       if (kind === 'ask') { t = draw('ask', L.ask); return { text: t[0], picks: t[1].map(function (a) { return [a[0], function () { say({ text: a[1] }); btn.focus({ preventScroll: true }); }]; }) }; }
       if (kind === 'invite') return window.Promise && me && me.getAttribute('data-src') ? { text: draw('invite', L.invite), picks: [['let\'s go', start], ['not now', function () { hush(); }]] } : null;
+      if (kind === 'dog') { if (!window.__dog) return null; window.__dog.call(); return { text: draw('dog', (L.dog[page] || []).concat(L.dog.any)), picks: side ? [] : [[L.dog.pick, function () { hush(false); window.__letter('', btn); }]] }; }
       if (kind === 'projects') return L.projects[h.pick] ? { text: L.projects[h.pick] } : null;
       if (kind === 'lab') { t = draw('lab', L.lab); return t.indexOf('{n}') < 0 ? { text: t } : h.n ? { text: t.replace('{n}', h.n) } : null; }
       return (t = draw(kind, L[kind])) && { text: t };

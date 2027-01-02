@@ -95,4 +95,15 @@
     if (page === 'home') return { x: h.x, y: h.y - h.top + mid.scrollTop, from: h.left + 10, to: h.w - 14 };
     return { x: h.x, y: mid.clientHeight - h.h + h.y + mid.scrollTop, from: h.small ? 10 : h.left, to: h.w - 16 };
   } });
+
+  /* the dog, to the right of him: clear of the desk, the workbench, and at home of most of what he gets up to. When he's out
+   * running, biking or walking the dog keeps up with him, and when he drives the dog rides along */
+  if (window.__dog && page !== 'resume') window.__dog.put({ host: mid, who: sky, words: '.peek, .card, .rows .row', at: function () {
+    var h = sky.him(); if (!h) return null;
+    var top = function (y) { return page === 'home' ? y - h.top + mid.scrollTop : mid.clientHeight - h.h + y + mid.scrollTop; };
+    if (h.ride) return { ride: { x: h.ride.x, y: top(h.ride.y), b: h.ride.b * 0.62, right: h.ride.right }, still: h.still };
+    var b = Math.max(3, Math.min(5, Math.round(h.b * 0.8))), x = h.far ? h.x + 10 * h.b + 8 * b : page === 'home' ? h.x + 0.36 * (h.w - h.left) : h.x + (page === 'projects' ? 22 : 12) * h.b + 8 * b;
+    return { x: x, from: (h.small ? 0 : h.left) + 8 * b + 24, to: h.w - 8 * b - 14, b: b, moves: h.far, still: h.still, key: h.w + ' ' + h.left,
+      floor: function (x) { var y = sky.ground(x) + b; if (h.small) y = Math.min(y, h.bottom - 5); return top(y); } };
+  } });
 })();

@@ -13,6 +13,7 @@ Live: **[monk97.me](https://monk97.me)** · **[monk97.me/lab](https://monk97.me/
     scripts/         local preview, fixture generator, pre-deploy checks
     deploy/root/     wrangler config for monk97.me
     deploy/lab/      wrangler config for the Worker in sites/lab
+    deploy/reach/    the Worker behind the letter that `reach` opens
     deploy/names/    resume, writing and projects.monk97.me: short names that lead to the pages
 
 ## How a page is made
@@ -28,6 +29,7 @@ between markers, so there is still nothing to build:
   attributes on `<body>`, the words and the `sub-nav`, add its row to
   `writing/index.html`, then run the scripts below. `scripts/reading-time.py`
   writes how long it takes to read, there and in the list.
+  `scripts/feed.py` adds it to the RSS feed (`/feed.xml`).
 - The security policy in `_headers` refuses inline styles, so bars and small
   charts are SVG with percentages.
 
@@ -78,6 +80,26 @@ Click him, or type `monk` in the prompt, and he says something.
   only then. Space, a click or a tap jumps; the sky spells how long he has been up. The best time
   stays in the visitor's browser (`monk97:uptime`). With reduced motion he asks first.
 
+## A message from a visitor
+
+The dog on any page, `message` in the list on the home page, `reach` in the prompt of any page, or a link to `#reach`
+opens a letter (`reach.js`, fetched only then): an address to write back to, and up to 500 characters.
+It goes to `monk97.me/api/reach`, a Worker of its own in `deploy/reach/` in front of the static
+site, which mails it on with Cloudflare Email Sending.
+
+- **One mailbox, one sender.** Both are fixed in `wrangler.toml`, and the binding refuses any other.
+  The visitor's address becomes the reply-to. It is checked for its shape and for whether its domain
+  gets mail at all, never for whether it is really theirs.
+- **Spam.** A ticket that is a few seconds old and works once, a field that people never see, five a
+  day per visitor and fifty in total. A script that takes its time can still use up the fifty.
+- **Nothing is kept** but the day's counts, under hashes that are deleted at the end of the UTC day.
+- **The dog** (`dog.js`) is the way in on every page: he has a letter in his mouth, and a click on him
+  opens it. Send it and he runs off with it, but only once the mail has really been handed over.
+  Otherwise he brings it back and the words are still there. The monk talks about him now and then.
+- **Once, in the dashboard:** the sending subdomain and the destination address. Email Routing stays
+  off for monk97.me, because it would take over the mail records.
+- **To switch it off,** delete the Worker's route. The letter then says it didn't go out.
+
 ## How the status page gets its data
 
 The page is static. A collector inside the network pushes to the edge; the
@@ -104,6 +126,7 @@ separate private repo.
 ## Local preview
 
     ./scripts/serve.sh           # monk97.me on :8080
+    ./scripts/serve-reach.sh     # the same with `reach` working, on :8090 (sends nothing)
 
 `serve.sh` mirrors Cloudflare Pages' routing (extensionless URLs, custom 404)
 so links behave locally the way they will in production.
@@ -115,7 +138,9 @@ so links behave locally the way they will in production.
     node    scripts/check-render.mjs   # each status view actually draws
     node    scripts/check-prompt.mjs   # the `/` prompt answers the same on every page
     node    scripts/check-edge.mjs     # pushes are taken or refused, /lab gets its numbers, the old address forwards
+    node    scripts/check-reach.mjs    # messages: limits, tickets, a fixed recipient, nothing kept
     python3 scripts/sync-frame.py      # write the shared top and bottom into every page (--check to verify)
+    python3 scripts/feed.py            # write the RSS feed from the writing page (--check to verify)
     python3 scripts/icons.py           # draw the icons for every name from favicon.svg (--check to verify)
     python3 scripts/stamp-assets.py    # content-hash asset and icon URLs (before deploy)
 
@@ -138,6 +163,11 @@ The short names are a small Worker of their own, deployed only when they change
 (`node scripts/check-names.mjs` first):
 
     (cd deploy/names && npx wrangler deploy)
+
+So is the one that takes messages (`node scripts/check-reach.mjs` first). The first time it goes
+out before the site, so that the letter never exists without it:
+
+    (cd deploy/reach && npx wrangler deploy)
 
 Run `stamp-assets.py` first — Pages caches assets for four hours, so an
 unstamped deploy serves new markup against stale CSS.

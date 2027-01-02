@@ -1681,6 +1681,9 @@ figcaption {
 @media print {
   .him,
   .bubble,
+  .dog,
+  .dog-floor,
+  .feed,
   .run {
     display: none;
   }
@@ -1740,6 +1743,7 @@ dialog {
   padding: 1.2rem 2.5ch 0.9rem;
 }
 .console .cap,
+.reach .cap,
 .x {
   position: absolute;
   top: -0.78rem;
@@ -1747,7 +1751,8 @@ dialog {
   line-height: 1.5rem;
   background: linear-gradient(transparent 50%, var(--panel) 50%), linear-gradient(var(--bg), var(--bg));
 }
-.console .cap {
+.console .cap,
+.reach .cap {
   left: 1.5ch;
   color: var(--lav);
 }
@@ -1841,6 +1846,388 @@ dialog h2:not(:first-child) {
   75% {
     transform: translateX(-2px);
   }
+}
+
+/* ---- the letter: a short message from any page (reach.js) ---- */
+.reach {
+  --paper: #cdd6f4;
+  --paper-edge: #8a90ab;
+  --paper-fold: #a6adc8;
+  --ink: #4a57c9;
+  --stamp: #c2541b;
+  width: min(74ch, calc(100vw - 4ch));
+  padding: 1.5rem 3ch 1.3rem;
+}
+:root[data-theme="light"] .reach {
+  --paper: #fff;
+  --paper-edge: #8489a3;
+  --paper-fold: #c6cadb;
+}
+.reach__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 3ch;
+}
+.reach__who {
+  flex: 1;
+}
+.reach__row {
+  display: flex;
+  align-items: center;
+  gap: 2ch;
+  height: 1.9rem;
+}
+.reach__row > .sub {
+  flex: none;
+  width: 4ch;
+}
+/* a line under the field is drawn when you step into it, as under the links */
+.reach__in {
+  flex: 1;
+  max-width: 40ch;
+  height: 1.9rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  font: inherit;
+  color: var(--text);
+  caret-color: var(--lav);
+  background:
+    linear-gradient(var(--lav), var(--lav)) 0 100%/0 1px no-repeat,
+    linear-gradient(var(--control-line), var(--control-line)) 0 100%/100% 1px no-repeat;
+  transition: background-size var(--time-move) var(--ease);
+}
+.reach__in:focus {
+  background-size:
+    100% 1px,
+    100% 1px;
+}
+.reach__in[aria-invalid="true"] {
+  background:
+    linear-gradient(var(--red), var(--red)) 0 100%/100% 1px no-repeat;
+}
+.reach__in::placeholder,
+.reach__words::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
+.reach__hint {
+  margin: 0.25rem 0 0 6ch;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+.reach__hint.is-ask {
+  color: var(--yellow);
+}
+.is-bad,
+.reach__hint.is-bad {
+  color: var(--red);
+}
+.reach__fix {
+  color: var(--lav);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.reach__art {
+  flex: none;
+  width: 120px;
+  height: 90px;
+}
+.reach__words {
+  display: block;
+  width: 100%;
+  min-height: 7.4rem;
+  max-height: min(38vh, 20rem);
+  margin-top: 0.9rem;
+  padding: 0.7rem 1.4ch;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  outline: none;
+  resize: none;
+  font: inherit;
+  line-height: 1.6;
+  color: var(--text);
+  caret-color: var(--lav);
+  background: var(--bg);
+  scrollbar-width: thin;
+  transition:
+    height var(--time-fade) var(--ease),
+    border-color var(--time-fade);
+}
+.reach__words:focus {
+  border-color: var(--lav);
+}
+.reach__trap {
+  position: absolute;
+  left: -99em;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.reach__end {
+  display: flex;
+  align-items: center;
+  gap: 2ch;
+  min-height: 2.1rem;
+  margin-top: 0.9rem;
+}
+.reach__say {
+  flex: 1;
+  color: var(--text);
+}
+.reach__say a {
+  color: var(--lav);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.reach__count {
+  flex: none;
+  color: var(--sub);
+}
+.reach__count.is-bad {
+  color: var(--red);
+}
+/* the button turns into a tick, like copy does */
+.reach__go {
+  flex: none;
+  width: 11ch;
+  height: 2.1rem;
+  border-radius: var(--radius-control);
+  text-align: center;
+  background: var(--lav);
+  color: var(--on);
+  transition:
+    width var(--time-move) var(--ease),
+    background var(--time-move) var(--ease);
+}
+.reach__go:hover {
+  filter: brightness(1.1);
+}
+.reach__go.is-busy {
+  background: var(--edge);
+  color: var(--text);
+  cursor: default;
+}
+.reach__go.is-done {
+  width: 4.4ch;
+  background: var(--green);
+  color: var(--on);
+}
+.reach__thanks {
+  font-size: 1.2rem;
+  outline: none;
+}
+.reach__more {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2ch;
+  margin-top: 1.1rem;
+}
+.reach__again {
+  height: 2.1rem;
+  padding-inline: 1.6ch;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-control);
+}
+.reach__again:hover {
+  border-color: var(--lav);
+}
+.reach__runner {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+@media (max-height: 560px) {
+  .reach {
+    margin-block: 1rem auto;
+    max-height: none;
+  }
+  .reach__words {
+    min-height: 4.4rem;
+  }
+}
+/* ---- the dog: on the hill, in the lab and beside the words, always with a letter (dog.js) ---- */
+.dog {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4ch;
+  min-width: 48px;
+  min-height: 44px;
+  border-radius: var(--radius-card);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dog__art {
+  display: block;
+  image-rendering: pixelated;
+}
+.dog.is-riding {
+  min-height: 44px;
+}
+.dog.is-right .dog__art {
+  transform: scaleX(-1);
+}
+.dog__tag {
+  color: var(--sub);
+  white-space: nowrap;
+}
+.dog:hover .dog__tag {
+  color: var(--text);
+}
+/* on the hill his tag only shows when he's pointed at, or once to say what he's for */
+.dog--free {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  min-height: 0;
+  pointer-events: auto;
+}
+/* under the words: where they reach down to him, and on a phone always, where the page is a sheet that slides over the hill */
+.dog--free.is-behind {
+  z-index: -1;
+}
+@media (max-width: 899px) {
+  .dog--free,
+  .dog--free.is-behind {
+    z-index: 0;
+  }
+}
+.dog--free .dog__tag {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 2px);
+  padding: 0 1ch;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-chip);
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition:
+    opacity var(--time-fade),
+    transform var(--time-fade) var(--ease);
+}
+.dog--free:hover .dog__tag,
+.dog--free:focus-visible .dog__tag,
+.dog--free.is-told .dog__tag {
+  opacity: 1;
+  transform: none;
+}
+.is-run .dog {
+  display: none;
+}
+.stay > .dog {
+  margin-top: 1.6rem;
+}
+.page > .dog {
+  margin-top: 1.8rem;
+}
+/* in the lab he sits on the line over monk97.me, in the corner. The words beside the page end above his floor, and on a phone the page does */
+.lab > .side {
+  display: flex;
+  flex-direction: column;
+}
+.dog-floor {
+  display: flex;
+  justify-content: flex-end;
+  margin: auto 0 -1.5rem;
+  padding-top: 1.2rem;
+}
+.dog-floor > .dog {
+  flex-direction: row-reverse;
+}
+@media (min-width: 900px) {
+  .dog-floor {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding-top: 0.5rem;
+    background: var(--bg);
+  }
+  .dog-floor::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 100%;
+    height: 1.2rem;
+    background: linear-gradient(to top, var(--bg), transparent);
+    pointer-events: none;
+  }
+  #mid:has(.dog-floor) {
+    scroll-padding-bottom: 5rem;
+  }
+}
+.contact {
+  position: relative;
+}
+.contact > .dog {
+  position: absolute;
+  right: 0;
+  bottom: -4px;
+}
+.contact > .dog .dog__tag {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+}
+/* the feed: a quiet word, and a card that opens under it */
+.top {
+  position: relative;
+}
+.feed {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8ch;
+  color: var(--sub);
+}
+.feed svg {
+  width: 0.8em;
+  height: 0.8em;
+  fill: var(--peach);
+}
+.feed:hover {
+  color: var(--text);
+}
+.slip {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 3;
+  width: min(46ch, 100%);
+  margin-top: 0.5rem;
+  padding: 0.8rem 2ch 0.9rem;
+  background: var(--panel);
+  border: 1px solid var(--lav);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-tip);
+  transform-origin: 96% 0;
+}
+.top .slip p {
+  color: var(--text);
+  margin: 0;
+}
+.top .slip .slip__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2ch;
+  margin: 0.5rem 0;
+}
+.slip .copy {
+  position: static;
+}
+.slip a {
+  color: var(--lav);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+html:not(.js) .ls__reach {
+  display: none;
 }
 
 /* ---- narrower ---- */
@@ -2125,6 +2512,42 @@ dialog h2:not(:first-child) {
   }
   .mini a {
     padding-block: 0.35rem;
+  }
+  /* near the top, so a phone's keyboard doesn't cover it */
+  .reach {
+    margin-top: 4rem;
+    padding: 1.3rem 2ch 1.1rem;
+  }
+  .reach__top {
+    gap: 1.5ch;
+  }
+  .reach__art {
+    width: 96px;
+    height: 72px;
+  }
+  .reach__row > .sub {
+    width: 4ch;
+  }
+  .reach__row {
+    gap: 1ch;
+  }
+  .reach__hint {
+    margin-left: 5ch;
+  }
+  .reach__in,
+  .reach__words {
+    font-size: 16px;
+  }
+  .reach__words {
+    min-height: 8.4rem;
+    max-height: 30vh;
+  }
+  .reach__go,
+  .reach__again {
+    height: 44px;
+  }
+  .reach__go.is-done {
+    width: 44px;
   }
 }
 @media (max-width: 480px) {

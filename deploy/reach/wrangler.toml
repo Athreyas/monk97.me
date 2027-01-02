@@ -1,0 +1,29 @@
+# The Worker behind the letter that `reach` opens: monk97.me/api/reach, in front of the static site. Everything else
+# on monk97.me stays as it is.
+#   (cd deploy/reach && npx wrangler deploy)
+# To try it with the site, sending nothing: ./scripts/serve-reach.sh
+name = "monk97-reach"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "monk97.me/api/reach", zone_name = "monk97.me" }]
+
+[vars]
+ORIGINS = "https://monk97.me"
+SENDER = "website@notify.monk97.me"
+MAILBOX = "hey@monk97.me"
+
+# the binding itself refuses any other recipient or sender
+[[send_email]]
+name = "EMAIL"
+allowed_destination_addresses = ["hey@monk97.me"]
+allowed_sender_addresses = ["website@notify.monk97.me"]
+
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "Quota"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Quota"]
